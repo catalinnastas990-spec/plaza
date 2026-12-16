@@ -70,7 +70,7 @@ async function uploadCarPhoto(carId, dataUrl) {
     const detail = await response.text().catch(() => "");
     throw new Error(`Încărcarea fotografiei a eșuat: HTTP ${response.status} ${detail.slice(0,200)}`);
   }
-  return `${SUPABASE_URL}/storage/v1/object/public/${PHOTO_BUCKET}/${encodeURIComponent(objectPath)}`;
+  return `${SUPABASE_URL}/storage/v1/object/public/${PHOTO_BUCKET}/${encodeURIComponent(objectPath)}?v=${Date.now()}`;
 }
 
 async function supabaseRequest(endpoint, options = {}) {
@@ -170,6 +170,22 @@ app.put("/api/cars", async (req, res) => {
     res.status(502).json({ error: "Nu am putut salva stocul în Supabase." });
   }
 });
+ 
+app.delete("/api/cars", async (req, res) => {
+  if (!supabaseConfigured) return res.status(503).json({ error: "Supabase nu este configurat pe server." });
+  const ids = Array.isArray(req.body?.ids) ? [...new Set(req.body.ids)] : [];
+  if (!ids.length || ids.length > 250 || ids.some(id => typeof id !== "string" || !/^[a-zA-Z0-9_-]{1,120}$/.test(id))) {
+    return res.status(400).json({ error: "Lista de ID-uri pentru ștergere este invalidă." });
+  }
+  try {
+    await supabaseRequest(`cars?id=in.(${ids.join(",")})`, { method: "DELETE", headers: { Prefer: "return=minimal" } });
+    res.json({ ok: true, deleted: ids.length });
+  } catch (err) {
+    console.error("Supabase delete error:", err.message);
+    res.status(502).json({ error: "Nu am putut șterge automobilele din Supabase." });
+  }
+});
+
 
 const responseSchema = {
   type: "OBJECT",
