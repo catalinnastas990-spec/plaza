@@ -301,22 +301,21 @@ function renderTrimChips(brand,currentTrim){
 
 function renderModelOptions(brand,currentModel){
   const models=getModelsForBrand(brand);
-  const set=new Set(models);
-  if(currentModel && !set.has(currentModel))models.unshift(currentModel);
-  return models.map(m=>`<option value="${E(m)}"></option>`).join('');
+  if(currentModel && !models.some(m=>m.toLowerCase()===String(currentModel).toLowerCase()))models.unshift(currentModel);
+  return '<option value="">Selectează modelul…</option>'+models.map(m=>`<option value="${E(m)}" ${m===currentModel?'selected':''}>${E(m)}</option>`).join('');
 }
 
 function form(c,o0=c.id?c:{}){
   let foto=c.foto||'';
   const brands=Object.keys(AUTO_CATALOG);
-  const brandOptions=brands.map(b=>`<option value="${E(b)}"></option>`).join('');
+  const brandOptions='<option value="">Selectează marca…</option>'+brands.map(b=>`<option value="${E(b)}" ${b===c.marca?'selected':''}>${E(b)}</option>`).join('');
 
   const fieldsHtml=F.map(([k,n,o])=>{
     if(k==='marca'){
-      return `<label>${n}<input id="f_marca" list="dl_brands" value="${E(c.marca)}" placeholder="Alege sau scrie marca…" autocomplete="off"><datalist id="dl_brands">${brandOptions}</datalist></label>`;
+      return `<label>${n}<select id="f_marca">${brandOptions}</select></label>`;
     }
     if(k==='model'){
-      return `<label>${n}<input id="f_model" list="dl_models" value="${E(c.model)}" placeholder="Alege sau scrie modelul…" autocomplete="off"><datalist id="dl_models">${renderModelOptions(c.marca,c.model)}</datalist></label>`;
+      return `<label>${n}<select id="f_model" ${getModelsForBrand(c.marca).length?'':'disabled'}>${renderModelOptions(c.marca,c.model)}</select></label>`;
     }
     if(k==='pachet'){
       return `<div class="span2"><label>${n}<input id="f_pachet" value="${E(c.pachet)}" placeholder="Selectează mai jos sau scrie echiparea…"></label><div class="w" id="trim_chips">${renderTrimChips(c.marca,c.pachet)}</div></div>`;
@@ -412,13 +411,15 @@ function form(c,o0=c.id?c:{}){
 
   // Actualizare dinamica modele & pachete la alegerea marcii
   const marcaInput=$('f_marca');
-  const modelList=$('dl_models');
+  const modelSelect=$('f_model');
   const trimWrap=$('trim_chips');
   const pachetInput=$('f_pachet');
 
-  marcaInput.addEventListener('input',()=>{
+  marcaInput.addEventListener('change',()=>{
     const val=marcaInput.value;
-    modelList.innerHTML=renderModelOptions(val,$('f_model').value);
+    const modelSelect=$('f_model');
+    modelSelect.innerHTML=renderModelOptions(val,'');
+    modelSelect.disabled=!getModelsForBrand(val).length;
     trimWrap.innerHTML=renderTrimChips(val,pachetInput.value);
   });
 
