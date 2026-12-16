@@ -14,6 +14,64 @@ const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 const SUPABASE_URL = String(process.env.SUPABASE_URL || "").replace(/\/$/, "");
 const SUPABASE_SECRET_KEY = process.env.SUPABASE_SECRET_KEY || "";
 const supabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_SECRET_KEY);
+const PHOTO_BUCKET = "car-photos";
+let photoBucketReady = false;
+
+async function ensurePhotoBucket() {
+  if (photoBucketReady) return;
+  const response = await fetch(`${SUPABASE_URL}/storage/v1/bucket`, {
+    method: "POST",
+    headers: {
+      apikey: SUPABASE_SECRET_KEY,
+      Authorization: `Bearer ${SUPABASE_SECRET_KEY}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      id: PHOTO_BUCKET,
+      name: PHOTO_BUCKET,
+      public: true,
+      file_size_limit: 524288,
+      allowed_mime_types: ["image/webp", "image/jpeg"]
+    }),
+    signal: AbortSignal.timeout(15000)
+  });
+  if (!response.ok && response.status !== 409) {
+    const detail = await response.text().catch(() => "");
+    if (!(response.status === 400 && /already exists|duplicate/i.test(detail))) {
+      throw new Error(`Nu am putut crea bucketul foto: HTTP ${response.status} ${detail.slice(0,200)}`);
+    }
+  }
+  photoBucketReady = true;
+}
+
+async function uploadCarPhoto(carId, dataUrl) {
+  if (!supabaseConfigured) throw new Error("Supabase nu este configurat.");
+  const match = /^data:(image\/(?:webp|jpeg));base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ""));
+  if (!match) throw new Error("Formatul fotografiei nu este acceptat.");
+  const mime = match[1];
+  const bytes = Buffer.from(match[2], "base64");
+  if (!bytes.length || bytes.length > 380000) throw new Error("Fotografia comprimată depășește limita permisă.");
+  await ensurePhotoBucket();
+  const safeId = String(carId).replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 100);
+  if (!safeId) throw new Error("ID-ul automobilului nu este valid.");
+  const objectPath = `${safeId}.${mime === "image/webp" ? "webp" : "jpg"}`;
+  const response = await fetch(`${SUPABASE_URL}/storage/v1/object/${PHOTO_BUCKET}/${encodeURIComponent(objectPath)}`, {
+    method: "PUT",
+    headers: {
+      apikey: SUPABASE_SECRET_KEY,
+      Authorization: `Bearer ${SUPABASE_SECRET_KEY}`,
+      "Content-Type": mime,
+      "x-upsert": "true"
+    },
+    body: bytes,
+    signal: AbortSignal.timeout(30000)
+  });
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    throw new Error(`Încărcarea fotografiei a eșuat: HTTP ${response.status} ${detail.slice(0,200)}`);
+  }
+  return `${SUPABASE_URL}/storage/v1/object/public/${PHOTO_BUCKET}/${encodeURIComponent(objectPath)}`;
+}
 
 async function supabaseRequest(endpoint, options = {}) {
   const response = await fetch(`${SUPABASE_URL}/rest/v1/${endpoint}`, {
@@ -60,6 +118,21 @@ app.use("/api/", (req, res, next) => {
 
 app.get("/api/health", (_req, res) => {
   res.json({ ok: true, aiConfigured: Boolean(API_KEY), supabaseConfigured, model: MODEL });
+});
+
+// Fotografii: bucket public pentru afișare; cheia secretă rămâne doar pe server.
+app.post("/api/photos/upload", async (req, res) => {
+  try {
+    const carId = String(req.body?.carId || "").slice(0, 120);
+    const photo = String(req.body?.photo || "");
+    if (!carId || !photo) return res.status(400).json({ error: "Lipsește ID-ul automobilului sau fotografia." });
+    const url = await uploadCarPhoto(carId, photo);
+    res.set("Cache-Control", "no-store");
+    res.json({ ok: true, url });
+  } catch (err) {
+    console.error("Photo upload error:", err.message);
+    res.status(502).json({ error: err.message || "Nu am putut încărca fotografia." });
+  }
 });
 
 // Stoc comun: cheia Supabase rămâne exclusiv pe server (Render).
