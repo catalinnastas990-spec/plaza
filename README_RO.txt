@@ -1,43 +1,41 @@
-STOC BOTANICA — versiune reparată pentru iPhone + Gemini
+STOC BOTANICA — sincronizare diferențială
 
-CE S-A SCHIMBAT
-- Stocul se afișează imediat; aplicația nu mai așteaptă IndexedDB ca să deseneze ecranul.
-- Dacă IndexedDB nu este disponibil imediat, interfața rămâne utilizabilă prin salvare locală.
-- Deschiderea fișierului HTML local nu mai lasă mesajul AI blocat în „Verific conexiunea”.
-- Verificarea serverului expiră după 7 secunde și arată un mesaj clar.
-- Cererile AI expiră după 50 secunde și butonul Trimite se deblochează.
-- Sunt incluse datele de backup cu 41 de automobile.
-- `render.yaml` pregătește automat setările serviciului pentru Render.
+STRUCTURA
+- public/index.html — structura paginii
+- public/style.css — stilurile interfeței
+- public/data.js — catalogul și datele inițiale
+- public/app.js — logica interfeței
+- public/sync-core.js — funcții reutilizabile pentru sincronizare
+- server.js — API, Gemini și Supabase
+- tests/sync.test.js — teste automate pentru sincronizare
 
-FOARTE IMPORTANT
-Deschiderea fișierului HTML din Downloads/Files în Chrome pe iPhone NU pornește serverul Gemini.
-Pentru utilizare completă, aplicația trebuie deschisă de la adresa HTTPS publică a serverului. HTML-ul local este doar o copie de fișier și nu are endpointul /api/chat.
+SINCRONIZARE
+- La pornire, aplicația citește stocul comun și compară versiunile locale cu cele din cloud.
+- Trimite doar automobilele noi sau modificate local față de versiunea din cloud.
+- Modificările se trimit într-o singură cerere PUT, maximum 250 de automobile per lot.
+- Dacă nu există modificări, nu se face nicio cerere de scriere.
+- Ștergerile offline sunt păstrate local și retransmise automat la reconectare.
+- Serverul acceptă ștergerea în lot prin DELETE /api/cars.
 
-PUBLICARE PE RENDER
-1. Descarcă și dezarhivează acest ZIP pe calculator.
-2. Creează un repository nou pe GitHub și încarcă toate fișierele și folderele din `Stoc_Botanica_iPhone_Gemini_FIX2`.
-3. Intră pe https://render.com și conectează-te cu GitHub.
-4. Alege New > Blueprint, selectează repository-ul și confirmă serviciul din `render.yaml`.
-5. Când Render cere `GEMINI_API_KEY`, introdu cheia creată la https://aistudio.google.com/app/apikey.
-6. Așteaptă publicarea. Deschide URL-ul `https://...onrender.com` furnizat de Render.
-7. Verifică să apară mesajul verde „Gemini AI conectat”.
+FOTOGRAFII
+- La înlocuire, serverul adaugă un parametru unic URL-ului fotografiei pentru a evita afișarea imaginii vechi din cache.
 
-INSTALARE PE IPHONE
-1. Deschide linkul HTTPS al aplicației în Safari (nu fișierul HTML descărcat).
-2. Apasă Share.
-3. Alege Add to Home Screen / Adaugă la ecranul principal.
-4. Apasă Add / Adaugă.
-5. Pornește aplicația din noua pictogramă. Ai nevoie de internet pentru Gemini.
+ȘTERGERE
+- Fișa fiecărui automobil salvat are butonul „Șterge automobilul”.
+- Ștergerea cere confirmare și elimină automobilul din stocul local și comun. Offline, operația rămâne în așteptare.
 
-TEST
-- În pagina HTTPS, verifică mesajul verde „Gemini AI conectat”.
-- Apasă „Stoc activ”; trebuie să vezi automobilele.
-- Apasă „Adaugă automobil”; formularul trebuie să se deschidă.
-- În chat, scrie: „Ce SUV-uri automate avem sub 20.000 €?”
+TESTE
+Rulează local: npm test
 
-BACKUP
-Fișierul `backup-stoc-41-automobile.json` este inclus în pachet. Importă-l în aplicație dacă stocul nu apare.
+PUBLICARE ȘI VERIFICARE
+Dacă repository-ul este conectat la Render cu auto-deploy, commitul declanșează publicarea.
+După publicare:
+1. Modifică o singură mașină și verifică sincronizarea.
+2. Reîncarcă aplicația fără modificări: nu trebuie să retrimită întregul stoc.
+3. Șterge o mașină de test și verifică dispariția ei pe celălalt dispozitiv.
+4. Înlocuiește fotografia și verifică afișarea celei noi.
 
 LIMITĂRI
-- Stocul se păstrează local pe fiecare dispozitiv în această versiune; încă nu există sincronizare automată între iPhone și calculator.
-- Nu am acces la iPhone-ul tău fizic pentru testare. Am verificat codul și sintaxa JavaScript; după publicare trebuie făcut testul final pe telefon.
+- Sincronizarea folosește câmpul mod ca versiune numerică; la editări simultane câștigă timestamp-ul mai mare.
+- Testele automate acoperă compararea și îmbinarea stocului. Integrarea reală cu Supabase și două dispozitive trebuie verificată după publicare.
+- Datele inițiale de rezervă rămân în public/data.js.
