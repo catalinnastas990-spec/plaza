@@ -356,18 +356,22 @@ function renderModelOptions(brand,currentModel){
 function normalizeMotor(value){
   return String(value||'').trim().replace(/\\s+/g,' ').toLowerCase();
 }
+function isGenericMotor(value){
+  const v=normalizeMotor(value);
+  return !v || (/diesel/.test(v)&&/(benzina|benzină|petrol)/.test(v)&&/[\\/|]/.test(v));
+}
 function renderMotorChoices(currentMotor=''){
   const brand=$('f_marca')?.value||'',model=$('f_model')?.value||'';
   const wrap=$('motor_choices'),list=$('motor_suggestions');
   if(!wrap||!list)return;
-  const matches=c=>String(c.marca||'').toLowerCase()===brand.toLowerCase()&&String(c.model||'').toLowerCase()===model.toLowerCase()&&String(c.motor||'').trim();
+  const matches=c=>String(c.marca||'').toLowerCase()===brand.toLowerCase()&&String(c.model||'').toLowerCase()===model.toLowerCase()&&String(c.motor||'').trim()&&!isGenericMotor(c.motor);
   const active=[...new Set(cars.filter(c=>!c.vandut&&matches(c)).map(c=>String(c.motor).trim()))].sort((a,b)=>a.localeCompare(b,'ro'));
   const archived=[...new Set(cars.filter(c=>c.vandut&&matches(c)).map(c=>String(c.motor).trim()))].sort((a,b)=>a.localeCompare(b,'ro'));
   const known=new Set([...active,...archived].map(normalizeMotor));
-  if(currentMotor&&!known.has(normalizeMotor(currentMotor)))archived.unshift(currentMotor.trim());
+  if(currentMotor&&!isGenericMotor(currentMotor)&&!known.has(normalizeMotor(currentMotor)))archived.unshift(currentMotor.trim());
   list.innerHTML=[...new Set([...active,...archived])].map(v=>`<option value="${E(v)}"></option>`).join('');
   const currentKnown=[...active,...archived].some(v=>normalizeMotor(v)===normalizeMotor(currentMotor));
-  const currentOption=currentMotor&&!currentKnown?`<optgroup label="Valoare existentă"><option value="${E(currentMotor)}" selected>${E(currentMotor)}</option></optgroup>`:'';
+  const currentOption=currentMotor&&!isGenericMotor(currentMotor)&&!currentKnown?`<optgroup label="Valoare existentă"><option value="${E(currentMotor)}" selected>${E(currentMotor)}</option></optgroup>`:'';
   const options=(items)=>items.map(v=>`<option value="${E(v)}" ${normalizeMotor(v)===normalizeMotor(currentMotor)?'selected':''}>${E(v)}</option>`).join('');
   const select=$('f_motor');
   select.innerHTML='<option value="">Selectează motorizarea…</option>'+
