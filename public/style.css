@@ -1,0 +1,88 @@
+
+:root{color-scheme:dark;--bg:#0d0f12;--s:#15181e;--s2:#1d2129;--l:#2a2f3a;--t:#eef0f3;--m:#8d95a3;--a:#d9b36c;--a-bg:rgba(217,179,108,.12);--g:#8bc99a;--g-bg:rgba(139,201,154,.15)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%;overscroll-behavior-y:contain}
+button,input,select,textarea{touch-action:manipulation}
+input,select,textarea{font-size:16px}
+button{-webkit-appearance:none;appearance:none;transition:background .15s,border-color .15s,transform .1s}
+button:active{transform:scale(.98)}
+main{max-width:760px;margin:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(110px + env(safe-area-inset-bottom,0px))}
+.top-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
+h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
+.statuses{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:4px}
+.status{font-size:12px;color:var(--m);display:flex;align-items:center;gap:5px}
+.status::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.status.ok{color:var(--g)}.status.bad{color:#e6a0a0}
+input,select,button,textarea{font:inherit;color:var(--t);background:var(--s);border:1px solid var(--l);border-radius:12px;padding:10px 12px;width:100%;min-width:0;min-height:44px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--a)}
+button{cursor:pointer}
+.p{background:var(--a);color:#14100a;border-color:var(--a);font-weight:700}
+.r{display:flex;gap:8px;margin:10px 0;align-items:stretch}.r>button{flex:1 1 0;min-width:0}
+.tabs{background:var(--s);padding:4px;border-radius:14px;border:1px solid var(--l)}
+.tabs button{border:none;background:transparent;border-radius:10px;min-height:38px;font-weight:600;color:var(--m)}
+.tabs button.on{background:var(--s2);color:var(--a);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.on{border-color:var(--a);color:var(--a);background:var(--a-bg)}
+
+/* Bara fixa sus pentru actiuni rapide (Inapoi / Compara / Reset) */
+.sticky-bar{position:sticky;top:0;z-index:10;background:rgba(13,15,18,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:10px 0;margin:0 0 10px;border-bottom:1px solid var(--l);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.sticky-left,.sticky-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sticky-bar button{width:auto;min-height:38px;padding:7px 13px;font-size:13px;border-radius:10px}
+.sticky-title{font-size:14px;font-weight:600;color:var(--t)}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--m)}
+.btn-ghost:hover{color:var(--t);background:var(--s)}
+
+/* Carduri automobile */
+.car{display:flex;align-items:center;gap:12px;background:var(--s);border:1px solid var(--l);border-radius:16px;padding:10px 14px;margin:8px 0;cursor:pointer;transition:border-color .15s,background .15s}
+.car:hover{border-color:#3b4252}
+.car.sel{border-color:var(--a);background:var(--a-bg)}
+.car input[type="checkbox"]{width:20px;height:20px;min-height:20px;flex:none;accent-color:var(--a);cursor:pointer;margin:0}
+.car img,.ph{width:88px;height:64px;border-radius:10px;object-fit:cover;background:var(--s2);flex:none;border:1px solid var(--l)}
+.ph{display:flex;align-items:center;justify-content:center;color:var(--m);font-size:11px}
+.car-body{flex:1;min-width:0}
+.car-title{font-weight:700;font-size:15px;color:var(--t);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.badge{font-size:11px;font-weight:600;padding:2px 7px;border-radius:6px;background:var(--s2);color:var(--m);border:1px solid var(--l);text-transform:uppercase;letter-spacing:.02em}
+.badge.new{background:var(--g-bg);color:var(--g);border-color:rgba(139,201,154,.3)}
+.badge.promo{background:var(--a-bg);color:var(--a);border-color:rgba(217,179,108,.3)}
+.badge.trim{background:rgba(120,165,235,.14);color:#9ec2f7;border-color:rgba(120,165,235,.3)}
+.car-price{text-align:right;flex:none;padding-left:6px}
+.pr{color:var(--a);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.car-price s{display:block;color:var(--m);font-size:12px;font-weight:400}
+.warn-txt{color:#e6a0a0;font-size:12px;margin-top:4px;display:block}
+
+/* Chat & Chips */
+#bar{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(13,15,18,.95);backdrop-filter:blur(10px);border-top:1px solid var(--l);z-index:15}
+#bar button{display:block;max-width:728px;margin:auto}
+#cin{max-width:728px;margin:auto}#bar #go{width:auto;flex:0 0 auto;min-width:86px}#bar .r{margin:0;gap:8px}#bar input{flex:1 1 auto}
+#sh{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 40px;display:none;z-index:20}
+#sh>div{max-width:728px;margin:auto}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+[hidden]{display:none!important}
+.w{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;margin-bottom:4px}.w button{width:auto;min-height:34px;padding:5px 11px;font-size:13px;border-radius:18px}
+.me{background:var(--s2);border:1px solid var(--l);padding:10px 14px;border-radius:16px 16px 4px 16px;color:var(--t);margin:10px 0 10px auto;max-width:85%;width:fit-content}
+table{border-collapse:collapse;font-size:14px;width:100%}
+td,th{border-bottom:1px solid var(--l);padding:8px;text-align:left;vertical-align:top;min-width:120px}
+.dif td{color:var(--a);font-weight:600}
+#chips section{background:var(--s);border:1px solid var(--l);border-radius:16px;padding:12px;margin:10px 0}
+#chips h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--m);margin:0 0 8px}
+#chips section div{display:flex;flex-wrap:wrap;gap:8px}
+#chips section button{flex:1 1 30%;width:auto;min-height:40px;font-size:14px}
+#chips .on{background:var(--a);color:#14100a;font-weight:700;border-color:var(--a)}
+#msg{color:var(--a);font-size:13px;min-height:1.4em;margin:4px 0}
+.equipment-groups{display:grid;gap:10px;margin-top:8px}
+.equipment-group{background:var(--s);border:1px solid var(--l);border-radius:13px;padding:10px}
+.equipment-heading{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12px;font-weight:750;letter-spacing:.045em;text-transform:uppercase;color:var(--a);margin-bottom:6px}
+.equipment-heading span{font-size:11px;color:var(--m);font-weight:500}
+.equipment-group .w{margin:0}
+.equipment-group .w button{white-space:normal;text-align:left;line-height:1.25}
+
+#sh img{width:100%;border-radius:14px;margin-bottom:10px}
+label{color:var(--m);font-size:13px;display:block}
+label input,label select,label textarea{margin-top:4px}
+.span2{grid-column:1/-1}
+@media(max-width:520px){
+  .car{padding:9px 10px;gap:10px}
+  .car img,.ph{width:72px;height:54px}
+  .sticky-bar{padding:8px 0}
+  .g{grid-template-columns:1fr}
+}
