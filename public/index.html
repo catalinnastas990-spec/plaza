@@ -360,7 +360,6 @@ function renderMotorChoices(currentMotor=''){
   const brand=$('f_marca')?.value||'',model=$('f_model')?.value||'';
   const wrap=$('motor_choices'),list=$('motor_suggestions');
   if(!wrap||!list)return;
-  const sameModel=c=>!c.vandut&&false;
   const matches=c=>String(c.marca||'').toLowerCase()===brand.toLowerCase()&&String(c.model||'').toLowerCase()===model.toLowerCase()&&String(c.motor||'').trim();
   const active=[...new Set(cars.filter(c=>!c.vandut&&matches(c)).map(c=>String(c.motor).trim()))].sort((a,b)=>a.localeCompare(b,'ro'));
   const archived=[...new Set(cars.filter(c=>c.vandut&&matches(c)).map(c=>String(c.motor).trim()))].sort((a,b)=>a.localeCompare(b,'ro'));
@@ -492,9 +491,10 @@ function form(c,o0=c.id?c:{}){
     modelSelect.innerHTML=renderModelOptions(val,'');
     modelSelect.disabled=!getModelsForBrand(val).length;
     trimWrap.innerHTML=renderTrimChips(val,pachetInput.value);
-    renderMotorChoices($('f_motor')?.value||'');
+    $('f_motor').value='';
+    renderMotorChoices('');
   });
-  modelSelect.addEventListener('change',()=>renderMotorChoices($('f_motor')?.value||''));
+  modelSelect.addEventListener('change',()=>{$('f_motor').value='';renderMotorChoices('')});
   renderMotorChoices(c.motor||'');
 
   pachetInput.addEventListener('input',()=>{
