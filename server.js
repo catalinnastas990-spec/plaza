@@ -343,15 +343,25 @@ app.post("/api/equipment-suggest", async (req, res) => {
       signal: AbortSignal.timeout(30000)
     });
     const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(payload?.error?.message || `Gemini HTTP ${response.status}`);
+    if (!response.ok) {
+      const detail = payload?.error?.message || `HTTP ${response.status}`;
+      console.error("Equipment Gemini API error:", response.status, detail, "Model:", MODEL);
+      return res.status(response.status === 429 ? 429 : 502).json({
+        error: `Gemini API (${response.status}): ${detail}`,
+        model: MODEL
+      });
+    }
     const raw = payload?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim() || "{}";
     const parsed = JSON.parse(raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, ""));
     const equipment = Array.isArray(parsed.equipment) ? [...new Set(parsed.equipment.filter(x => allowed.includes(x)))].slice(0, 35) : [];
     res.set("Cache-Control", "no-store");
     res.json({ equipment, verified: false, note: "Propuneri AI neverificate; confirmă fiecare dotare pe automobil." });
   } catch (err) {
-    console.error("Equipment suggestion error:", err.message);
-    res.status(502).json({ error: "Nu am putut genera dotările propuse. Verifică setarea Gemini și încearcă din nou." });
+    console.error("Equipment suggestion error:", err);
+    res.status(502).json({
+      error: `Generarea dotărilor a eșuat: ${String(err?.message || "eroare necunoscută").slice(0, 500)}`,
+      model: MODEL
+    });
   }
 });
 
