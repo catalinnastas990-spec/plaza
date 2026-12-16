@@ -227,7 +227,8 @@ function put(arr){
     return Promise.resolve();
   }
 }
-async function save(arr){try{await put(arr);arr.forEach(c=>{const i=cars.findIndex(a=>a.id===c.id);i<0?cars.push(c):cars[i]=c});draw();if(!$('cl').hidden)panel();close_();say('Salvat pe acest dispozitiv.');if(arr.length)syncToCloud(arr)}catch{alertBox('Nu s-a putut salva. Exportă stocul și reîncarcă pagina.')}}
+async function uploadPendingPhotos(items){const prepared=[];for(const original of items){const c={...original};if(c.fotoPendingUpload&&String(c.foto||'').startsWith('data:image/')){if(!navigator.onLine){prepared.push(c);continue}const r=await fetch('/api/photos/upload',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({carId:c.id,photo:c.foto}),cache:'no-store'});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Nu am putut încărca fotografia în cloud.');c.foto=d.url;delete c.fotoPendingUpload}prepared.push(c)}return prepared}
+async function save(arr){try{const ready=await uploadPendingPhotos(arr);await put(ready);ready.forEach(c=>{const i=cars.findIndex(a=>a.id===c.id);i<0?cars.push(c):cars[i]=c});draw();if(!$('cl').hidden)panel();close_();say('Salvat. Fotografiile noi sunt în Supabase Storage.');if(ready.length)syncToCloud(ready)}catch(err){alertBox(err.message||'Nu s-a putut salva. Exportă stocul și reîncarcă pagina.')}}
 function open_(h){$('box').innerHTML=h;$('sh').style.display='block';$('sh').scrollTop=0}
 function close_(){$('sh').style.display='none'}
 function ask(text,yes){open_(`<h1>Confirmi?</h1><p>${text}</p><div class="r"><button id="no">Anulează</button><button class="p" id="ok">Confirmă</button></div>`);$('no').onclick=close_;$('ok').onclick=yes}
@@ -279,7 +280,7 @@ function draw(){
   $('list').innerHTML=header+(l.map(c=>cardHtml(c,!arh)).join('')||`<p>${cars.length?'Nimic găsit.':'Stocul e gol. Adaugă primul automobil.'}</p>`);
 }
 
-function shrink(f){return new Promise((ok,no)=>{const i=new Image,u=URL.createObjectURL(f);i.onload=()=>{const k=Math.min(1,1000/Math.max(i.width,i.height)),v=document.createElement('canvas');v.width=i.width*k;v.height=i.height*k;v.getContext('2d').drawImage(i,0,0,v.width,v.height);URL.revokeObjectURL(u);ok(v.toDataURL('image/jpeg',.72))};i.onerror=no;i.src=u})}
+function shrink(f){return new Promise((ok,no)=>{if(!f)return no(new Error('Nu a fost selectată fotografia.'));const i=new Image,u=URL.createObjectURL(f);i.onload=()=>{try{const k=Math.min(1,1200/Math.max(i.width,i.height)),v=document.createElement('canvas');v.width=Math.round(i.width*k);v.height=Math.round(i.height*k);const ctx=v.getContext('2d');ctx.drawImage(i,0,0,v.width,v.height);let out=v.toDataURL('image/webp',.78);if(!out.startsWith('data:image/webp'))out=v.toDataURL('image/jpeg',.76);if(out.length>510000){for(const q of [.68,.58,.48]){out=v.toDataURL(out.startsWith('data:image/webp')?'image/webp':'image/jpeg',q);if(out.length<=510000)break}}URL.revokeObjectURL(u);if(out.length>510000)return no(new Error('Fotografia este prea mare după comprimare.'));ok(out)}catch(err){URL.revokeObjectURL(u);no(err)}};i.onerror=()=>{URL.revokeObjectURL(u);no(new Error('Imaginea nu poate fi citită.'))};i.src=u})}
 
 function getModelsForBrand(brand){
   const clean=String(brand||'').trim();
@@ -345,7 +346,7 @@ function renderModelOptions(brand,currentModel){
 }
 
 function form(c,o0=c.id?c:{}){
-  let foto=c.foto||'';
+  let foto=c.foto||'',fotoNoua=false;
   const brands=Object.keys(AUTO_CATALOG);
   const brandOptions='<option value="">Selectează marca…</option>'+brands.map(b=>`<option value="${E(b)}" ${b===c.marca?'selected':''}>${E(b)}</option>`).join('');
 
@@ -469,9 +470,9 @@ function form(c,o0=c.id?c:{}){
   modelSelect.addEventListener('change',()=>{if(pachetInput.value.trim())suggestEquipmentForCurrentCar()});
   $('f_an').addEventListener('change',()=>{if(pachetInput.value.trim())suggestEquipmentForCurrentCar()});
 
-  $('f_foto').onchange=async e=>{try{foto=await shrink(e.target.files[0]);$('pv').src=foto;$('pv').hidden=false}catch{$('er').textContent='Poza nu a putut fi citită.'}};
+  $('f_foto').onchange=async e=>{try{foto=await shrink(e.target.files[0]);fotoNoua=true;$('pv').src=foto;$('pv').hidden=false;$('er').textContent='Fotografie comprimată. Se va încărca în cloud la salvare.'}catch(err){$('er').textContent=err.message||'Poza nu a putut fi citită.'}};
   $('ok').onclick=()=>{
-    const n={...c,id:c.id||Date.now().toString(36)+Math.random().toString(36).slice(2,8),foto,mod:Date.now()};
+    const n={...c,id:c.id||Date.now().toString(36)+Math.random().toString(36).slice(2,8),foto,mod:Date.now()};if(fotoNoua)n.fotoPendingUpload=true;
     for(const[k,,o]of F){let v=$('f_'+k).value.trim();if(o==='n')v=v.replace(/\D/g,'');n[k]=k==='vin'?v.toUpperCase():v}
     if(!n.marca||!n.model)return $('er').textContent='Completează marca și modelul.';
     if(n.vin&&cars.some(a=>a.id!==n.id&&a.vin===n.vin))return $('er').textContent='Există deja un automobil cu acest VIN.';
