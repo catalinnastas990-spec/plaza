@@ -764,7 +764,7 @@ async function send(){
   const wait=log('<small style="color:var(--m)">Gemini analizează stocul…</small>');
   const vin=(t.match(/\b[A-HJ-NPR-Z0-9]{17}\b/i)||[])[0];
   const controller=new AbortController();
-  const timer=setTimeout(()=>controller.abort(),50000);
+  const timer=setTimeout(()=>controller.abort(),35000);
   try{
     if(location.protocol==='file:')throw new Error('Gemini nu poate funcționa din fișierul HTML local. Deschide aplicația prin linkul HTTPS al serverului.');
     const response=await fetch('/api/chat',{
@@ -796,7 +796,7 @@ async function send(){
     }
   }catch(err){
     const message = err.name==='AbortError'
-      ? 'Serverul AI a depășit timpul de răspuns. Încearcă din nou.'
+      ? 'Conexiunea cu serverul AI a expirat. Serverul nu a răspuns în timp util; încearcă din nou.'
       : (err.message || 'Nu am primit răspuns. Verifică legătura cu serverul.');
     log(`<p style="color:#e6a0a0">${E(message)}</p>`);
   }finally{
