@@ -40,7 +40,7 @@ function put(arr){
 }
 async function uploadPendingPhotos(items){const prepared=[];for(const original of items){const c={...original};if(c.fotoPendingUpload&&String(c.foto||'').startsWith('data:image/')){if(!navigator.onLine){prepared.push(c);continue}const r=await fetch('/api/photos/upload',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({carId:c.id,photo:c.foto}),cache:'no-store'});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Nu am putut încărca fotografia în cloud.');c.foto=d.url;delete c.fotoPendingUpload}prepared.push(c)}return prepared}
 async function save(arr){try{const ready=await uploadPendingPhotos(arr);await put(ready);ready.forEach(c=>{const i=cars.findIndex(a=>a.id===c.id);i<0?cars.push(c):cars[i]=c});draw();if(!$('cl').hidden)panel();close_();say('Salvat. Fotografiile noi sunt în Supabase Storage.');if(ready.length)syncToCloud(ready)}catch(err){alertBox(err.message||'Nu s-a putut salva. Exportă stocul și reîncarcă pagina.')}}
-function open_(h){$('box').innerHTML=h;$('sh').style.display='block';$('sh').scrollTop=0}
+function open_(h){$('box').innerHTML='<div id="overlayBackBar"><button type="button" id="overlayBack">← Înapoi</button></div>'+h;$('sh').style.display='block';$('sh').scrollTop=0;$('overlayBack').onclick=close_}
 function close_(){$('sh').style.display='none'}
 function ask(text,yes){open_(`<h1>Confirmi?</h1><p>${text}</p><div class="r"><button id="no">Anulează</button><button class="p" id="ok">Confirmă</button></div>`);$('no').onclick=close_;$('ok').onclick=yes}
 function alertBox(t){open_(`<p>${E(t)}</p><button id="no">Închide</button>`);$('no').onclick=close_}
