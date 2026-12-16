@@ -616,10 +616,12 @@ async function syncWithCloud(){
   await flushDeletedCars();
   const r=await fetch('/api/cars',{cache:'no-store'}),d=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(d.error||'Supabase indisponibil');
-  const remote=Array.isArray(d.cars)?d.cars:[];let local=StockSync.withoutDeleted(cars,getDeletedIds());
+  const remote=Array.isArray(d.cars)?d.cars:[],remoteDeleted=Array.isArray(d.deletedIds)?d.deletedIds.map(String):[];
+  const blockedIds=[...new Set([...getDeletedIds(),...remoteDeleted])];
+  let local=StockSync.withoutDeleted(cars,blockedIds);
   const changed=StockSync.getChangedCars(local,remote);
-  if(changed.length){if(!await syncToCloud(changed))throw new Error('Nu am putut trimite modificările locale.');local=StockSync.withoutDeleted(cars,getDeletedIds());}
-  cars=StockSync.withoutDeleted(mergeStock(remote,local),getDeletedIds());
+  if(changed.length){if(!await syncToCloud(changed))throw new Error('Nu am putut trimite modificările locale.');local=StockSync.withoutDeleted(cars,blockedIds);}
+  cars=StockSync.withoutDeleted(mergeStock(remote,local),blockedIds);
   await put(cars);draw();if(!$('cl').hidden)panel();
   $('syncStatus').textContent='Stoc sincronizat cu Supabase';$('syncStatus').className='status ok';
  }catch(e){$('syncStatus').textContent=getDeletedIds().length?'Ștergere în așteptare':'Stoc local (sincronizare necesară)';$('syncStatus').className='status bad'}
