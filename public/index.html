@@ -189,7 +189,16 @@ const BRAND_TRIMS = {
   "Dacia": ["Essential", "Expression", "Journey", "Extreme"],
   "BYD": ["Active", "Comfort", "Design", "Flagship", "Excellence"],
   "LiXiang": ["Pro", "Max", "Ultra"],
-  "Geely": ["Comfort", "Luxury", "Flagship"]
+  "Geely": ["Comfort", "Luxury", "Flagship"],
+  "Baic": ["Comfort", "Luxury", "Premium"],
+  "Great Wall": ["Comfort", "Luxury", "Premium"],
+  "Honda": ["Comfort", "Elegance", "Executive", "Advance"],
+  "Jaguar": ["S", "SE", "HSE", "R-Dynamic"],
+  "Land Rover": ["S", "SE", "HSE", "Autobiography", "R-Dynamic"],
+  "Lexus": ["Comfort", "Business", "Executive", "Luxury", "F Sport"],
+  "Mini": ["Essential", "Classic", "Sport", "John Cooper Works"],
+  "Mitsubishi": ["Inform", "Invite", "Intense", "Instyle"],
+  "Porsche": ["Base", "S", "GTS", "Turbo", "E-Hybrid"]
 };
 
 const DEFAULT_TRIMS = ["Standard", "Comfort", "Business", "Style", "Luxury", "Sport / GT"];
@@ -360,10 +369,22 @@ function isGenericMotor(value){
   const v=normalizeMotor(value);
   return !v || (/diesel/.test(v)&&/(benzina|benzină|petrol)/.test(v)&&/[\\/|]/.test(v));
 }
+function explicitMotorPower(value){
+  const m=String(value||'').match(/(?:^|\\D)(\\d{2,4})\\s*(?:cp|hp|bhp)(?:\\D|$)/i);
+  return m?String(Number(m[1])):'';
+}
+function motorPowerFromStock(brand,model,motor){
+  const powers=[...new Set(cars.filter(c=>
+    String(c.marca||'').toLowerCase()===String(brand||'').toLowerCase() &&
+    String(c.model||'').toLowerCase()===String(model||'').toLowerCase() &&
+    normalizeMotor(c.motor)===normalizeMotor(motor) && String(c.cp||'').trim()
+  ).map(c=>String(c.cp).replace(/\\D/g,'' )).filter(Boolean))];
+  return powers.length===1?powers[0]:'';
+}
 function renderMotorChoices(currentMotor=''){
   const brand=$('f_marca')?.value||'',model=$('f_model')?.value||'';
-  const wrap=$('motor_choices'),list=$('motor_suggestions');
-  if(!wrap||!list)return;
+  const wrap=$('motor_choices'),list=$('motor_suggestions'),select=$('f_motor');
+  if(!wrap||!list||!select)return;
   const matches=c=>String(c.marca||'').toLowerCase()===brand.toLowerCase()&&String(c.model||'').toLowerCase()===model.toLowerCase()&&String(c.motor||'').trim()&&!isGenericMotor(c.motor);
   const active=[...new Set(cars.filter(c=>!c.vandut&&matches(c)).map(c=>String(c.motor).trim()))].sort((a,b)=>a.localeCompare(b,'ro'));
   const archived=[...new Set(cars.filter(c=>c.vandut&&matches(c)).map(c=>String(c.motor).trim()))].sort((a,b)=>a.localeCompare(b,'ro'));
@@ -372,20 +393,64 @@ function renderMotorChoices(currentMotor=''){
     ?['1.2 TCe 130 CP','1.6 TCe 165 CP','1.3 TCe 140 CP','1.3 TCe 160 CP','1.5 dCi 110 CP','1.5 Blue dCi 115 CP','1.6 dCi 130 CP','1.7 Blue dCi 150 CP'].filter(v=>!known.has(normalizeMotor(v)))
     :[];
   if(currentMotor&&!isGenericMotor(currentMotor)&&!known.has(normalizeMotor(currentMotor)))archived.unshift(currentMotor.trim());
-  list.innerHTML=[...new Set([...active,...archived,...kadjarCatalog])].map(v=>`<option value="${E(v)}"></option>`).join('');
-  const currentKnown=[...active,...archived].some(v=>normalizeMotor(v)===normalizeMotor(currentMotor));
-  const currentOption=currentMotor&&!isGenericMotor(currentMotor)&&!currentKnown?`<optgroup label="Valoare existentă"><option value="${E(currentMotor)}" selected>${E(currentMotor)}</option></optgroup>`:'';
-  const options=(items)=>items.map(v=>`<option value="${E(v)}" ${normalizeMotor(v)===normalizeMotor(currentMotor)?'selected':''}>${E(v)}</option>`).join('');
-  const select=$('f_motor');
+  const all=[...new Set([...active,...archived,...kadjarCatalog])];
+  list.innerHTML=all.map(v=>`<option value="${E(v)}"></option>`).join('');
+  const option=(v)=>{
+    const cp=explicitMotorPower(v)||motorPowerFromStock(brand,model,v);
+    const label=cp?`${v.replace(/\\s*\\d{2,4}\\s*(?:cp|hp|bhp)/i,'').trim()} — ${cp} CP`:v;
+    return `<option value="${E(v)}" data-cp="${E(cp)}" ${normalizeMotor(v)===normalizeMotor(currentMotor)?'selected':''}>${E(label)}</option>`;
+  };
   select.innerHTML='<option value="">Selectează motorizarea…</option>'+
-    (active.length?`<optgroup label="DISPONIBILE LA AUTOPLAZA">${options(active)}</optgroup>`:'')+
-    (archived.length?`<optgroup label="ALTE MOTORIZĂRI ÎNREGISTRATE">${options(archived)}</optgroup>`:'')+currentOption;
-    (kadjarCatalog.length?`<optgroup label="MOTORIZĂRI KADJAR — VERIFICĂ ANUL">${options(kadjarCatalog)}</optgroup>`:'')+
-  wrap.innerHTML=active.length||archived.length
-    ?'<span style="font-size:12px;color:var(--m)">Alege motorizarea direct din listă.</span>'
-    :'<span style="font-size:12px;color:var(--m)">Nu sunt încă motorizări înregistrate pentru acest model. Poți introduce una manual mai jos.</span>';
+    (active.length?`<optgroup label="DISPONIBILE LA AUTOPLAZA">${active.map(option).join('')}</optgroup>`:'')+
+    (archived.length?`<optgroup label="ALTE MOTORIZĂRI ÎNREGISTRATE">${archived.map(option).join('')}</optgroup>`)+
+    (kadjarCatalog.length?`<optgroup label="CATALOG ORIENTATIV KADJAR — VERIFICĂ ANUL">${kadjarCatalog.map(option).join('')}</optgroup>`:'');
+  if(currentMotor&&!isGenericMotor(currentMotor)&&!all.some(v=>normalizeMotor(v)===normalizeMotor(currentMotor))){
+    select.insertAdjacentHTML('beforeend',`<optgroup label="VALOARE EXISTENTĂ">${option(currentMotor)}</optgroup>`);
+  }
+  wrap.innerHTML=active.length||archived.length||kadjarCatalog.length
+    ?'<span style="font-size:12px;color:var(--m)">Stocul Autoplaza apare primul. Puterea se completează automat când este cunoscută.</span>'
+    :'<span style="font-size:12px;color:var(--m)">Nu există încă variante înregistrate pentru acest model. Poți introduce motorul manual.</span>';
 }
 
+// Profil local de echipare: se aplică instant, fără apel AI.
+// Este orientativ, deoarece dotările diferă după an, generație și piață.
+let lastTrimPresetTags=[];
+function getLocalTrimEquipment(brand,model,trim,year){
+  const t=String(trim||'').toLowerCase();
+  const base=['ABS','ESP / controlul stabilității','Aer condiționat','Geamuri electrice','Oglinzi electrice','Închidere centralizată'];
+  const mid=['Cruise control','Volan multifuncțional','Computer de bord','Senzor ploaie','Senzor lumină','Senzori parcare spate'];
+  const high=['Climatizare 2 zone','Acces fără cheie (Keyless Go)','Navigație','Cameră marșarier','Faruri LED','Încălzire scaune față','Interior mixt piele/textil'];
+  const sport=['Scaune sport / ergonomice AGR','Jante aliaj R18+','Faruri adaptive'];
+  const premium=['Scaune reglabile electric','Memorie scaune','Portbagaj electric','Sistem audio premium','Trapă panoramică'];
+  let result=[...base];
+  if(/business|comfort|style|intens|n-connecta|active|ambition|trend|titanium|momentum|advantage|progressive|elegance|life|expression|dynamic|design|luxury|premium|plus/i.test(t))result.push(...mid);
+  if(/tekna|initiale|intens|gt|allure|shine|ultimate|vignale|highline|r-line|sportline|inscription|r-design|m sport|s line|executive|flagship|excellence|ultra|hse|autobiography|opera|rivoli|luxury|premium/i.test(t))result.push(...high);
+  if(/gt|gts|amg|m sport|r-line|r-dynamic|john cooper|sportline|f sport/i.test(t))result.push(...sport);
+  if(/initiale|ultimate|vignale|autobiography|ultra|excellence|opera|flagship|turbo|gts/i.test(t))result.push(...premium);
+  return [...new Set(result)].filter(x=>TAGS.includes(x));
+}
+function applyTrimPresetToCurrentForm(){
+  const brand=$('f_marca')?.value||'',model=$('f_model')?.value||'',trim=$('f_pachet')?.value.trim()||'',year=$('f_an')?.value.trim()||'';
+  const hidden=$('f_tags'),status=$('equipmentStatus');
+  if(!hidden||!status||!brand||!model||!trim)return;
+  const selected=new Set((hidden.value||'').split(', ').filter(Boolean));
+  lastTrimPresetTags.forEach(tag=>selected.delete(tag));
+  const suggested=getLocalTrimEquipment(brand,model,trim,year);
+  lastTrimPresetTags=suggested;
+  suggested.forEach(tag=>selected.add(tag));
+  hidden.value=[...selected].join(', ');
+  $('box').querySelectorAll('[data-tag]').forEach(b=>b.classList.toggle('on',selected.has(b.dataset.tag)));
+  $('box').querySelectorAll('.equipment-group').forEach(group=>{
+    const count=group.querySelectorAll('[data-tag].on').length;
+    const total=group.querySelectorAll('[data-tag]').length;
+    const counter=group.querySelector('.equipment-heading span');
+    if(counter)counter.textContent=count+'/'+total;
+  });
+  status.textContent=suggested.length
+    ? suggested.length+' dotări din profilul local au fost selectate instant. Profil orientativ — verifică fiecare dotare pe automobil.'
+    : 'Nu există un profil local pentru acest pachet. Selectează manual dotările confirmate.';
+  status.className='status '+(suggested.length?'ok':'');
+}
 function form(c,o0=c.id?c:{}){
   let foto=c.foto||'',fotoNoua=false;
   const brands=Object.keys(AUTO_CATALOG);
@@ -402,7 +467,7 @@ function form(c,o0=c.id?c:{}){
       return `<div class="span2"><label>${n}<select id="f_motor"><option value="">Selectează motorizarea…</option></select></label><div id="motor_choices" style="margin-top:7px"></div><label style="margin-top:8px">Altă motorizare (dacă nu apare în listă)<input id="f_motor_manual" value="" placeholder="Introdu manual doar dacă lipsește"></label></div>`;
     }
     if(k==='pachet'){
-      return `<div class="span2"><label>${n}<input id="f_pachet" value="${E(c.pachet)}" placeholder="Selectează mai jos sau scrie echiparea…"></label><div class="w" id="trim_chips">${renderTrimChips(c.marca,c.pachet)}</div><p id="equipmentStatus" class="status" aria-live="polite">Alege pachetul pentru a primi dotări propuse. Propunerile AI trebuie verificate pe automobil.</p></div>`;
+      return `<div class="span2"><label>${n}<input id="f_pachet" value="${E(c.pachet)}" placeholder="Selectează mai jos sau scrie echiparea…"></label><div class="w" id="trim_chips">${renderTrimChips(c.marca,c.pachet)}</div><p id="equipmentStatus" class="status" aria-live="polite">Alege pachetul pentru a aplica instant un profil local orientativ. Verifică dotările pe automobil.</p></div>`;
     }
     if(o==='c'){
       const selectedTags=(c[k]||'').split(', ').filter(Boolean);
@@ -510,13 +575,23 @@ function form(c,o0=c.id?c:{}){
   });
   modelSelect.addEventListener('change',()=>{$('f_motor').value='';renderMotorChoices('')});
   renderMotorChoices(c.motor||'');
+  if(c.motor&&c.cp)$('f_cp').value=c.cp;
 
   pachetInput.addEventListener('input',()=>{
     trimWrap.innerHTML=renderTrimChips(marcaInput.value,pachetInput.value);
   });
-  pachetInput.addEventListener('change',()=>{if(pachetInput.value.trim())suggestEquipmentForCurrentCar()});
-  modelSelect.addEventListener('change',()=>{if(pachetInput.value.trim())suggestEquipmentForCurrentCar()});
-  $('f_an').addEventListener('change',()=>{if(pachetInput.value.trim())suggestEquipmentForCurrentCar()});
+  pachetInput.addEventListener('change',()=>{if(pachetInput.value.trim())applyTrimPresetToCurrentForm()});
+  modelSelect.addEventListener('change',()=>{if(pachetInput.value.trim())applyTrimPresetToCurrentForm()});
+  $('f_an').addEventListener('change',()=>{if(pachetInput.value.trim())applyTrimPresetToCurrentForm()});
+  $('f_motor').addEventListener('change',()=>{
+    const opt=$('f_motor').selectedOptions[0];
+    const cp=opt?.dataset?.cp||explicitMotorPower($('f_motor').value);
+    if(cp)$('f_cp').value=cp;
+  });
+  $('f_motor_manual').addEventListener('input',()=>{
+    const cp=explicitMotorPower($('f_motor_manual').value);
+    if(cp)$('f_cp').value=cp;
+  });
 
   $('f_foto').onchange=async e=>{try{foto=await shrink(e.target.files[0]);fotoNoua=true;$('pv').src=foto;$('pv').hidden=false;$('er').textContent='Fotografie comprimată. Se va încărca în cloud la salvare.'}catch(err){$('er').textContent=err.message||'Poza nu a putut fi citită.'}};
   $('ok').onclick=()=>{
@@ -803,7 +878,7 @@ $('box').onclick=e=>{
     if(inp){
       inp.value=(inp.value.trim()===val)?'':val;
       $('trim_chips').innerHTML=renderTrimChips($('f_marca')?.value,inp.value);
-      if(inp.value.trim()) suggestEquipmentForCurrentCar();
+      if(inp.value.trim()) applyTrimPresetToCurrentForm();
     }
     return;
   }
