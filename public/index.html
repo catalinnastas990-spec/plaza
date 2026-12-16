@@ -353,6 +353,26 @@ function renderModelOptions(brand,currentModel){
   return '<option value="">Selectează modelul…</option>'+models.map(m=>`<option value="${E(m)}" ${m===currentModel?'selected':''}>${E(m)}</option>`).join('');
 }
 
+function normalizeMotor(value){
+  return String(value||'').trim().replace(/\\s+/g,' ').toLowerCase();
+}
+function renderMotorChoices(currentMotor=''){
+  const brand=$('f_marca')?.value||'',model=$('f_model')?.value||'';
+  const wrap=$('motor_choices'),list=$('motor_suggestions');
+  if(!wrap||!list)return;
+  const sameModel=c=>!c.vandut&&false;
+  const matches=c=>String(c.marca||'').toLowerCase()===brand.toLowerCase()&&String(c.model||'').toLowerCase()===model.toLowerCase()&&String(c.motor||'').trim();
+  const active=[...new Set(cars.filter(c=>!c.vandut&&matches(c)).map(c=>String(c.motor).trim()))].sort((a,b)=>a.localeCompare(b,'ro'));
+  const archived=[...new Set(cars.filter(c=>c.vandut&&matches(c)).map(c=>String(c.motor).trim()))].sort((a,b)=>a.localeCompare(b,'ro'));
+  const known=new Set([...active,...archived].map(normalizeMotor));
+  if(currentMotor&&!known.has(normalizeMotor(currentMotor)))archived.unshift(currentMotor.trim());
+  list.innerHTML=[...new Set([...active,...archived])].map(v=>`<option value="${E(v)}"></option>`).join('');
+  const chips=(items)=>items.length?items.map(v=>`<button type="button" data-motor="${E(v)}" style="width:auto;min-height:34px;padding:5px 10px;font-size:13px;margin:3px 5px 3px 0">${E(v)}</button>`).join(''):'<span style="color:var(--m);font-size:12px">Nu sunt înregistrate alte motorizări.</span>';
+  wrap.innerHTML=(active.length?`<div style="font-size:11px;color:var(--g);font-weight:700;margin-bottom:3px">DISPONIBILE LA AUTOPLAZA</div><div>${chips(active)}</div>`:'<div style="font-size:12px;color:var(--m)">Nu există momentan o motorizare în stoc pentru acest model.</div>')+
+    (archived.length?`<div style="font-size:11px;color:var(--m);font-weight:700;margin:8px 0 3px">ALTE MOTORIZĂRI ÎNREGISTRATE</div><div>${chips(archived)}</div>`:'');
+  wrap.querySelectorAll('[data-motor]').forEach(btn=>btn.addEventListener('click',()=>{$('f_motor').value=btn.dataset.motor;}));
+}
+
 function form(c,o0=c.id?c:{}){
   let foto=c.foto||'',fotoNoua=false;
   const brands=Object.keys(AUTO_CATALOG);
@@ -364,6 +384,9 @@ function form(c,o0=c.id?c:{}){
     }
     if(k==='model'){
       return `<label>${n}<select id="f_model" ${getModelsForBrand(c.marca).length?'':'disabled'}>${renderModelOptions(c.marca,c.model)}</select></label>`;
+    }
+    if(k==='motor'){
+      return `<div class="span2"><label>${n}<input id="f_motor" value="${E(c.motor)}" list="motor_suggestions" placeholder="Alege o motorizare sau introdu manual…"></label><datalist id="motor_suggestions"></datalist><div id="motor_choices" style="margin-top:7px"></div></div>`;
     }
     if(k==='pachet'){
       return `<div class="span2"><label>${n}<input id="f_pachet" value="${E(c.pachet)}" placeholder="Selectează mai jos sau scrie echiparea…"></label><div class="w" id="trim_chips">${renderTrimChips(c.marca,c.pachet)}</div><p id="equipmentStatus" class="status" aria-live="polite">Alege pachetul pentru a primi dotări propuse. Propunerile AI trebuie verificate pe automobil.</p></div>`;
@@ -469,7 +492,10 @@ function form(c,o0=c.id?c:{}){
     modelSelect.innerHTML=renderModelOptions(val,'');
     modelSelect.disabled=!getModelsForBrand(val).length;
     trimWrap.innerHTML=renderTrimChips(val,pachetInput.value);
+    renderMotorChoices($('f_motor')?.value||'');
   });
+  modelSelect.addEventListener('change',()=>renderMotorChoices($('f_motor')?.value||''));
+  renderMotorChoices(c.motor||'');
 
   pachetInput.addEventListener('input',()=>{
     trimWrap.innerHTML=renderTrimChips(marcaInput.value,pachetInput.value);
