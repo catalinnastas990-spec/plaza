@@ -694,7 +694,21 @@ $('res').onclick=handleListInteraction;
 function compare(ids){
   const l=cars.filter(c=>ids.includes(c.id));
   if(l.length<2)return alertBox('Bifează cel puțin două automobile pentru comparație.');
-  open_(`<div class="sticky-bar" style="margin:-16px -16px 12px;padding:12px 16px"><div class="sticky-left"><button id="no">← Înapoi</button><span class="sticky-title">Comparație (${l.length})</span></div></div><div style="overflow-x:auto"><table><tr><th>Specificație</th>${l.map(c=>`<th>${E(c.marca)} ${E(c.model)}</th>`).join('')}</tr>${F.slice(2).map(([k,t])=>`<tr class="${new Set(l.map(c=>c[k]||'')).size>1?'dif':''}"><th>${t}</th>${l.map(c=>`<td>${E(c[k]||'-')}</td>`).join('')}</tr>`).join('')}</table></div>`);
+  const equipment=c=>[...new Set(String(c.tags||'').split(',').map(x=>x.trim()).filter(Boolean))];
+  const allEquipment=l.map(equipment);
+  const uniqueEquipment=allEquipment.map((items,i)=>items.filter(item=>!allEquipment.some((other,j)=>j!==i&&other.some(x=>x.toLowerCase()===item.toLowerCase()))));
+  const differenceHtml=l.map((c,i)=>{
+    const items=uniqueEquipment[i];
+    return `<section style="padding:12px 0;border-bottom:1px solid var(--l)"><b>${E(c.marca)} ${E(c.model)} ${c.an?'('+E(c.an)+')':''}</b><div style="font-size:12px;color:var(--m);margin:4px 0 8px">Dotări confirmate pe care celelalte automobile nu le au în fișă</div>${items.length?`<div class="w">${items.map(t=>`<span class="badge new" style="display:inline-block;margin:3px">${E(t)}</span>`).join('')}</div>`:'<span style="font-size:13px;color:var(--m)">Nicio dotare exclusivă în datele înregistrate.</span>'}</section>`;
+  }).join('');
+  const common=allEquipment.length?allEquipment[0].filter(t=>allEquipment.slice(1).every(items=>items.some(x=>x.toLowerCase()===t.toLowerCase()))):[];
+  open_(`<div class="sticky-bar" style="margin:-16px -16px 12px;padding:12px 16px"><div class="sticky-left"><button id="no">← Înapoi</button><span class="sticky-title">Comparație (${l.length})</span></div></div>
+    <h3 style="margin:10px 0 4px">Ce are fiecare în plus</h3>
+    <p style="font-size:12px;color:var(--m);margin:0">Diferențele sunt calculate din dotările confirmate salvate în fișele automobilelor.</p>
+    ${differenceHtml}
+    <section style="padding:12px 0;border-bottom:1px solid var(--l)"><b>Dotări comune</b><div style="margin-top:7px">${common.length?common.map(t=>`<span class="badge" style="display:inline-block;margin:3px">${E(t)}</span>`).join(''):'<span style="font-size:13px;color:var(--m)">Nu sunt dotări comune înregistrate.</span>'}</div></section>
+    <h3 style="margin:16px 0 8px">Comparație tehnică</h3>
+    <div style="overflow-x:auto"><table><tr><th>Specificație</th>${l.map(c=>`<th>${E(c.marca)} ${E(c.model)}</th>`).join('')}</tr>${F.slice(2).filter(([k])=>k!=='tags').map(([k,t])=>`<tr class="${new Set(l.map(c=>c[k]||'')).size>1?'dif':''}"><th>${t}</th>${l.map(c=>`<td>${E(c[k]||'-')}</td>`).join('')}</tr>`).join('')}</table></div>`);
   $('no').onclick=close_;
 }
 
