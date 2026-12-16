@@ -89,7 +89,7 @@ function draw(){
   const w=$('q').value.toLowerCase().split(/\s+/).filter(Boolean);
   const l=cars.filter(c=>!!c.vandut===arh&&w.every(x=>F.map(f=>c[f[0]]).join(' ').toLowerCase().includes(x)));
   const header=!arh&&l.length?stickyBarHtml(`${l.length} automobile în stoc`,false):'';
-  $('list').innerHTML=header+(l.map(c=>cardHtml(c,!arh)).join('')||`<p>${cars.length?'Nimic găsit.':'Stocul e gol. Adaugă primul automobil.'}</p>`);
+  $('list').innerHTML=header+(l.length?`<div class="cars-grid">${l.map(c=>cardHtml(c,!arh)).join('')}</div>`:`<p>${cars.length?'Nimic găsit.':'Stocul e gol. Adaugă primul automobil.'}</p>`);
 }
 
 function shrink(f){return new Promise((ok,no)=>{if(!f)return no(new Error('Nu a fost selectată fotografia.'));const i=new Image,u=URL.createObjectURL(f);i.onload=()=>{try{const k=Math.min(1,1200/Math.max(i.width,i.height)),v=document.createElement('canvas');v.width=Math.round(i.width*k);v.height=Math.round(i.height*k);const ctx=v.getContext('2d');ctx.drawImage(i,0,0,v.width,v.height);let out=v.toDataURL('image/webp',.78);if(!out.startsWith('data:image/webp'))out=v.toDataURL('image/jpeg',.76);if(out.length>510000){for(const q of [.68,.58,.48]){out=v.toDataURL(out.startsWith('data:image/webp')?'image/webp':'image/jpeg',q);if(out.length<=510000)break}}URL.revokeObjectURL(u);if(out.length>510000)return no(new Error('Fotografia este prea mare după comprimare.'));ok(out)}catch(err){URL.revokeObjectURL(u);no(err)}};i.onerror=()=>{URL.revokeObjectURL(u);no(new Error('Imaginea nu poate fi citită.'))};i.src=u})}
@@ -676,7 +676,7 @@ const pr=c=>+(c.promo||c.pret)||0,act=()=>cars.filter(c=>!c.vandut);
 
 function renderResultsBlock(container,l,title,showBack=true){
   lastChatResults={container,l,title,showBack};
-  container.innerHTML=(l.length?stickyBarHtml(title,showBack):'')+`<p style="color:var(--m);font-size:13px;margin:6px 0">${E(title)}</p>`+l.map(([c,w])=>cardHtml(c,true,w)).join('');
+  container.innerHTML=(l.length?stickyBarHtml(title,showBack):'')+`<p style="color:var(--m);font-size:13px;margin:6px 0">${E(title)}</p>`+`<div class="cars-grid">${l.map(([c,w])=>cardHtml(c,true,w)).join('')}</div>`;
 }
 
 function results(l,title,box){
