@@ -8,47 +8,125 @@
 <title>Stoc Botanica</title>
 <meta name="claude:search" content="Stoc personal de automobile cu fișe, fotografie, preț standard și promo, arhivă de vânzări și backup. Aplicație întunecată, pentru telefon și calculator.">
 <style>
-:root{color-scheme:dark;--bg:#0d0f12;--s:#171a20;--l:#2a2f38;--t:#eef0f3;--m:#8d95a3;--a:#d9b36c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{color-scheme:dark;--bg:#0d0f12;--s:#15181e;--s2:#1d2129;--l:#2a2f3a;--t:#eef0f3;--m:#8d95a3;--a:#d9b36c;--a-bg:rgba(217,179,108,.12);--g:#8bc99a;--g-bg:rgba(139,201,154,.15)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--t);font:16px/1.4 system-ui,sans-serif;-webkit-text-size-adjust:100%;overscroll-behavior-y:contain}button,input,select,textarea{touch-action:manipulation}input,select,textarea{font-size:16px}button{ -webkit-appearance:none;appearance:none} 
-main{max-width:640px;margin:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(120px + env(safe-area-inset-bottom,0px))}
-h1{font-size:24px;margin:0 0 4px}.status{font-size:12px;color:var(--m);margin:0 0 12px;min-height:18px}.status.ok{color:#8bc99a}.status.bad{color:#e6a0a0}
-input,select,button,textarea{font:inherit;color:var(--t);background:var(--s);border:1px solid var(--l);border-radius:12px;padding:11px;width:100%;min-width:0;min-height:46px}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%;overscroll-behavior-y:contain}
+button,input,select,textarea{touch-action:manipulation}
+input,select,textarea{font-size:16px}
+button{-webkit-appearance:none;appearance:none;transition:background .15s,border-color .15s,transform .1s}
+button:active{transform:scale(.98)}
+main{max-width:760px;margin:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(110px + env(safe-area-inset-bottom,0px))}
+.top-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
+h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
+.statuses{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:4px}
+.status{font-size:12px;color:var(--m);display:flex;align-items:center;gap:5px}
+.status::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.status.ok{color:var(--g)}.status.bad{color:#e6a0a0}
+input,select,button,textarea{font:inherit;color:var(--t);background:var(--s);border:1px solid var(--l);border-radius:12px;padding:10px 12px;width:100%;min-width:0;min-height:44px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--a)}
 button{cursor:pointer}
 .p{background:var(--a);color:#14100a;border-color:var(--a);font-weight:700}
-.r{display:flex;gap:8px;margin:8px 0;align-items:stretch}.r>button{flex:1 1 0;min-width:0}
+.r{display:flex;gap:8px;margin:10px 0;align-items:stretch}.r>button{flex:1 1 0;min-width:0}
+.tabs{background:var(--s);padding:4px;border-radius:14px;border:1px solid var(--l)}
+.tabs button{border:none;background:transparent;border-radius:10px;min-height:38px;font-weight:600;color:var(--m)}
+.tabs button.on{background:var(--s2);color:var(--a);box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .on{border-color:var(--a);color:var(--a)}
-.car{display:flex;gap:12px;background:var(--s);border-radius:16px;padding:10px;margin:8px 0;cursor:pointer}
-.car img,.ph{width:104px;height:78px;border-radius:10px;object-fit:cover;background:var(--l);flex:none}
-.car small,label{color:var(--m);font-size:13px;display:block}
-.pr{color:var(--a);font-weight:700;font-variant-numeric:tabular-nums}
-s{color:var(--m);font-weight:400;margin-right:6px}
-#bar{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);z-index:3}
-#bar button{display:block;max-width:608px;margin:auto}
-#sh{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 40px;display:none;z-index:2}
-#sh>div{max-width:640px;margin:auto}
-.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-[hidden]{display:none!important}.w{display:flex;flex-wrap:wrap;gap:8px}.w button{width:auto}.me{color:var(--a);text-align:right}table{border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--l);padding:6px;text-align:left;vertical-align:top;min-width:120px}.dif td{color:var(--a)}.car input{width:22px;flex:none}#cin{max-width:608px;margin:auto}#bar #go{width:auto;flex:0 0 auto;min-width:82px}#bar .r{gap:8px}#bar input{flex:1 1 auto}
-#chips section{border:1px solid var(--l);border-radius:16px;padding:10px 12px 12px;margin:12px 0}#chips h2{font-size:15px;color:var(--m);margin:0 0 8px}#chips section div{display:flex;flex-wrap:wrap;gap:8px}#chips section button{flex:1 1 40%;width:auto}#chips .on{background:var(--a);color:#14100a;font-weight:700}
-#msg{color:var(--a);min-height:1.4em}
-#sh img{width:100%;border-radius:14px}
+
+/* Bara fixa sus pentru actiuni rapide (Inapoi / Compara / Reset) */
+.sticky-bar{position:sticky;top:0;z-index:10;background:rgba(13,15,18,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:10px 0;margin:0 0 10px;border-bottom:1px solid var(--l);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.sticky-left,.sticky-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sticky-bar button{width:auto;min-height:38px;padding:7px 13px;font-size:13px;border-radius:10px}
+.sticky-title{font-size:14px;font-weight:600;color:var(--t)}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--m)}
+.btn-ghost:hover{color:var(--t);background:var(--s)}
+
+/* Carduri automobile */
+.car{display:flex;align-items:center;gap:12px;background:var(--s);border:1px solid var(--l);border-radius:16px;padding:10px 14px;margin:8px 0;cursor:pointer;transition:border-color .15s,background .15s}
+.car:hover{border-color:#3b4252}
+.car.sel{border-color:var(--a);background:var(--a-bg)}
+.car input[type="checkbox"]{width:20px;height:20px;min-height:20px;flex:none;accent-color:var(--a);cursor:pointer;margin:0}
+.car img,.ph{width:88px;height:64px;border-radius:10px;object-fit:cover;background:var(--s2);flex:none;border:1px solid var(--l)}
+.ph{display:flex;align-items:center;justify-content:center;color:var(--m);font-size:11px}
+.car-body{flex:1;min-width:0}
+.car-title{font-weight:700;font-size:15px;color:var(--t);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.badge{font-size:11px;font-weight:600;padding:2px 7px;border-radius:6px;background:var(--s2);color:var(--m);border:1px solid var(--l);text-transform:uppercase;letter-spacing:.02em}
+.badge.new{background:var(--g-bg);color:var(--g);border-color:rgba(139,201,154,.3)}
+.badge.promo{background:var(--a-bg);color:var(--a);border-color:rgba(217,179,108,.3)}
+.car-price{text-align:right;flex:none;padding-left:6px}
+.pr{color:var(--a);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.car-price s{display:block;color:var(--m);font-size:12px;font-weight:400}
+.warn-txt{color:#e6a0a0;font-size:12px;margin-top:4px;display:block}
+
+/* Chat & Chips */
+#bar{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(13,15,18,.95);backdrop-filter:blur(10px);border-top:1px solid var(--l);z-index:15}
+#bar button{display:block;max-width:728px;margin:auto}
+#cin{max-width:728px;margin:auto}#bar #go{width:auto;flex:0 0 auto;min-width:86px}#bar .r{margin:0;gap:8px}#bar input{flex:1 1 auto}
+#sh{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 40px;display:none;z-index:20}
+#sh>div{max-width:728px;margin:auto}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+[hidden]{display:none!important}
+.w{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.w button{width:auto;min-height:38px;padding:7px 14px;font-size:13px;border-radius:20px}
+.me{background:var(--s2);border:1px solid var(--l);padding:10px 14px;border-radius:16px 16px 4px 16px;color:var(--t);margin:10px 0 10px auto;max-width:85%;width:fit-content}
+table{border-collapse:collapse;font-size:14px;width:100%}
+td,th{border-bottom:1px solid var(--l);padding:8px;text-align:left;vertical-align:top;min-width:120px}
+.dif td{color:var(--a);font-weight:600}
+#chips section{background:var(--s);border:1px solid var(--l);border-radius:16px;padding:12px;margin:10px 0}
+#chips h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--m);margin:0 0 8px}
+#chips section div{display:flex;flex-wrap:wrap;gap:8px}
+#chips section button{flex:1 1 30%;width:auto;min-height:40px;font-size:14px}
+#chips .on{background:var(--a);color:#14100a;font-weight:700;border-color:var(--a)}
+#msg{color:var(--a);font-size:13px;min-height:1.4em;margin:4px 0}
+#sh img{width:100%;border-radius:14px;margin-bottom:10px}
+label{color:var(--m);font-size:13px;display:block}
+@media(max-width:520px){
+  .car{padding:9px 10px;gap:10px}
+  .car img,.ph{width:72px;height:54px}
+  .sticky-bar{padding:8px 0}
+}
 </style></head><body>
-<main><h1>Stoc Botanica</h1><div id="aiStatus" class="status" role="status">Verific conexiunea AI…</div>
-<div id="syncStatus" class="status" role="status">Verific stocul comun…</div>
-<input id="q" placeholder="Caută: kuga diesel automată">
-<div class="r"><button id="t0">Chat</button><button id="t3">Client</button><button id="t1">Stoc activ</button><button id="t2">Arhivă</button></div>
-<div id="chat"><div class="w"><button id="b1">Caută automobil</button><button id="b2">Discuție cu clientul</button><button id="b3">Adaugă automobil</button><button id="b4">Compară</button></div><div id="log"></div></div>
-<div id="cl" hidden><div id="chips"></div><div id="res"></div></div>
-<div id="msg" role="status"></div><div id="list"></div>
-<div class="r" id="io"><button id="csv">Export Excel</button><button id="exp">Exportă stocul</button><button id="imp">Importă stocul</button></div>
-<input id="file" type="file" accept=".json,application/json" hidden></main>
-<div id="bar"><div class="r" id="cin"><input id="ci" type="text" placeholder="Scrie sau dictează o întrebare…" aria-label="Mesaj pentru Gemini" enterkeyhint="send" autocomplete="off" autocorrect="on" spellcheck="true"><button class="p" id="go">Trimite</button></div><button class="p" id="add">Adaugă automobil</button></div>
+<main>
+  <div class="top-head">
+    <div>
+      <h1>Stoc Botanica</h1>
+      <div class="statuses">
+        <div id="aiStatus" class="status" role="status">Verific conexiunea AI…</div>
+        <div id="syncStatus" class="status" role="status">Verific stocul comun…</div>
+      </div>
+    </div>
+  </div>
+  <input id="q" placeholder="Caută rapid: kuga diesel automată, hybrid, 2025…">
+  <div class="r tabs">
+    <button id="t0">Chat</button>
+    <button id="t3">Client</button>
+    <button id="t1">Stoc activ</button>
+    <button id="t2">Arhivă</button>
+  </div>
+  <div id="chat">
+    <div class="w">
+      <button id="b1">🔍 Caută</button>
+      <button id="b2">🤝 Discuție client</button>
+      <button id="b3">➕ Adaugă</button>
+      <button id="b4">⚖️ Compară tot</button>
+    </div>
+    <div id="log"></div>
+  </div>
+  <div id="cl" hidden><div id="chips"></div><div id="res"></div></div>
+  <div id="msg" role="status"></div>
+  <div id="list"></div>
+  <div class="r" id="io"><button id="csv">Export Excel</button><button id="exp">Exportă stocul</button><button id="imp">Importă stocul</button></div>
+  <input id="file" type="file" accept=".json,application/json" hidden>
+</main>
+<div id="bar">
+  <div class="r" id="cin"><input id="ci" type="text" placeholder="Scrie sau dictează o întrebare…" aria-label="Mesaj pentru Gemini" enterkeyhint="send" autocomplete="off" autocorrect="on" spellcheck="true"><button class="p" id="go">Trimite</button></div>
+  <button class="p" id="add">+ Adaugă automobil</button>
+</div>
 <div id="sh"><div id="box"></div></div>
 <script>
 const $=i=>document.getElementById(i),E=v=>String(v??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const F=[['marca','Marcă'],['model','Model'],['pachet','Pachet de dotări'],['motor','Motor'],['cutie','Cutie',['Automată','Manuală']],['combustibil','Combustibil',['Benzină','Diesel','Hibrid','Plug-in hibrid','Electric','Gaz']],['caroserie','Caroserie',['SUV','Sedan','Hatchback','Universal','Coupe','Monovolum','Pickup']],['tractiune','Tracțiune',['Față','Spate','4x4']],['an','An','n'],['km','Kilometraj','n'],['cp','Putere (CP)','n'],['culoare','Culoare'],['vin','VIN'],['pret','Preț standard €','n'],['promo','Preț promo €','n'],['dotari','Dotări și note','t'],['tags','Dotări confirmate','c']];const TAGS=['Încălzire scaune','Camere 360°','Piele','Trapă','Confort','Fiabilă'];
 const DEFAULT_CARS=[{"id":"bot-01","mod":1,"marca":"Peugeot","model":"308","an":"","motor":"","cp":"","cutie":"","combustibil":"","caroserie":"","km":"","promo":"9000","pret":"","dotari":"Preț aproximativ. Din listă: Cel mai mic preț din parc."},{"id":"bot-02","mod":1,"marca":"Toyota","model":"Auris","an":"2014","motor":"1.4 Diesel","cp":"90","cutie":"Manuală","combustibil":"Diesel","caroserie":"","km":"229000","promo":"9890","pret":"10850","dotari":"Din listă: Simplă, mecanică, fiabilitate maximă la buget mic."},{"id":"bot-03","mod":1,"marca":"Ford","model":"Grand C-Max","an":"","motor":"1.5 Diesel","cp":"","cutie":"Automată","combustibil":"Diesel","caroserie":"Monovolum","km":"216000","promo":"10250","pret":"","dotari":"Din listă: Monovolum practic de familie."},{"id":"bot-04","mod":1,"marca":"Renault","model":"Megane","an":"","motor":"","cp":"","cutie":"","combustibil":"","caroserie":"","km":"","promo":"10450","pret":"","dotari":"Preț de pornire: 2017/2020 manuală sau 2018 automată. Din listă: Start real 10.450 € (2017/20 Man. sau 2018 Aut.); 2021 PHEV Aut. = 12.250 € (133.5k km); 2024 Diesel Aut. = 13.950 € (140.2k km)."},{"id":"bot-05","mod":1,"marca":"Renault","model":"Megane","an":"2021","motor":"1.6 PHEV","cp":"","cutie":"Automată","combustibil":"Plug-in hibrid","caroserie":"","km":"133500","promo":"12250","pret":"","dotari":"Din listă: Start real 10.450 € (2017/20 Man. sau 2018 Aut.); 2021 PHEV Aut. = 12.250 € (133.5k km); 2024 Diesel Aut. = 13.950 € (140.2k km)."},{"id":"bot-06","mod":1,"marca":"Renault","model":"Megane","an":"2024","motor":"1.5 Diesel","cp":"","cutie":"Automată","combustibil":"Diesel","caroserie":"","km":"140200","promo":"13950","pret":"","dotari":"Din listă: Start real 10.450 € (2017/20 Man. sau 2018 Aut.); 2021 PHEV Aut. = 12.250 € (133.5k km); 2024 Diesel Aut. = 13.950 € (140.2k km)."},{"id":"bot-07","mod":1,"marca":"Renault","model":"Grand Scenic","an":"2016","motor":"1.5 Diesel","cp":"115","cutie":"Automată","combustibil":"Diesel","caroserie":"Monovolum","km":"245100","promo":"11450","pret":"12390","dotari":"Din listă: 7 locuri, monovolum spațios de familie."},{"id":"bot-08","mod":1,"marca":"Renault","model":"Kadjar","an":"","motor":"Diesel / Benzină","cp":"","cutie":"","combustibil":"","caroserie":"SUV","km":"","promo":"11750","pret":"","dotari":"An 2020+. De la 11.750 până la 16.190 €. Din listă: Start 11.750 € (2020)."},{"id":"bot-09","mod":1797413274736,"marca":"Ford","model":"Kuga","an":"2018","motor":"1.5 Diesel TDCi","cp":"","cutie":"Automată","combustibil":"Diesel","caroserie":"SUV","km":"189000","promo":"12450","pret":"","dotari":"Din listă: Titanium: salon full textil, ecran mare SYNC 3, auto-parcare. FĂRĂ parbriz încălzit, FĂRĂ salon piele+textil, FĂRĂ Keyless pe mânere.","foto":"","pachet":"","tractiune":"Față","culoare":"","vin":"","istoric":[]},{"id":"bot-10","mod":1,"marca":"Peugeot","model":"3008","an":"2019","motor":"1.5 Diesel","cp":"","cutie":"Automată","combustibil":"Diesel","caroserie":"SUV","km":"","promo":"12450","pret":"","dotari":"Din listă: Start 12.450 € (2019); medie 13.950 € (2020, 108.1k km). O singură unitate în parc are camere 360° (GT Line); celelalte (Allure) au senzori față/laterali (auto-parcare fără 360°), scaune piele fără încălzire sau încălzite fără reglaj electric."},{"id":"bot-11","mod":1,"marca":"Peugeot","model":"3008","an":"2020","motor":"1.5 Diesel","cp":"","cutie":"Automată","combustibil":"Diesel","caroserie":"SUV","km":"108100","promo":"13950","pret":"","dotari":"Din listă: Start 12.450 € (2019); medie 13.950 € (2020, 108.1k km). O singură unitate în parc are camere 360° (GT Line); celelalte (Allure) au senzori față/laterali (auto-parcare fără 360°), scaune piele fără încălzire sau încălzite fără reglaj electric."},{"id":"bot-12","mod":1,"marca":"Renault","model":"Scenic","an":"2021","motor":"1.3 Benzină","cp":"140","cutie":"Automată","combustibil":"Benzină","caroserie":"Monovolum","km":"95900","promo":"12950","pret":"13890","dotari":"Din listă: 5 locuri, benzină automată sub 100k km — ideal oraș / drumuri scurte."},{"id":"bot-13","mod":1,"marca":"Citroën","model":"C5 Aircross","an":"","motor":"1.5 Diesel / Hybrid","cp":"","cutie":"Automată","combustibil":"","caroserie":"SUV","km":"","promo":"13250","pret":"","dotari":"An 2020+. De la 13.250 până la 18.950 €. Echipări: Business, Business+, Allure. Din listă: Start 13.250 € (2020); suspensie confort (Progressive Hydraulic Cushions)."},{"id":"bot-14","mod":1,"marca":"Kia","model":"Sportage","an":"","motor":"1.7 Diesel","cp":"","cutie":"","combustibil":"Diesel","caroserie":"SUV","km":"194000","promo":"13590","pret":"","dotari":"An 2018+. Preț de la. Din listă: În parc sunt și variante Sportage Hybrid (fără priză)."},{"id":"bot-15","mod":1,"marca":"Nissan","model":"Qashqai J11","an":"2018","motor":"","cp":"","cutie":"","combustibil":"","caroserie":"SUV","km":"","promo":"13950","pret":"","dotari":"Din listă: Generația anterioară J11."},{"id":"bot-16","mod":1,"marca":"Dacia","model":"Duster","an":"2022","motor":"1.5 dCi","cp":"","cutie":"","combustibil":"Diesel","caroserie":"SUV","km":"159000","promo":"13990","pret":"","dotari":"Din listă: Motor 1.5 dCi fiabil, gardă mare la sol, întreținere ieftină."},{"id":"bot-17","mod":1,"marca":"Peugeot","model":"5008","an":"","motor":"1.5 Diesel","cp":"","cutie":"Automată","combustibil":"Diesel","caroserie":"SUV","km":"","promo":"14500","pret":"","dotari":"An 2019-2021. De la 14.500 până la 16.950 €. Din listă: 7 locuri (start actualizat 14.500 €)."},{"id":"bot-18","mod":1,"marca":"Hyundai","model":"Santa Fe","an":"2015","motor":"Diesel 4x4","cp":"","cutie":"Automată","combustibil":"Diesel","caroserie":"SUV","km":"253000","promo":"14950","pret":"","dotari":"Din listă: SUV mare, tracțiune integrală 4x4.","tractiune":"4x4"},{"id":"bot-19","mod":1,"marca":"Kia","model":"Stonic","an":"2026","motor":"Benzină","cp":"","cutie":"","combustibil":"Benzină","caroserie":"SUV","km":"0","promo":"14950","pret":"","dotari":"Din listă: Cea mai ieftină mașină NOUĂ (0 km) din stoc."},{"id":"bot-20","mod":1,"marca":"Peugeot","model":"2008","an":"2025","motor":"1.2 Benzină","cp":"130","cutie":"Automată","combustibil":"Benzină","caroserie":"SUV","km":"100","promo":"16490","pret":"17390","dotari":"Din listă: Crossover nou, compact, automat."},{"id":"bot-21","mod":1,"marca":"Peugeot","model":"208","an":"","motor":"Benzină","cp":"","cutie":"Automată","combustibil":"Benzină","caroserie":"Hatchback","km":"0","promo":"16950","pret":"","dotari":"An 2025/26. Din listă: Hatchback nou (+500 € față de 2008 promo)."},{"id":"bot-22","mod":1,"marca":"Mercedes","model":"GLA","an":"2018","motor":"1.5 Diesel","cp":"109","cutie":"Automată","combustibil":"Diesel","caroserie":"SUV","km":"185100","promo":"16950","pret":"17890","dotari":"Din listă: Brand premium accesibil, cutie automată."},{"id":"bot-23","mod":1,"marca":"Hyundai","model":"Tucson","an":"2018","motor":"2.0 Diesel","cp":"186","cutie":"Automată","combustibil":"Diesel","caroserie":"SUV","km":"","promo":"16950","pret":"","dotari":"Din listă: 2018 = 16.950 € (2.0 Diesel 186 CP Aut.); 2020 = 17.450 € (+ variante Tucson Hybrid în parc)."},{"id":"bot-24","mod":1,"marca":"Hyundai","model":"Tucson","an":"2020","motor":"","cp":"","cutie":"","combustibil":"","caroserie":"SUV","km":"","promo":"17450","pret":"","dotari":"Verifică motorul și cutia. Din listă: 2018 = 16.950 € (2.0 Diesel 186 CP Aut.); 2020 = 17.450 € (+ variante Tucson Hybrid în parc)."},{"id":"bot-25","mod":1,"marca":"Ford","model":"Kuga Mk3","an":"2021","motor":"1.5 Diesel","cp":"","cutie":"Automată","combustibil":"Diesel","caroserie":"SUV","km":"118000","promo":"17450","pret":"","dotari":"Din listă: Generația nouă Mk3."},{"id":"bot-26","mod":1,"marca":"Kia","model":"Seltos","an":"","motor":"1.5 Benzină","cp":"115","cutie":"","combustibil":"Benzină","caroserie":"SUV","km":"0","promo":"17990","pret":"","dotari":"An 2025/26. Din listă: SUV compact nou."},{"id":"bot-27","mod":1,"marca":"Nissan","model":"Qashqai J12","an":"2023","motor":"","cp":"","cutie":"Automată","combustibil":"","caroserie":"SUV","km":"","promo":"18000","pret":"","dotari":"Preț de la, aproximativ. Peste 100.000 km. Din listă: Generația nouă J12 — toate exemplarele au peste 100.000 km."},{"id":"bot-28","mod":1,"marca":"VW","model":"T-Roc","an":"","motor":"1.4 Benzină","cp":"","cutie":"","combustibil":"Benzină","caroserie":"SUV","km":"0","promo":"18250","pret":"","dotari":"An 2025/26. Din listă: Crossover german nou."},{"id":"bot-29","mod":1,"marca":"VW","model":"Tharu","an":"2026","motor":"1.5 Benzină","cp":"110","cutie":"","combustibil":"Benzină","caroserie":"SUV","km":"0","promo":"18450","pret":"","dotari":"Din listă: SUV nou spațios."},{"id":"bot-30","mod":1,"marca":"DS","model":"7 Crossback Rivoli","an":"","motor":"1.5 Diesel","cp":"","cutie":"Automată","combustibil":"Diesel","caroserie":"SUV","km":"","promo":"","pret":"","dotari":"Culoare oranj. VERIFICĂ rulajul (84.400 sau 99.300 km), anul și prețul (18.450-19.350 €). Din listă: Toate au EAT8 + ceas B.R.M.: (1) Rivoli Diesel 1.5 (<100k km: 84.4k / 99.3k km), culoare ORANJ, piele integrală, scaune electrice cu memorie (fără geamuri duble/panoramă); (2 & 3) Performance Line+ 2022 PHEV: Alcantara, volan perforat, geamuri duble, ACC, portbagaj electric — unul are trapă panoramică + unghi mort, celălalt are scaune electrice/memorie + banchetă spate electrică + pod negru.","culoare":"Oranj"},{"id":"bot-31","mod":1,"marca":"DS","model":"7 Performance Line+ (trapă)","an":"2022","motor":"1.6 PHEV","cp":"","cutie":"Automată","combustibil":"Plug-in hibrid","caroserie":"SUV","km":"","promo":"","pret":"","dotari":"VERIFICĂ rulajul și prețul (18.450-19.350 €). Din listă: Toate au EAT8 + ceas B.R.M.: (1) Rivoli Diesel 1.5 (<100k km: 84.4k / 99.3k km), culoare ORANJ, piele integrală, scaune electrice cu memorie (fără geamuri duble/panoramă); (2 & 3) Performance Line+ 2022 PHEV: Alcantara, volan perforat, geamuri duble, ACC, portbagaj electric — unul are trapă panoramică + unghi mort, celălalt are scaune electrice/memorie + banchetă spate electrică + pod negru."},{"id":"bot-32","mod":1,"marca":"DS","model":"7 Performance Line+ (scaune electrice)","an":"2022","motor":"1.6 PHEV","cp":"","cutie":"Automată","combustibil":"Plug-in hibrid","caroserie":"SUV","km":"","promo":"","pret":"","dotari":"VERIFICĂ rulajul și prețul (18.450-19.350 €). Din listă: Toate au EAT8 + ceas B.R.M.: (1) Rivoli Diesel 1.5 (<100k km: 84.4k / 99.3k km), culoare ORANJ, piele integrală, scaune electrice cu memorie (fără geamuri duble/panoramă); (2 & 3) Performance Line+ 2022 PHEV: Alcantara, volan perforat, geamuri duble, ACC, portbagaj electric — unul are trapă panoramică + unghi mort, celălalt are scaune electrice/memorie + banchetă spate electrică + pod negru."},{"id":"bot-33","mod":1,"marca":"Toyota","model":"Corolla Cross","an":"2025","motor":"2.0 Full Hybrid","cp":"197","cutie":"Automată","combustibil":"Hibrid","caroserie":"SUV","km":"10100","promo":"19390","pret":"20350","dotari":"Din listă: 19.390 € (10.1k km) sau 20.450 € (Nouă, dotare simplă). Full Hybrid fără priză, consum ~4.5–5 L/100 km în oraș."},{"id":"bot-34","mod":1,"marca":"Toyota","model":"Corolla Cross (nouă)","an":"","motor":"2.0 Full Hybrid","cp":"197","cutie":"Automată","combustibil":"Hibrid","caroserie":"SUV","km":"","promo":"20450","pret":"","dotari":"VERIFICĂ anul și rulajul. Din listă: 19.390 € (10.1k km) sau 20.450 € (Nouă, dotare simplă). Full Hybrid fără priză, consum ~4.5–5 L/100 km în oraș."},{"id":"bot-35","mod":1,"marca":"BYD","model":"Sealion 05","an":"2025","motor":"1.5 PHEV","cp":"163","cutie":"Automată","combustibil":"Plug-in hibrid","caroserie":"SUV","km":"0","promo":"19490","pret":"20450","dotari":"Din listă: SUV Plug-in Hybrid nou, 75 km autonomie electrică."},{"id":"bot-36","mod":1,"marca":"VW","model":"Tiguan","an":"2023","motor":"","cp":"","cutie":"Automată","combustibil":"","caroserie":"SUV","km":"","promo":"21950","pret":"","dotari":"Verifică motorul. Din listă: 2023 = 21.950 €; 2025 (China) = 22.990 € promo; 2022 = 23.950 €."},{"id":"bot-37","mod":1,"marca":"VW","model":"Tiguan (China)","an":"2025","motor":"","cp":"","cutie":"Automată","combustibil":"","caroserie":"SUV","km":"","promo":"22990","pret":"","dotari":"Verifică motorul. Din listă: 2023 = 21.950 €; 2025 (China) = 22.990 € promo; 2022 = 23.950 €."},{"id":"bot-38","mod":1,"marca":"VW","model":"Tiguan","an":"2022","motor":"","cp":"","cutie":"Automată","combustibil":"","caroserie":"SUV","km":"","promo":"23950","pret":"","dotari":"Verifică motorul. Din listă: 2023 = 21.950 €; 2025 (China) = 22.990 € promo; 2022 = 23.950 €."},{"id":"bot-39","mod":1,"marca":"BYD","model":"Sealion 06","an":"","motor":"PHEV / EV","cp":"","cutie":"Automată","combustibil":"","caroserie":"SUV","km":"0","promo":"25950","pret":"","dotari":"An 2025/26. Din listă: Vârful de preț din lista actuală (0 km)."},{"id":"bot-40","mod":1,"marca":"Toyota","model":"C-HR Hybrid","an":"","motor":"Full Hybrid","cp":"","cutie":"Automată","combustibil":"Hibrid","caroserie":"SUV","km":"","promo":"","pret":"","dotari":"Fără preț în listă. Din listă: Alternativă Full Hybrid în parc (rulaj mai mare decât Corolla Cross)."},{"id":"bot-41","mod":1,"marca":"Opel","model":"Grandland X","an":"","motor":"1.5 Diesel / 1.2 Benzină","cp":"","cutie":"","combustibil":"","caroserie":"SUV","km":"","promo":"","pret":"","dotari":"Fără preț în listă. Din listă: Singurul model Opel din stocul Botanica (platformă comună cu 3008/C5 Aircross; echipări: Edition, Innovation/Elegance cu scaune AGR, GS Line cu plafon/sigle negre, Ultimate cu IntelliLux LED/360°)."}];
-let db,cars=[],arh=false,dl=null;
+let db,cars=[],arh=false,selectedIds=new Set();
 
 const say=t=>$('msg').textContent=t;
 async function exportFile(filename,data,mime){
@@ -81,7 +159,6 @@ function put(arr){
     storageMode='local';
     return Promise.resolve();
   }catch(e){
-    // Memory fallback keeps the interface usable in restrictive file previews.
     storageMode='memory';
     return Promise.resolve();
   }
@@ -91,9 +168,52 @@ function open_(h){$('box').innerHTML=h;$('sh').style.display='block';$('sh').scr
 function close_(){$('sh').style.display='none'}
 function ask(text,yes){open_(`<h1>Confirmi?</h1><p>${text}</p><div class="r"><button id="no">Anulează</button><button class="p" id="ok">Confirmă</button></div>`);$('no').onclick=close_;$('ok').onclick=yes}
 function alertBox(t){open_(`<p>${E(t)}</p><button id="no">Închide</button>`);$('no').onclick=close_}
-function draw(){const w=$('q').value.toLowerCase().split(/\s+/).filter(Boolean);
-const l=cars.filter(c=>!!c.vandut===arh&&w.every(x=>F.map(f=>c[f[0]]).join(' ').toLowerCase().includes(x)));
-$('list').innerHTML=l.map(c=>`<div class="car" data-id="${E(c.id)}">${c.foto?`<img src="${E(c.foto)}" alt="">`:'<div class="ph"></div>'}<div><b>${E(c.marca)} ${E(c.model)}</b><small>${E([c.an,c.motor,c.combustibil,c.km&&c.km+' km'].filter(Boolean).join(', '))}</small><div class="pr">${c.vandut?'Vândut: '+eur(c.vandut.pret)+', '+E(c.vandut.data):price(c)}</div></div></div>`).join('')||`<p>${cars.length?'Nimic găsit.':'Stocul e gol. Adaugă primul automobil.'}</p>`}
+
+function cardHtml(c,withCheck=true,warn=''){
+  const isSel=selectedIds.has(c.id);
+  const badges=[];
+  if(c.km==='0')badges.push('<span class="badge new">NOUĂ</span>');
+  if(c.promo&&c.pret)badges.push('<span class="badge promo">PROMO</span>');
+  if(c.an)badges.push(`<span class="badge">${E(c.an)}</span>`);
+  if(c.motor)badges.push(`<span class="badge">${E(c.motor)}</span>`);
+  if(c.cutie)badges.push(`<span class="badge">${E(c.cutie)}</span>`);
+  if(c.km&&c.km!=='0')badges.push(`<span class="badge">${Number(c.km).toLocaleString('ro-RO')} km</span>`);
+  return `<div class="car ${isSel?'sel':''}" data-id="${E(c.id)}">
+    ${withCheck?`<input type="checkbox" data-s="${E(c.id)}" ${isSel?'checked':''} aria-label="Selectează">`:''}
+    ${c.foto?`<img src="${E(c.foto)}" alt="">`:'<div class="ph">Fără foto</div>'}
+    <div class="car-body" data-o="${E(c.id)}">
+      <div class="car-title">${E(c.marca)} ${E(c.model)}</div>
+      <div class="badges">${badges.join('')||'<span class="badge">Detalii în fișă</span>'}</div>
+      ${warn?`<span class="warn-txt">De verificat: ${E(warn)}</span>`:''}
+    </div>
+    <div class="car-price" data-o="${E(c.id)}">
+      <div class="pr">${c.vandut?'Vândut: '+eur(c.vandut.pret):price(c)}</div>
+      ${c.vandut?`<small style="color:var(--m)">${E(c.vandut.data)}</small>`:''}
+    </div>
+  </div>`;
+}
+
+function stickyBarHtml(titleText,showBack=true){
+  const n=selectedIds.size;
+  return `<div class="sticky-bar">
+    <div class="sticky-left">
+      ${showBack?`<button type="button" data-back>← Înapoi</button>`:''}
+      <span class="sticky-title">${n?`${n} selectate`:E(titleText)}</span>
+    </div>
+    <div class="sticky-right">
+      <button type="button" class="${n>=2?'p':''}" data-cmp>⚖️ Compară (${n})</button>
+      ${n?`<button type="button" class="btn-ghost" data-clr>↺ Resetează</button>`:''}
+    </div>
+  </div>`;
+}
+
+function draw(){
+  const w=$('q').value.toLowerCase().split(/\s+/).filter(Boolean);
+  const l=cars.filter(c=>!!c.vandut===arh&&w.every(x=>F.map(f=>c[f[0]]).join(' ').toLowerCase().includes(x)));
+  const header=!arh&&l.length?stickyBarHtml(`${l.length} automobile în stoc`,false):'';
+  $('list').innerHTML=header+(l.map(c=>cardHtml(c,!arh)).join('')||`<p>${cars.length?'Nimic găsit.':'Stocul e gol. Adaugă primul automobil.'}</p>`);
+}
+
 function shrink(f){return new Promise((ok,no)=>{const i=new Image,u=URL.createObjectURL(f);i.onload=()=>{const k=Math.min(1,1000/Math.max(i.width,i.height)),v=document.createElement('canvas');v.width=i.width*k;v.height=i.height*k;v.getContext('2d').drawImage(i,0,0,v.width,v.height);URL.revokeObjectURL(u);ok(v.toDataURL('image/jpeg',.72))};i.onerror=no;i.src=u})}
 function form(c,o0=c.id?c:{}){let foto=c.foto||'';
 open_(`<h1>${c.id?'Fișa automobilului':'Automobil nou'}</h1><img id="pv" alt="" ${foto?`src="${E(foto)}"`:'hidden'}><label>Fotografie<input id="f_foto" type="file" accept="image/*"></label><div class="g">${F.map(([k,n,o])=>o==='c'?`<div style="grid-column:1/-1">${n}<input type="hidden" id="f_${k}" value="${E(c[k])}"><div class="w">${TAGS.map(t=>`<button type="button" data-tag="${t}" class="${(c[k]||'').split(', ').includes(t)?'on':''}">${t}</button>`).join('')}</div></div>`:`<label>${n}${Array.isArray(o)?`<select id="f_${k}"><option value=""></option>${o.map(v=>`<option ${c[k]===v?'selected':''}>${v}</option>`).join('')}</select>`:o==='t'?`<textarea id="f_${k}" rows="7">${E(c[k])}</textarea>`:`<input id="f_${k}" value="${E(c[k])}" ${o?'inputmode="numeric"':''}>`}</label>`).join('')}</div><p id="er" class="pr"></p><div class="r"><button id="no">Închide</button><button class="p" id="ok">Salvează</button></div>${c.id?`<button id="sold">${c.vandut?'Readu în stoc':'Marchează vândut'}</button>`:''}${(c.istoric||[]).map(h=>`<label>${E(h)}</label>`).join('')}`);
@@ -110,9 +230,9 @@ d.length?ask(d.join('<br>'),()=>save([n])):close_()};
 if(c.id)$('sold').onclick=()=>{if(c.vandut)return ask('Automobilul revine în stocul activ.',()=>save([{...c,vandut:null,mod:Date.now()}]));
 open_(`<h1>Vânzare</h1><label>Preț final €<input id="sp" inputmode="numeric" value="${E(c.promo||c.pret)}"></label><label>Data<input id="sd" type="date" value="${new Date().toLocaleDateString('sv')}"></label><div class="r"><button id="no">Anulează</button><button class="p" id="ok">Confirmă vânzarea</button></div>`);
 $('no').onclick=close_;$('ok').onclick=()=>save([{...c,vandut:{pret:$('sp').value.replace(/\D/g,''),data:$('sd').value},mod:Date.now()}])}}
+
 $('add').onclick=()=>form({});
-$('list').onclick=e=>{const d=e.target.closest('.car');if(d)form(cars.find(c=>c.id===d.dataset.id))};
-$('q').oninput=draw;
+$('q').oninput=()=>{if(!$('q').hidden&&$('list').hidden)view('s');draw()};
 for(const[i,v]of[['t1',false],['t2',true]])$(i).onclick=()=>{arh=v;$('t1').className=v?'':'on';$('t2').className=v?'on':'';draw()};
 $('exp').onclick=async()=>{try{const ok=await exportFile('stoc-botanica-'+new Date().toLocaleDateString('sv')+'.json',JSON.stringify({v:1,cars},null,2),'application/json');if(ok)say('Backup pregătit.')}catch{say('Exportul nu s-a finalizat.')}};
 $('imp').onclick=()=>$('file').click();
@@ -150,10 +270,10 @@ async function syncToCloud(items){
       const d=await r.json().catch(()=>({}));
       if(!r.ok)throw new Error(d.error||'Sincronizare indisponibilă');
     }
-    $('syncStatus').textContent='Stoc sincronizat cu Supabase.';
+    $('syncStatus').textContent='Stoc sincronizat cu Supabase';
     $('syncStatus').className='status ok';
   }catch(e){
-    $('syncStatus').textContent='Salvat local. Sincronizarea cloud va fi reîncercată când conexiunea revine.';
+    $('syncStatus').textContent='Salvat local (offline)';
     $('syncStatus').className='status bad';
   }
 }
@@ -171,9 +291,9 @@ async function syncWithCloud(){
     draw();
     if(!$('cl').hidden)panel();
     if(cars.length)await syncToCloud(cars);
-    else{$('syncStatus').textContent='Supabase conectat. Stocul este gol.';$('syncStatus').className='status ok'}
+    else{$('syncStatus').textContent='Supabase conectat';$('syncStatus').className='status ok'}
   }catch(e){
-    $('syncStatus').textContent='Stoc local. Supabase nu este încă disponibil; datele rămân pe dispozitiv.';
+    $('syncStatus').textContent='Stoc local';
     $('syncStatus').className='status bad';
   }finally{cloudBusy=false}
 }
@@ -208,24 +328,89 @@ function startIndexedDB(){
 startLocalStorage();
 startIndexedDB();
 
-let hist=[];
-const view=v=>{const ch=v==='c',k=v==='k';arh=v==='a';for(const[i,x]of[['t0','c'],['t3','k'],['t1','s'],['t2','a']])$(i).className=v===x?'on':'';for(const i of['chat','cin'])$(i).hidden=!ch;$('cl').hidden=!k;for(const i of['q','list','io','add'])$(i).hidden=ch||k;draw();if(k)panel()};
+let hist=[],lastChatResults=null;
+const view=v=>{
+  const ch=v==='c',k=v==='k';arh=v==='a';
+  for(const[i,x]of[['t0','c'],['t3','k'],['t1','s'],['t2','a']])$(i).className=v===x?'on':'';
+  for(const i of['chat','cin'])$(i).hidden=!ch;
+  $('cl').hidden=!k;
+  for(const i of['list','io','add'])$(i).hidden=ch||k;
+  $('q').hidden=k;
+  draw();
+  if(k)panel();
+};
 $('t0').onclick=()=>view('c');$('t1').onclick=()=>view('s');$('t2').onclick=()=>view('a');
 const log=h=>{const d=document.createElement('div');d.innerHTML=h;$('log').append(d);d.scrollIntoView({block:'nearest'});return d};
 const pr=c=>+(c.promo||c.pret)||0,act=()=>cars.filter(c=>!c.vandut);
-function results(l,title,box){(box?h=>box.innerHTML=h:log)(`<p>${E(title)}</p>`+l.map(([c,w])=>`<div class="car"><input type="checkbox" data-s="${E(c.id)}" aria-label="Selectează"><div data-o="${E(c.id)}"><b>${E(c.marca)} ${E(c.model)}</b><small>${E([c.an,c.motor,c.cutie,c.km&&c.km+' km'].filter(Boolean).join(', '))}</small><div class="pr">${price(c)}</div>${w?`<small>De verificat: ${E(w)}</small>`:''}</div></div>`).join('')+(l.length?'<button data-cmp>Compară selecția</button>':''))}
-$('log').onclick=e=>{if('cmp'in e.target.dataset)return compare([...e.target.parentNode.querySelectorAll('input:checked')].map(i=>i.dataset.s));const o=e.target.closest('[data-o]');if(o)form(cars.find(c=>c.id===o.dataset.o))};
-function compare(ids){const l=cars.filter(c=>ids.includes(c.id));if(l.length<2)return alertBox('Bifează cel puțin două automobile.');open_(`<div style="overflow-x:auto"><table><tr><th></th>${l.map(c=>`<th>${E(c.marca)} ${E(c.model)}</th>`).join('')}</tr>${F.slice(2).map(([k,t])=>`<tr class="${new Set(l.map(c=>c[k]||'')).size>1?'dif':''}"><th>${t}</th>${l.map(c=>`<td>${E(c[k]||'?')}</td>`).join('')}</tr>`).join('')}</table></div><button id="no">Închide</button>`);$('no').onclick=close_}
-const Q=[['buget','Care este bugetul maxim (€)?',[10000,15000,20000,30000]],['caroserie','Ce caroserie preferă?',['SUV','Sedan','Hatchback','Universal','Monovolum']],['combustibil','Ce combustibil preferă?',['Benzină','Diesel','Hibrid','Plug-in hibrid','Electric']],['cutie','Ce cutie?',['Automată','Manuală']],['an','An minim?',[2015,2018,2021,2025]],['km','Kilometraj maxim?',[0,50000,100000,150000,200000]],['cp','Putere minimă (CP)?',[110,150,200,300]]];
-function client(i=0,a={}){if(Q[i]?.[0]==='cutie'&&['Hibrid','Plug-in hibrid','Electric'].includes(a.combustibil))i++;if(i>=Q.length)return match(a);const[k,t,o]=Q[i];const d=log(`<p>${t}</p><div class="w">${o.map(v=>`<button data-v="${v}">${v}</button>`).join('')}<button data-v="">Nu contează</button></div>`);d.onclick=e=>{const v=e.target.dataset.v;if(v===undefined)return;e.stopPropagation();d.onclick=null;d.innerHTML=`<small>${t} ${E(v||'nu contează')}</small>`;client(i+1,{...a,[k]:v})}}
-function match(a){const l=[];for(const c of act()){const w=[];let ok=true;for(const[k,v]of Object.entries(a)){if(!v)continue;const x=k==='buget'?pr(c)||'':c[k]||'';if(x===''){w.push(k);continue}ok=k==='buget'||k==='km'?+x<=+v:k==='an'||k==='cp'?+x>=+v:x===v;if(!ok)break}if(ok)l.push([c,w.join(', ')])}l.sort((x,y)=>x[1].length-y[1].length||pr(x[0])-pr(y[0]));results(l,`${l.length} variante potrivite`)}
+
+function renderResultsBlock(container,l,title,showBack=true){
+  lastChatResults={container,l,title,showBack};
+  container.innerHTML=(l.length?stickyBarHtml(title,showBack):'')+`<p style="color:var(--m);font-size:13px;margin:6px 0">${E(title)}</p>`+l.map(([c,w])=>cardHtml(c,true,w)).join('');
+}
+
+function results(l,title,box){
+  if(box){renderResultsBlock(box,l,title,false);return}
+  const d=document.createElement('div');
+  $('log').append(d);
+  renderResultsBlock(d,l,title,true);
+  d.scrollIntoView({block:'nearest'});
+}
+
+function refreshActiveViews(){
+  if(!$('list').hidden)draw();
+  if(!$('cl').hidden)panel();
+  if(lastChatResults && document.body.contains(lastChatResults.container)){
+    renderResultsBlock(lastChatResults.container,lastChatResults.l,lastChatResults.title,lastChatResults.showBack);
+  }
+}
+
+function handleListInteraction(e){
+  if('back'in e.target.dataset){
+    const block=e.target.closest('div')?.parentNode;
+    if(block && $('log').contains(block)){block.remove();lastChatResults=null;}
+    else{window.scrollTo({top:0,behavior:'smooth'});}
+    return;
+  }
+  if('cmp'in e.target.dataset){
+    return compare([...selectedIds]);
+  }
+  if('clr'in e.target.dataset){
+    selectedIds.clear();
+    refreshActiveViews();
+    return;
+  }
+  const cb=e.target.closest('input[data-s]');
+  if(cb){
+    const id=cb.dataset.s;
+    cb.checked?selectedIds.add(id):selectedIds.delete(id);
+    refreshActiveViews();
+    return;
+  }
+  const o=e.target.closest('[data-o]')||e.target.closest('.car');
+  if(o){
+    const id=o.dataset.o||o.dataset.id;
+    const car=cars.find(c=>c.id===id);
+    if(car)form(car);
+  }
+}
+$('log').onclick=handleListInteraction;
+$('list').onclick=handleListInteraction;
+$('res').onclick=handleListInteraction;
+
+function compare(ids){
+  const l=cars.filter(c=>ids.includes(c.id));
+  if(l.length<2)return alertBox('Bifează cel puțin două automobile pentru comparație.');
+  open_(`<div class="sticky-bar" style="margin:-16px -16px 12px;padding:12px 16px"><div class="sticky-left"><button id="no">← Înapoi</button><span class="sticky-title">Comparație (${l.length})</span></div></div><div style="overflow-x:auto"><table><tr><th>Specificație</th>${l.map(c=>`<th>${E(c.marca)} ${E(c.model)}</th>`).join('')}</tr>${F.slice(2).map(([k,t])=>`<tr class="${new Set(l.map(c=>c[k]||'')).size>1?'dif':''}"><th>${t}</th>${l.map(c=>`<td>${E(c[k]||'-')}</td>`).join('')}</tr>`).join('')}</table></div>`);
+  $('no').onclick=close_;
+}
+
 async function send(){
   const t=$('ci').value.trim();
   if(!t||$('go').disabled)return;
   $('ci').value='';
-  log(`<p class="me">${E(t)}</p>`);
+  log(`<div class="me">${E(t)}</div>`);
   $('go').disabled=true;
-  const wait=log('<small>Gemini se gândește…</small>');
+  const wait=log('<small style="color:var(--m)">Gemini analizează stocul…</small>');
   const vin=(t.match(/\b[A-HJ-NPR-Z0-9]{17}\b/i)||[])[0];
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),50000);
@@ -262,7 +447,7 @@ async function send(){
     const message = err.name==='AbortError'
       ? 'Serverul AI a depășit timpul de răspuns. Încearcă din nou.'
       : (err.message || 'Nu am primit răspuns. Verifică legătura cu serverul.');
-    log(`<p>${E(message)}</p>`);
+    log(`<p style="color:#e6a0a0">${E(message)}</p>`);
   }finally{
     clearTimeout(timer);
     wait.remove();
@@ -270,7 +455,7 @@ async function send(){
   }
 }
 $('go').onclick=send;$('ci').onkeydown=e=>{if(e.key==='Enter')send()};
-$('b1').onclick=()=>$('ci').focus();$('b2').onclick=()=>view('k');$('b3').onclick=()=>form({});$('b4').onclick=()=>results(act().map(c=>[c]),'Bifează automobilele de comparat');
+$('b1').onclick=()=>$('ci').focus();$('b2').onclick=()=>view('k');$('b3').onclick=()=>form({});$('b4').onclick=()=>results(act().map(c=>[c]),'Selectează automobilele de comparat');
 $('csv').onclick=async()=>{const q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};const rows=[['ID',...F.map(f=>f[1]),'Stare'],...cars.map(c=>[c.id,...F.map(f=>c[f[0]]),c.vandut?'Vândut':'Activ'])];try{const ok=await exportFile('stoc-botanica.csv','\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv;charset=utf-8');if(ok)say('Fișier Excel pregătit.')}catch{say('Exportul nu s-a finalizat.')}};
 const on=new Set,has=(c,t)=>(c.tags||'').split(', ').includes(t),eq=(v,x)=>v?v===x:null,max=n=>c=>pr(c)?pr(c)<=n:null;
 const N={'Economică':c=>['Hibrid','Plug-in hibrid','Electric'].includes(c.combustibil)||/^1\.[0-3]|^1\.[0-6] (Diesel|dCi)|Hybrid|PHEV/.test(c.motor||''),
@@ -279,18 +464,21 @@ const N={'Economică':c=>['Hibrid','Plug-in hibrid','Electric'].includes(c.combu
 'Plug-in':c=>c.combustibil==='Plug-in hibrid'||/PHEV/.test(c.motor||''),
 'SUV':c=>eq(c.caroserie,'SUV'),'Automată':c=>eq(c.cutie,'Automată'),'7 locuri':c=>/7 locuri/i.test(c.dotari||''),
 'Sub 13.000 €':max(13000),'Sub 17.500 €':max(17500),'Sub 25.000 €':max(25000)};
-function panel(){$('chips').innerHTML=[['Buget',['Sub 13.000 €','Sub 17.500 €','Sub 25.000 €']],['Mașina',['SUV','Automată','7 locuri','Plug-in']],['Ce contează pentru client',['Economică','Confortabilă','Fiabilă']],['Dotări',TAGS.slice(0,4)]].map(([t,l])=>`<section><h2>${t}</h2><div>${l.map(k=>`<button data-k="${k}" aria-pressed="${on.has(k)}" class="${on.has(k)?'on':''}">${k}</button>`).join('')}</div></section>`).join('')+(on.size?'<button data-k="">Șterge selecția</button>':'');
-if(!on.size){$('res').innerHTML='<p>Apasă ce își dorește clientul.</p>';return}
-const l=[];for(const c of act()){const w=[];let ok=true;for(const k of on){const r=N[k]?N[k](c):has(c,k)||null;if(r===false){ok=false;break}if(r===null)w.push(k)}if(ok)l.push([c,w.join(', ')])}
-l.sort((a,b)=>!!a[1]-!!b[1]||(pr(a[0])||1e9)-(pr(b[0])||1e9));const n=l.filter(x=>!x[1]).length;results(l,`${n} potrivite, ${l.length-n} de verificat`,$('res'))}
+function panel(){
+  $('chips').innerHTML=[['Buget',['Sub 13.000 €','Sub 17.500 €','Sub 25.000 €']],['Mașina',['SUV','Automată','7 locuri','Plug-in']],['Ce contează pentru client',['Economică','Confortabilă','Fiabilă']],['Dotări',TAGS.slice(0,4)]].map(([t,l])=>`<section><h2>${t}</h2><div>${l.map(k=>`<button data-k="${k}" aria-pressed="${on.has(k)}" class="${on.has(k)?'on':''}">${k}</button>`).join('')}</div></section>`).join('')+(on.size?'<button data-k="" style="margin-bottom:10px">Șterge filtrele</button>':'');
+  if(!on.size){$('res').innerHTML='<p style="color:var(--m)">Apasă ce își dorește clientul pentru a filtra stocul.</p>';return}
+  const l=[];for(const c of act()){const w=[];let ok=true;for(const k of on){const r=N[k]?N[k](c):has(c,k)||null;if(r===false){ok=false;break}if(r===null)w.push(k)}if(ok)l.push([c,w.join(', ')])}
+  l.sort((a,b)=>!!a[1]-!!b[1]||(pr(a[0])||1e9)-(pr(b[0])||1e9));const n=l.filter(x=>!x[1]).length;
+  renderResultsBlock($('res'),l,`${n} potrivite, ${l.length-n} de verificat`,false);
+}
 $('chips').onclick=e=>{const k=e.target.dataset.k;if(k===undefined)return;k?on.has(k)?on.delete(k):on.add(k):on.clear();panel()};
-$('t3').onclick=()=>view('k');$('res').onclick=$('log').onclick;
+$('t3').onclick=()=>view('k');
 $('box').onclick=e=>{if(!e.target.dataset.tag)return;e.target.classList.toggle('on');$('f_tags').value=[...$('box').querySelectorAll('[data-tag].on')].map(b=>b.dataset.tag).join(', ')};
 view('c');
 async function checkAI(){
   const el=$('aiStatus');
   if(location.protocol==='file:'){
-    el.textContent='Deschis ca fișier local: stocul poate fi folosit, dar AI necesită adresa HTTPS a serverului.';
+    el.textContent='Deschis local (fără AI)';
     el.className='status bad';
     return;
   }
@@ -300,12 +488,10 @@ async function checkAI(){
     const response=await fetch('/api/health',{cache:'no-store',signal:controller.signal});
     const data=await response.json();
     if(!response.ok)throw new Error(data.error||'Server indisponibil');
-    el.textContent=data.aiConfigured?'Gemini AI conectat':'Server pornit, dar cheia Gemini lipsește în configurare.';
+    el.textContent=data.aiConfigured?'Gemini AI conectat':'Cheia Gemini lipsește';
     el.className='status '+(data.aiConfigured?'ok':'bad');
   }catch(err){
-    el.textContent=err.name==='AbortError'
-      ?'Serverul nu răspunde. Verifică adresa HTTPS și conexiunea.'
-      :'AI nu este conectat. Deschide aplicația prin adresa HTTPS a serverului.';
+    el.textContent='AI deconectat';
     el.className='status bad';
   }finally{clearTimeout(timer)}
 }
@@ -313,11 +499,11 @@ window.addEventListener('online',syncWithCloud);
 checkAI();
 window.addEventListener('error',e=>{
   const el=$('aiStatus');
-  if(el){el.textContent='Eroare JavaScript: '+String(e.message||'verifică reîncărcarea paginii').slice(0,140);el.className='status bad'}
+  if(el){el.textContent='Eroare JS: '+String(e.message||'reîncarcă pagina').slice(0,100);el.className='status bad'}
 });
 window.addEventListener('unhandledrejection',e=>{
   const el=$('aiStatus');
-  if(el){el.textContent='Eroare aplicație: '+String(e.reason?.message||e.reason||'necunoscută').slice(0,140);el.className='status bad'}
+  if(el){el.textContent='Eroare: '+String(e.reason?.message||e.reason||'necunoscută').slice(0,100);el.className='status bad'}
 });
 </script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}</script>
 </body></html>
