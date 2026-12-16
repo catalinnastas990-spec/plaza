@@ -34,6 +34,7 @@ s{color:var(--m);font-weight:400;margin-right:6px}
 #sh img{width:100%;border-radius:14px}
 </style></head><body>
 <main><h1>Stoc Botanica</h1><div id="aiStatus" class="status" role="status">Verific conexiunea AI…</div>
+<div id="syncStatus" class="status" role="status">Verific stocul comun…</div>
 <input id="q" placeholder="Caută: kuga diesel automată">
 <div class="r"><button id="t0">Chat</button><button id="t3">Client</button><button id="t1">Stoc activ</button><button id="t2">Arhivă</button></div>
 <div id="chat"><div class="w"><button id="b1">Caută automobil</button><button id="b2">Discuție cu clientul</button><button id="b3">Adaugă automobil</button><button id="b4">Compară</button></div><div id="log"></div></div>
@@ -85,7 +86,7 @@ function put(arr){
     return Promise.resolve();
   }
 }
-async function save(arr){try{await put(arr);arr.forEach(c=>{const i=cars.findIndex(a=>a.id===c.id);i<0?cars.push(c):cars[i]=c});draw();if(!$('cl').hidden)panel();close_();say('Salvat.')}catch{alertBox('Nu s-a putut salva. Exportă stocul și reîncarcă pagina.')}}
+async function save(arr){try{await put(arr);arr.forEach(c=>{const i=cars.findIndex(a=>a.id===c.id);i<0?cars.push(c):cars[i]=c});draw();if(!$('cl').hidden)panel();close_();say('Salvat pe acest dispozitiv.');if(arr.length)syncToCloud(arr)}catch{alertBox('Nu s-a putut salva. Exportă stocul și reîncarcă pagina.')}}
 function open_(h){$('box').innerHTML=h;$('sh').style.display='block';$('sh').scrollTop=0}
 function close_(){$('sh').style.display='none'}
 function ask(text,yes){open_(`<h1>Confirmi?</h1><p>${text}</p><div class="r"><button id="no">Anulează</button><button class="p" id="ok">Confirmă</button></div>`);$('no').onclick=close_;$('ok').onclick=yes}
@@ -140,9 +141,45 @@ function mergeStock(primary,secondary){
   }
   return [...map.values()];
 }
+let cloudBusy=false;
+async function syncToCloud(items){
+  if(!navigator.onLine)return;
+  try{
+    for(let i=0;i<items.length;i+=2){
+      const r=await fetch('/api/cars',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({cars:items.slice(i,i+2)}),cache:'no-store'});
+      const d=await r.json().catch(()=>({}));
+      if(!r.ok)throw new Error(d.error||'Sincronizare indisponibilă');
+    }
+    $('syncStatus').textContent='Stoc sincronizat cu Supabase.';
+    $('syncStatus').className='status ok';
+  }catch(e){
+    $('syncStatus').textContent='Salvat local. Sincronizarea cloud va fi reîncercată când conexiunea revine.';
+    $('syncStatus').className='status bad';
+  }
+}
+async function syncWithCloud(){
+  if(cloudBusy||!navigator.onLine)return;
+  cloudBusy=true;
+  try{
+    const r=await fetch('/api/cars',{cache:'no-store'});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(d.error||'Supabase indisponibil');
+    const remote=Array.isArray(d.cars)?d.cars:[];
+    const merged=remote.length?mergeStock(cars,remote):cars.slice();
+    cars=merged;
+    await put(cars);
+    draw();
+    if(!$('cl').hidden)panel();
+    if(cars.length)await syncToCloud(cars);
+    else{$('syncStatus').textContent='Supabase conectat. Stocul este gol.';$('syncStatus').className='status ok'}
+  }catch(e){
+    $('syncStatus').textContent='Stoc local. Supabase nu este încă disponibil; datele rămân pe dispozitiv.';
+    $('syncStatus').className='status bad';
+  }finally{cloudBusy=false}
+}
 function startIndexedDB(){
   try{
-    if(!window.indexedDB)return;
+    if(!window.indexedDB){syncWithCloud();return;}
     const r=indexedDB.open('stoc-botanica',1);
     r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('cars'))r.result.createObjectStore('cars',{keyPath:'id'})};
     r.onsuccess=()=>{
@@ -157,16 +194,16 @@ function startIndexedDB(){
         try{localStorage.setItem(LOCAL_KEY,JSON.stringify(cars))}catch(e){}
         const write=db.transaction('cars','readwrite'),store=write.objectStore('cars');
         merged.forEach(c=>store.put(c));
-        write.oncomplete=draw;
-        write.onerror=draw;
+        write.oncomplete=()=>{draw();syncWithCloud()};
+        write.onerror=()=>{draw();syncWithCloud()};
         if(!merged.length)draw();
       };
       g.onerror=()=>{db=null;storageMode='local';draw()};
       try{navigator.storage?.persist?.()}catch(e){}
     };
-    r.onerror=()=>{db=null;storageMode='local'};
-    r.onblocked=()=>{db=null;storageMode='local'};
-  }catch(e){db=null;storageMode='local'}
+    r.onerror=()=>{db=null;storageMode='local';syncWithCloud()};
+    r.onblocked=()=>{db=null;storageMode='local';syncWithCloud()};
+  }catch(e){db=null;storageMode='local';syncWithCloud()}
 }
 startLocalStorage();
 startIndexedDB();
@@ -272,6 +309,7 @@ async function checkAI(){
     el.className='status bad';
   }finally{clearTimeout(timer)}
 }
+window.addEventListener('online',syncWithCloud);
 checkAI();
 window.addEventListener('error',e=>{
   const el=$('aiStatus');
