@@ -421,13 +421,13 @@ app.post("/api/chat", async (req, res) => {
         systemInstruction: { parts: [{ text: systemInstruction }] },
         contents: [{ role: "user", parts: [{ text: prompt }] }],
         generationConfig: {
-          temperature: 0.2,
-          maxOutputTokens: 1800,
+          maxOutputTokens: 900,
           responseMimeType: "application/json",
-          responseSchema
+          responseSchema,
+          thinkingConfig: { thinkingLevel: "LOW" }
         }
       }),
-      signal: AbortSignal.timeout(45_000)
+      signal: AbortSignal.timeout(30_000)
     });
 
     const data = await geminiResponse.json().catch(() => ({}));
@@ -468,7 +468,12 @@ app.post("/api/chat", async (req, res) => {
     res.json({ result });
   } catch (err) {
     console.error("Chat endpoint error:", err);
-    res.status(500).json({ error: "Nu am putut procesa mesajul. Verifică serverul și încearcă din nou." });
+    const timedOut = err?.name === "TimeoutError" || err?.name === "AbortError";
+    res.status(timedOut ? 504 : 500).json({
+      error: timedOut
+        ? "Gemini nu a răspuns în 30 de secunde. Încearcă din nou."
+        : "Eroare internă la procesarea mesajului. Verifică logurile serverului."
+    });
   }
 });
 
