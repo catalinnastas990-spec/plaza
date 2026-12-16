@@ -1,4 +1,4 @@
-const CACHE='stoc-botanica-shell-v3';
+const CACHE='stoc-botanica-shell-v4';
 const SHELL=['/','/manifest.webmanifest'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).catch(()=>{}));
