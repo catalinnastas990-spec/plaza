@@ -142,7 +142,17 @@ Nu inventa date din internet sau din cunoștințe generale pentru a completa fi�
 `;
 
 
-/* Decodificare VIN prin baza publică NHTSA vPIC.
+/* Identificare de rezervă pentru codurile Ford Europe WF0.
+   WPM în pozițiile 7-9 identifică familia Ford Kuga; nu deducem motorul,
+   anul, transmisia sau echiparea din acest cod. */
+function fordEuropeVinFallback(vin) {
+  if (vin.startsWith("WF0") && vin.slice(6, 9) === "WPM") {
+    return { marca: "Ford", model: "Kuga" };
+  }
+  return null;
+}
+
+/* Decodificare VIN prin NHTSA vPIC, cu fallback pentru Ford Europe.
    Datele returnate sunt orientative și trebuie verificate înainte de salvare. */
 app.get("/api/vin/:vin", async (req, res) => {
   const vin = String(req.params.vin || "").trim().toUpperCase();
@@ -161,7 +171,18 @@ app.get("/api/vin/:vin", async (req, res) => {
     if (!response.ok) throw new Error(`NHTSA HTTP ${response.status}`);
     const payload = await response.json();
     const row = Array.isArray(payload?.Results) ? payload.Results[0] : null;
-    if (!row) return res.status(502).json({ error: "Serviciul VIN nu a returnat date." });
+    const fordFallback = fordEuropeVinFallback(vin);
+    if (!row) {
+      if (fordFallback) {
+        res.set("Cache-Control", "no-store");
+        return res.json({
+          source: "Regulă locală Ford Europe",
+          data: { vin, ...fordFallback },
+          note: "Marca și familia modelului au fost identificate după codul Ford Europe. Motorul, anul, transmisia și echiparea nu sunt confirmate."
+        });
+      }
+      return res.status(502).json({ error: "Serviciul VIN nu a returnat date." });
+    }
 
     const clean = value => String(value ?? "").trim();
     const motorParts = [
@@ -171,8 +192,8 @@ app.get("/api/vin/:vin", async (req, res) => {
     ].filter(Boolean);
     const data = {
       vin,
-      marca: clean(row.Make),
-      model: clean(row.Model),
+      marca: clean(row.Make) || fordFallback?.marca || "",
+      model: clean(row.Model) || fordFallback?.model || "",
       an: clean(row.ModelYear),
       pachet: clean(row.Trim) || clean(row.Series),
       motor: motorParts.join(" "),
@@ -193,13 +214,25 @@ app.get("/api/vin/:vin", async (req, res) => {
       });
     }
     res.set("Cache-Control", "no-store");
+    const usedFordFallback = Boolean(fordFallback && (!clean(row.Make) || !clean(row.Model)));
     return res.json({
-      source: "NHTSA vPIC",
+      source: usedFordFallback ? "NHTSA vPIC + regulă locală Ford Europe" : "NHTSA vPIC",
       data,
-      note: "Decodificarea poate fi incompletă. Confirmă datele în documentele automobilului."
+      note: usedFordFallback
+        ? "Marca și modelul au fost completate după codul Ford Europe WPM. Celelalte specificații provin doar din NHTSA; confirmă datele înainte de salvare."
+        : "Decodificarea poate fi incompletă. Confirmă datele în documentele automobilului."
     });
   } catch (err) {
     console.error("VIN decode error:", err.message);
+    const fordFallback = fordEuropeVinFallback(vin);
+    if (fordFallback) {
+      res.set("Cache-Control", "no-store");
+      return res.json({
+        source: "Regulă locală Ford Europe",
+        data: { vin, ...fordFallback },
+        note: "NHTSA nu a putut fi accesat. Marca și familia modelului au fost identificate după codul Ford Europe; motorul, anul, transmisia și echiparea nu sunt confirmate."
+      });
+    }
     return res.status(502).json({
       error: err.name === "TimeoutError"
         ? "Decodificarea VIN a expirat. Încearcă din nou."
