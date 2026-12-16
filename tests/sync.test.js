@@ -8,4 +8,5 @@ const {mergeStock,getChangedCars,withoutDeleted}=context.StockSync;
 test("only new and newer local cars are sent",()=>{const local=[{id:"a",mod:1},{id:"b",mod:4},{id:"c",mod:9}],remote=[{id:"a",mod:1},{id:"b",mod:5}];assert.deepEqual(JSON.parse(JSON.stringify(getChangedCars(local,remote))),[{id:"c",mod:9}])});
 test("empty cloud receives all local cars as one batch candidate",()=>{assert.equal(getChangedCars([{id:"a",mod:1},{id:"b",mod:2}],[]).length,2)});
 test("merge keeps newest revision",()=>{const merged=mergeStock([{id:"a",mod:8}],[{id:"a",mod:3},{id:"b",mod:1}]);assert.deepEqual(JSON.parse(JSON.stringify(merged)),[{id:"a",mod:8},{id:"b",mod:1}])});
+test("cloud wins when revisions have identical timestamps",()=>{const merged=mergeStock([{id:"a",mod:7,value:"cloud"}],[{id:"a",mod:7,value:"local"}]);assert.equal(merged[0].value,"cloud")});
 test("deleted IDs are filtered",()=>{assert.deepEqual(JSON.parse(JSON.stringify(withoutDeleted([{id:"keep"},{id:"remove"}],["remove"]))),[{id:"keep"}])});
