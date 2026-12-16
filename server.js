@@ -141,6 +141,73 @@ Nu confirma că o modificare, adăugare sau vânzare a fost salvată: aplicația
 Nu inventa date din internet sau din cunoștințe generale pentru a completa fișa unui automobil. Dacă o informație este presupusă sau neverificată, menționeaz-o în verifica.
 `;
 
+
+/* Decodificare VIN prin baza publică NHTSA vPIC.
+   Datele returnate sunt orientative și trebuie verificate înainte de salvare. */
+app.get("/api/vin/:vin", async (req, res) => {
+  const vin = String(req.params.vin || "").trim().toUpperCase();
+  if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) {
+    return res.status(400).json({ error: "VIN invalid: sunt necesare 17 caractere." });
+  }
+  try {
+    const url = new URL(
+      \`https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValuesExtended/\${encodeURIComponent(vin)}\`
+    );
+    url.searchParams.set("format", "json");
+    const response = await fetch(url, {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(18_000)
+    });
+    if (!response.ok) throw new Error(\`NHTSA HTTP \${response.status}\`);
+    const payload = await response.json();
+    const row = Array.isArray(payload?.Results) ? payload.Results[0] : null;
+    if (!row) return res.status(502).json({ error: "Serviciul VIN nu a returnat date." });
+
+    const clean = value => String(value ?? "").trim();
+    const motorParts = [
+      clean(row.DisplacementL) ? \`\${clean(row.DisplacementL)} L\` : "",
+      clean(row.EngineModel),
+      clean(row.EngineConfiguration)
+    ].filter(Boolean);
+    const data = {
+      vin,
+      marca: clean(row.Make),
+      model: clean(row.Model),
+      an: clean(row.ModelYear),
+      pachet: clean(row.Trim) || clean(row.Series),
+      motor: motorParts.join(" "),
+      cp: clean(row.EngineHP),
+      combustibil: clean(row.FuelTypePrimary),
+      cutie: clean(row.TransmissionStyle),
+      caroserie: clean(row.BodyClass),
+      tractiune: clean(row.DriveType),
+      detalii: {
+        serie: clean(row.Series),
+        cilindri: clean(row.EngineCylinders),
+        taraAsamblare: clean(row.PlantCountry)
+      }
+    };
+    if (!data.marca || !data.model) {
+      return res.status(422).json({
+        error: "VIN-ul nu a returnat marca și modelul. Verifică manual datele."
+      });
+    }
+    res.set("Cache-Control", "no-store");
+    return res.json({
+      source: "NHTSA vPIC",
+      data,
+      note: "Decodificarea poate fi incompletă. Confirmă datele în documentele automobilului."
+    });
+  } catch (err) {
+    console.error("VIN decode error:", err.message);
+    return res.status(502).json({
+      error: err.name === "TimeoutError"
+        ? "Decodificarea VIN a expirat. Încearcă din nou."
+        : "Nu am putut accesa serviciul de decodificare VIN."
+    });
+  }
+});
+
 app.post("/api/chat", async (req, res) => {
   try {
     if (!API_KEY) {
