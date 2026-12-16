@@ -618,6 +618,7 @@ async function syncWithCloud(){
   if(!r.ok)throw new Error(d.error||'Supabase indisponibil');
   const remote=Array.isArray(d.cars)?d.cars:[],remoteDeleted=Array.isArray(d.deletedIds)?d.deletedIds.map(String):[];
   const blockedIds=[...new Set([...getDeletedIds(),...remoteDeleted])];
+  if(remoteDeleted.length)await removeLocalCars(remoteDeleted);
   let local=StockSync.withoutDeleted(cars,blockedIds);
   const changed=StockSync.getChangedCars(local,remote);
   if(changed.length){if(!await syncToCloud(changed))throw new Error('Nu am putut trimite modificările locale.');local=StockSync.withoutDeleted(cars,blockedIds);}
