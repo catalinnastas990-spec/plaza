@@ -21,3 +21,8 @@ table{border-collapse:collapse;font-size:14px;width:100%}td,th{border-bottom:1px
 @media(min-width:760px){.car{padding:13px 16px}.chat-panel{padding:24px}}
 
 .search-wrap:has(#q[hidden]){display:none}
+
+/* Back navigation stays visible while overlay content scrolls */
+#overlayBackBar{position:sticky;top:0;z-index:40;margin:-16px -16px 14px;padding:10px 16px;background:rgba(16,22,29,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid #455666;box-shadow:0 8px 22px rgba(0,0,0,.28)}
+#overlayBack{width:auto;min-width:118px;min-height:44px;padding:9px 18px;border:1px solid rgba(201,173,123,.65);border-radius:12px;background:linear-gradient(135deg,#d5bf98,#b99d70);color:#17212a;font-weight:800;font-size:14px;box-shadow:0 4px 14px rgba(201,173,123,.18)}
+#overlayBack:active{transform:scale(.97)}
