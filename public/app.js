@@ -806,6 +806,7 @@ async function send(){
   }
 }
 $('go').onclick=send;$('ci').onkeydown=e=>{if(e.key==='Enter')send()};
+document.querySelectorAll('[data-prompt]').forEach(btn=>btn.addEventListener('click',()=>{const input=$('ci');input.value=btn.dataset.prompt;input.focus();if(window.matchMedia('(max-width: 620px)').matches)window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});}));
 $('b1').onclick=()=>$('ci').focus();$('b2').onclick=()=>view('k');$('b3').onclick=()=>form({});$('b4').onclick=()=>results(act().map(c=>[c]),'Selectează automobilele de comparat');
 $('csv').onclick=async()=>{const q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};const rows=[['ID',...F.map(f=>f[1]),'Stare'],...cars.map(c=>[c.id,...F.map(f=>c[f[0]]),c.vandut?'Vândut':'Activ'])];try{const ok=await exportFile('stoc-botanica.csv','\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv;charset=utf-8');if(ok)say('Fișier Excel pregătit.')}catch{say('Exportul nu s-a finalizat.')}};
 const on=new Set,has=(c,t)=>(c.tags||'').split(', ').includes(t),eq=(v,x)=>v?v===x:null,max=n=>c=>pr(c)?pr(c)<=n:null;
