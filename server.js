@@ -151,21 +151,21 @@ app.get("/api/vin/:vin", async (req, res) => {
   }
   try {
     const url = new URL(
-      \`https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValuesExtended/\${encodeURIComponent(vin)}\`
+      `https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValuesExtended/${encodeURIComponent(vin)}`
     );
     url.searchParams.set("format", "json");
     const response = await fetch(url, {
       headers: { Accept: "application/json" },
       signal: AbortSignal.timeout(18_000)
     });
-    if (!response.ok) throw new Error(\`NHTSA HTTP \${response.status}\`);
+    if (!response.ok) throw new Error(`NHTSA HTTP ${response.status}`);
     const payload = await response.json();
     const row = Array.isArray(payload?.Results) ? payload.Results[0] : null;
     if (!row) return res.status(502).json({ error: "Serviciul VIN nu a returnat date." });
 
     const clean = value => String(value ?? "").trim();
     const motorParts = [
-      clean(row.DisplacementL) ? \`\${clean(row.DisplacementL)} L\` : "",
+      clean(row.DisplacementL) ? `${clean(row.DisplacementL)} L` : "",
       clean(row.EngineModel),
       clean(row.EngineConfiguration)
     ].filter(Boolean);
