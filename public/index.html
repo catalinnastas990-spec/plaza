@@ -334,7 +334,13 @@ function form(c,o0=c.id?c:{}){
     return `<label>${n}<input id="f_${k}" value="${E(c[k])}" ${o?'inputmode="numeric"':''}></label>`;
   }).join('');
 
-  open_(`<h1>${c.id?'Fișa automobilului':'Automobil nou'}</h1>
+  open_(\`<h1>\${c.id?'Fișa automobilului':'Automobil nou'}</h1>
+    <section class="vin-panel" style="border:1px solid var(--l);border-radius:14px;padding:12px;margin:12px 0">
+      <b>Identificare automată după VIN</b>
+      <p class="status">Introdu VIN-ul de 17 caractere. Datele găsite completează doar câmpurile goale și trebuie verificate.</p>
+      <div class="r"><input id="vinLookup" maxlength="17" autocomplete="off" autocapitalize="characters" placeholder="VIN – 17 caractere" value="\${E(c.vin)}"><button type="button" id="decodeVin" class="p" style="width:auto;white-space:nowrap">Decodifică</button></div>
+      <p id="vinStatus" class="status" aria-live="polite"></p>
+    </section>
     <img id="pv" alt="" ${foto?`src="${E(foto)}"`:'hidden'}>
     <label style="margin-bottom:10px">Fotografie<input id="f_foto" type="file" accept="image/*"></label>
     <div class="g">${fieldsHtml}</div>
@@ -344,6 +350,65 @@ function form(c,o0=c.id?c:{}){
     ${(c.istoric||[]).map(h=>`<label style="margin-top:6px">${E(h)}</label>`).join('')}`);
 
   $('no').onclick=close_;
+
+
+  $('decodeVin').onclick=async()=>{
+    const vin=$('vinLookup').value.trim().toUpperCase();
+    const status=$('vinStatus'),btn=$('decodeVin');
+    if(!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)){
+      status.textContent='VIN invalid: sunt necesare 17 caractere; literele I, O și Q nu se folosesc.';
+      status.className='status bad';return;
+    }
+    btn.disabled=true;btn.textContent='Se verifică…';
+    status.textContent='Se caută datele VIN…';status.className='status';
+    try{
+      const response=await fetch('/api/vin/'+encodeURIComponent(vin),{
+        cache:'no-store',signal:AbortSignal.timeout(20000)
+      });
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(result.error||'Decodificarea VIN a eșuat.');
+      const d=result.data||{};
+      const putIfEmpty=(field,value)=>{
+        const el=$('f_'+field),v=String(value||'').trim();
+        if(el&&v&&!el.value.trim()){el.value=v;return 1}
+        return 0;
+      };
+      let count=0;
+      count+=putIfEmpty('vin',vin);
+      count+=putIfEmpty('marca',d.marca);
+      count+=putIfEmpty('model',d.model);
+      count+=putIfEmpty('an',d.an);
+      count+=putIfEmpty('pachet',d.pachet);
+      count+=putIfEmpty('motor',d.motor);
+      count+=putIfEmpty('cp',d.cp);
+      const normalize={
+        combustibil:v=>{const x=v.toLowerCase();return /plug.?in|phev/.test(x)?'Plug-in hibrid':/hybrid/.test(x)?'Hibrid':/diesel/.test(x)?'Diesel':/electric/.test(x)?'Electric':/gasoline|petrol/.test(x)?'Benzină':/natural gas|cng|lpg/.test(x)?'Gaz':''},
+        cutie:v=>/automat|automatic|cvt|dct|dual clutch/.test(v.toLowerCase())?'Automată':/manual/.test(v.toLowerCase())?'Manuală':'',
+        caroserie:v=>{const x=v.toLowerCase();return /sport utility|suv|crossover/.test(x)?'SUV':/sedan/.test(x)?'Sedan':/hatchback/.test(x)?'Hatchback':/wagon|estate/.test(x)?'Universal':/coupe/.test(x)?'Coupe':/pickup/.test(x)?'Pickup':/van|minivan|multi-purpose/.test(x)?'Monovolum':''},
+        tractiune:v=>{const x=v.toLowerCase();return /awd|4wd|4x4|all wheel|four wheel/.test(x)?'4x4':/rwd|rear wheel/.test(x)?'Spate':/fwd|front wheel/.test(x)?'Față':''}
+      };
+      for(const field of ['combustibil','cutie','caroserie','tractiune']){
+        const value=d[field]?normalize[field](String(d[field])):'';
+        count+=putIfEmpty(field,value);
+      }
+      const extra=[d.detalii?.serie&&'Serie: '+d.detalii.serie,d.detalii?.cilindri&&'Cilindri: '+d.detalii.cilindri,d.detalii?.taraAsamblare&&'Țara asamblării: '+d.detalii.taraAsamblare].filter(Boolean);
+      if(extra.length){
+        const notes=$('f_dotari');
+        if(notes)notes.value=[notes.value,'Date VIN: '+extra.join('; ')].filter(Boolean).join('\n');
+      }
+      status.textContent='Identificare reușită. '+count+' câmpuri completate. '+(result.note||'Verifică datele înainte de salvare.');
+      status.className='status ok';
+    }catch(err){
+      status.textContent=err.name==='TimeoutError'||err.name==='AbortError'
+        ?'Decodificarea a expirat. Încearcă din nou.'
+        :(err.message||'Nu am putut decodifica VIN-ul.');
+      status.className='status bad';
+    }finally{btn.disabled=false;btn.textContent='Decodifică'}
+  };
+  $('vinLookup').oninput=()=>{
+    $('vinLookup').value=$('vinLookup').value.toUpperCase().replace(/[^A-HJ-NPR-Z0-9]/g,'').slice(0,17);
+  };
+  $('f_vin').oninput=()=>{$('vinLookup').value=$('f_vin').value.toUpperCase()};
 
   // Actualizare dinamica modele & pachete la alegerea marcii
   const marcaInput=$('f_marca');
