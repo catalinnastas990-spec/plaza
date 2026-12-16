@@ -464,6 +464,42 @@ function applyTrimPresetToCurrentForm(){
     : 'Nu există un profil local pentru acest pachet. Selectează manual dotările confirmate.';
   status.className='status '+(suggested.length?'ok':'');
 }
+function showCarSummary(c){
+  const val=(v,unit='')=>v!==undefined&&v!==null&&String(v).trim()!==''?E(v)+unit:'—';
+  const equipmentGroups=Object.entries(EQUIPMENT_GROUPS).map(([group,items])=>{
+    const selected=items.filter(t=>(c.tags||'').split(', ').some(x=>x.toLowerCase()===t.toLowerCase()));
+    return selected.length?'<section style="margin:12px 0"><b style="color:var(--a)">'+E(group)+'</b><div class="w">'+selected.map(t=>'<span class="badge new">'+E(t)+'</span>').join('')+'</div></section>':'';
+  }).join('');
+  const tags=(c.tags||'').split(',').map(x=>x.trim()).filter(Boolean);
+  const strengths=[];
+  if(c.caroserie)strengths.push('Caroserie '+c.caroserie+(c.caroserie.toLowerCase()==='suv'?' — poziție înaltă la volan și format practic.':' — tip de caroserie înregistrat în fișă.'));
+  if(c.combustibil==='Plug-in hibrid')strengths.push('Sistem plug-in hybrid: poate rula electric când bateria este încărcată; autonomia electrică nu este introdusă în fișă.');
+  else if(c.combustibil==='Electric')strengths.push('Propulsie complet electrică, fără consum de benzină sau motorină.');
+  else if(c.combustibil==='Hibrid')strengths.push('Sistem hibrid, potrivit pentru utilizare mixtă; consumul afișat este estimativ dacă nu a fost confirmat.');
+  if(c.cutie==='Automată')strengths.push('Cutie automată — confort sporit în traficul urban.');
+  if(c.km!==''&&c.km!==undefined)strengths.push(c.km==='0'?'Kilometraj înregistrat: 0 km.':'Kilometraj înregistrat: '+Number(c.km).toLocaleString('ro-RO')+' km.');
+  if(tags.length)strengths.push(tags.length+' dotări confirmate în fișă, prezentate pe categorii mai jos.');
+  const consumption=c.combustibil==='Plug-in hibrid'
+    ?[['Baterie plină — primii 100 km',val(c.consum_plin,' L/100 km')],['Baterie goală',val(c.consum_gol,' L/100 km')],['Consum electric',val(c.consum_electric,' kWh/100 km')]]
+    :c.combustibil==='Electric'?[['Consum electric',val(c.consum_electric,' kWh/100 km')]]
+    :[['Urban',val(c.consum_urban,' L/100 km')],['Extraurban',val(c.consum_extraurban,' L/100 km')],['Mixt',val(c.consum_mixt,' L/100 km')]];
+  const consumptionRows=consumption.map(([k,v])=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--l)"><span style="color:var(--m)">'+E(k)+'</span><b>'+v+'</b></div>').join('');
+  const missing=[!c.an&&'anul',!c.motor&&'motorizarea',!c.cp&&'puterea',!c.km&&'kilometrajul',!c.tags&&'dotările confirmate',!consumption.some(([,v])=>v!=='—')&&'consumul'].filter(Boolean);
+  const pitch=[c.marca,c.model,c.pachet,c.an].filter(Boolean).join(' ');
+  open_('<div class="sticky-bar" style="margin:-16px -16px 12px;padding:12px 16px"><div class="sticky-left"><button id="summaryBack">← Înapoi la automobil</button></div><span class="sticky-title">Fișa de prezentare</span></div>'+
+    (c.foto?'<img src="'+E(c.foto)+'" alt="" style="width:100%;max-height:210px;object-fit:cover;border-radius:12px">':'')+
+    '<h1>'+E(pitch||'Automobil')+'</h1><p style="color:var(--a);font-size:20px;font-weight:750">'+E(price(c))+'</p>'+
+    '<section style="background:var(--s);border:1px solid var(--l);border-radius:12px;padding:12px;margin:12px 0"><b>Date tehnice</b><div class="g" style="margin-top:8px">'+[['Motor',c.motor],['Putere',c.cp?c.cp+' CP':''],['Cutie',c.cutie],['Combustibil',c.combustibil],['Tracțiune',c.tractiune],['Caroserie',c.caroserie],['An',c.an],['Kilometraj',c.km?Number(c.km).toLocaleString('ro-RO')+' km':''],['Culoare',c.culoare],['VIN',c.vin]].map(([k,v])=>'<div><small style="color:var(--m)">'+E(k)+'</small><div style="font-weight:650">'+val(v)+'</div></div>').join('')+'</div></section>'+
+    '<section style="background:var(--s);border:1px solid var(--l);border-radius:12px;padding:12px;margin:12px 0"><b>Consum înregistrat</b><p class="status">Valorile pot fi estimări. Verifică dacă sunt confirmate pentru automobilul concret.</p>'+consumptionRows+'</section>'+
+    '<section style="background:var(--s);border:1px solid var(--l);border-radius:12px;padding:12px;margin:12px 0"><b>Puncte forte de prezentat</b>'+(strengths.length?'<ul>'+strengths.map(x=>'<li style="margin:7px 0">'+E(x)+'</li>').join('')+'</ul>':'<p class="status">Completează datele și dotările pentru a evidenția avantajele.</p>')+'</section>'+
+    '<section style="background:var(--s);border:1px solid var(--l);border-radius:12px;padding:12px;margin:12px 0"><b>Dotări confirmate</b>'+(equipmentGroups||'<p class="status">Nu sunt dotări confirmate înregistrate.</p>')+'</section>'+
+    (c.dotari?'<section style="background:var(--s);border:1px solid var(--l);border-radius:12px;padding:12px;margin:12px 0"><b>Note despre automobil</b><p>'+E(c.dotari)+'</p></section>':'')+
+    (missing.length?'<section style="border:1px solid rgba(230,160,160,.4);border-radius:12px;padding:12px;margin:12px 0"><b style="color:#e6a0a0">De completat / verificat</b><p style="font-size:13px;color:var(--m)">'+E(missing.join(', '))+'</p></section>':'')+
+    '<div class="r"><button id="summaryEdit" class="p">Editează fișa</button></div>');
+  $('summaryBack').onclick=()=>form(c);
+  $('summaryEdit').onclick=()=>form(c);
+}
+
 function form(c,o0=c.id?c:{}){
   lastTrimPresetTags=[];
   let foto=c.foto||'',fotoNoua=false;
@@ -513,6 +549,7 @@ function form(c,o0=c.id?c:{}){
       <p id="consumptionStatus" class="status" aria-live="polite"></p>
     </section>`;
   open_(`<h1>${c.id?'Fișa automobilului':'Automobil nou'}</h1>
+    ${c.id?'<button type="button" id="showCarSummary" class="p" style="margin:10px 0">📄 Fișa de prezentare</button>':''}
     <section class="vin-panel" style="border:1px solid var(--l);border-radius:14px;padding:12px;margin:12px 0">
       <b>Identificare automată după VIN</b>
       <p class="status">Introdu VIN-ul de 17 caractere. Datele găsite completează doar câmpurile goale și trebuie verificate.</p>
@@ -528,7 +565,7 @@ function form(c,o0=c.id?c:{}){
     ${(c.istoric||[]).map(h=>`<label style="margin-top:6px">${E(h)}</label>`).join('')}`);
 
   $('no').onclick=close_;
-
+  if(c.id)$('showCarSummary').onclick=()=>showCarSummary(c);
 
   $('decodeVin').onclick=async()=>{
     const vin=$('vinLookup').value.trim().toUpperCase();
