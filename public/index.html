@@ -317,45 +317,6 @@ function renderTrimChips(brand,currentTrim){
   return trims.map(t=>`<button type="button" data-trim="${E(t)}" class="${active.toLowerCase()===t.toLowerCase()?'on':''}">${E(t)}</button>`).join('');
 }
 
-async function suggestEquipmentForCurrentCar(){
-  const status=$('equipmentStatus');
-  if(!status)return;
-  const brand=$('f_marca')?.value||'',model=$('f_model')?.value||'',trim=$('f_pachet')?.value.trim()||'',year=$('f_an')?.value.trim()||'';
-  if(!brand||!model||!trim){status.textContent='Selectează marca, modelul și pachetul.';return}
-  status.textContent='AI analizează echiparea…';
-  status.className='status';
-  try{
-    const response=await fetch('/api/equipment-suggest',{
-      method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({brand,model,trim,year})
-    });
-    const data=await response.json().catch(()=>({}));
-    if(!response.ok)throw new Error(data.error||'Nu s-au putut genera propunerile.');
-    const proposed=Array.isArray(data.equipment)?data.equipment:[];
-    const allowed=new Set(TAGS);
-    const valid=[...new Set(proposed.filter(x=>allowed.has(x)))];
-    const hidden=$('f_tags');
-    const selected=new Set((hidden.value||'').split(', ').filter(Boolean));
-    valid.forEach(x=>selected.add(x));
-    hidden.value=[...selected].join(', ');
-    $('box').querySelectorAll('[data-tag]').forEach(b=>b.classList.toggle('on',selected.has(b.dataset.tag)));
-    const notes=$('f_dotari');
-    if(notes){
-      const marker='Dotări propuse de AI — DE VERIFICAT:';
-      const clean=notes.value.split('\n').filter(line=>!line.startsWith(marker));
-      if(valid.length)clean.push(marker+' '+valid.join(', '));
-      notes.value=clean.filter(Boolean).join('\n');
-    }
-    status.textContent=valid.length
-      ? valid.length+' dotări propuse de AI și selectate. Sunt estimări pentru această generație/piață, nu dotări confirmate; verifică automobilul.'
-      : 'AI nu a identificat dotări suficient de sigure. Selectează manual dotările observate.';
-    status.className='status '+(valid.length?'ok':'');
-  }catch(err){
-    status.textContent=(err.message||'Eroare la generarea dotărilor.')+' Poți selecta dotările manual.';
-    status.className='status bad';
-  }
-}
-
 function renderModelOptions(brand,currentModel){
   const models=getModelsForBrand(brand);
   if(currentModel && !models.some(m=>m.toLowerCase()===String(currentModel).toLowerCase()))models.unshift(currentModel);
