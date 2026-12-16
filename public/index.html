@@ -366,10 +366,16 @@ function renderMotorChoices(currentMotor=''){
   const known=new Set([...active,...archived].map(normalizeMotor));
   if(currentMotor&&!known.has(normalizeMotor(currentMotor)))archived.unshift(currentMotor.trim());
   list.innerHTML=[...new Set([...active,...archived])].map(v=>`<option value="${E(v)}"></option>`).join('');
-  const chips=(items)=>items.length?items.map(v=>`<button type="button" data-motor="${E(v)}" style="width:auto;min-height:34px;padding:5px 10px;font-size:13px;margin:3px 5px 3px 0">${E(v)}</button>`).join(''):'<span style="color:var(--m);font-size:12px">Nu sunt înregistrate alte motorizări.</span>';
-  wrap.innerHTML=(active.length?`<div style="font-size:11px;color:var(--g);font-weight:700;margin-bottom:3px">DISPONIBILE LA AUTOPLAZA</div><div>${chips(active)}</div>`:'<div style="font-size:12px;color:var(--m)">Nu există momentan o motorizare în stoc pentru acest model.</div>')+
-    (archived.length?`<div style="font-size:11px;color:var(--m);font-weight:700;margin:8px 0 3px">ALTE MOTORIZĂRI ÎNREGISTRATE</div><div>${chips(archived)}</div>`:'');
-  wrap.querySelectorAll('[data-motor]').forEach(btn=>btn.addEventListener('click',()=>{$('f_motor').value=btn.dataset.motor;}));
+  const currentKnown=[...active,...archived].some(v=>normalizeMotor(v)===normalizeMotor(currentMotor));
+  const currentOption=currentMotor&&!currentKnown?`<optgroup label="Valoare existentă"><option value="${E(currentMotor)}" selected>${E(currentMotor)}</option></optgroup>`:'';
+  const options=(items)=>items.map(v=>`<option value="${E(v)}" ${normalizeMotor(v)===normalizeMotor(currentMotor)?'selected':''}>${E(v)}</option>`).join('');
+  const select=$('f_motor');
+  select.innerHTML='<option value="">Selectează motorizarea…</option>'+
+    (active.length?`<optgroup label="DISPONIBILE LA AUTOPLAZA">${options(active)}</optgroup>`:'')+
+    (archived.length?`<optgroup label="ALTE MOTORIZĂRI ÎNREGISTRATE">${options(archived)}</optgroup>`:'')+currentOption;
+  wrap.innerHTML=active.length||archived.length
+    ?'<span style="font-size:12px;color:var(--m)">Alege motorizarea direct din listă.</span>'
+    :'<span style="font-size:12px;color:var(--m)">Nu sunt încă motorizări înregistrate pentru acest model. Poți introduce una manual mai jos.</span>';
 }
 
 function form(c,o0=c.id?c:{}){
@@ -385,7 +391,7 @@ function form(c,o0=c.id?c:{}){
       return `<label>${n}<select id="f_model" ${getModelsForBrand(c.marca).length?'':'disabled'}>${renderModelOptions(c.marca,c.model)}</select></label>`;
     }
     if(k==='motor'){
-      return `<div class="span2"><label>${n}<input id="f_motor" value="${E(c.motor)}" list="motor_suggestions" placeholder="Alege o motorizare sau introdu manual…"></label><datalist id="motor_suggestions"></datalist><div id="motor_choices" style="margin-top:7px"></div></div>`;
+      return `<div class="span2"><label>${n}<select id="f_motor"><option value="">Selectează motorizarea…</option></select></label><div id="motor_choices" style="margin-top:7px"></div><label style="margin-top:8px">Altă motorizare (dacă nu apare în listă)<input id="f_motor_manual" value="" placeholder="Introdu manual doar dacă lipsește"></label></div>`;
     }
     if(k==='pachet'){
       return `<div class="span2"><label>${n}<input id="f_pachet" value="${E(c.pachet)}" placeholder="Selectează mai jos sau scrie echiparea…"></label><div class="w" id="trim_chips">${renderTrimChips(c.marca,c.pachet)}</div><p id="equipmentStatus" class="status" aria-live="polite">Alege pachetul pentru a primi dotări propuse. Propunerile AI trebuie verificate pe automobil.</p></div>`;
@@ -507,7 +513,7 @@ function form(c,o0=c.id?c:{}){
   $('f_foto').onchange=async e=>{try{foto=await shrink(e.target.files[0]);fotoNoua=true;$('pv').src=foto;$('pv').hidden=false;$('er').textContent='Fotografie comprimată. Se va încărca în cloud la salvare.'}catch(err){$('er').textContent=err.message||'Poza nu a putut fi citită.'}};
   $('ok').onclick=()=>{
     const n={...c,id:c.id||Date.now().toString(36)+Math.random().toString(36).slice(2,8),foto,mod:Date.now()};if(fotoNoua)n.fotoPendingUpload=true;
-    for(const[k,,o]of F){let v=$('f_'+k).value.trim();if(o==='n')v=v.replace(/\D/g,'');n[k]=k==='vin'?v.toUpperCase():v}
+    for(const[k,,o]of F){let v=$('f_'+k).value.trim();if(k==='motor'&&$('f_motor_manual')?.value.trim())v=$('f_motor_manual').value.trim();if(o==='n')v=v.replace(/\D/g,'');n[k]=k==='vin'?v.toUpperCase():v}
     if(!n.marca||!n.model)return $('er').textContent='Completează marca și modelul.';
     if(n.vin&&cars.some(a=>a.id!==n.id&&a.vin===n.vin))return $('er').textContent='Există deja un automobil cu acest VIN.';
     const d=F.filter(([k])=>(o0[k]||'')!==n[k]).map(([k,t])=>`${t}: ${o0[k]?E(o0[k])+' → ':''}${E(n[k])||'(gol)'}`);
