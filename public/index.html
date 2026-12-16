@@ -512,6 +512,33 @@ function applyTrimPresetToCurrentForm(){
     : 'Nu există un profil local pentru acest pachet. Selectează manual dotările confirmate.';
   status.className='status '+(suggested.length?'ok':'');
 }
+// Identifică pachetul cel mai apropiat de dotările bifate — exclusiv local, fără AI.
+function inferClosestTrimFromTags(){
+  const brand=$('f_marca')?.value||'',model=$('f_model')?.value||'';
+  const selected=[...new Set(($('f_tags')?.value||'').split(',').map(x=>x.trim()).filter(Boolean))];
+  const status=$('equipmentStatus'),input=$('f_pachet'),chips=$('trim_chips');
+  if(!brand||!model||selected.length<2||!input||!chips)return;
+  const candidates=getTrimsForBrand(brand);
+  let best=null;
+  for(const trim of candidates){
+    const profile=getLocalTrimEquipment(brand,model,trim,$('f_an')?.value||'');
+    const overlap=selected.filter(tag=>profile.includes(tag)).length;
+    const precision=overlap/Math.max(1,profile.length);
+    const recall=overlap/Math.max(1,selected.length);
+    const score=(2*precision*recall)/Math.max(0.0001,precision+recall);
+    if(!best||score>best.score)best={trim,score,overlap,profile};
+  }
+  if(!best||best.overlap<2||best.score<0.22){
+    if(status){status.textContent='Dotările sunt salvate. Nu există suficiente potriviri pentru a sugera un pachet cu încredere.';status.className='status';}
+    return;
+  }
+  input.value=best.trim;
+  chips.innerHTML=renderTrimChips(brand,best.trim);
+  if(status){
+    status.textContent='Pachet sugerat automat: '+best.trim+' (potrivire orientativă '+Math.round(best.score*100)+'%). Verifică echiparea reală — nivelurile diferă după an și piață.';
+    status.className='status ok';
+  }
+}
 function showCarSummary(c){
   const val=(v,unit='')=>v!==undefined&&v!==null&&String(v).trim()!==''?E(v)+unit:'—';
   const equipmentGroups=Object.entries(EQUIPMENT_GROUPS).map(([group,items])=>{
@@ -1011,9 +1038,17 @@ $('box').onclick=e=>{
     }
     return;
   }
-  if(!e.target.dataset.tag)return;
-  e.target.classList.toggle('on');
+  const tagButton=e.target.closest('[data-tag]');
+  if(!tagButton)return;
+  tagButton.classList.toggle('on');
   $('f_tags').value=[...$('box').querySelectorAll('[data-tag].on')].map(b=>b.dataset.tag).join(', ');
+  $('box').querySelectorAll('.equipment-group').forEach(group=>{
+    const count=group.querySelectorAll('[data-tag].on').length;
+    const total=group.querySelectorAll('[data-tag]').length;
+    const counter=group.querySelector('.equipment-heading span');
+    if(counter)counter.textContent=count+'/'+total;
+  });
+  inferClosestTrimFromTags();
 };
 
 view('c');
