@@ -64,7 +64,7 @@ async function uploadCarPhoto(carId, dataUrl) {
       "x-upsert": "true"
     },
     body: bytes,
-    signal: AbortSignal.timeout(30000)
+    signal: AbortSignal.timeout(90000)
   });
   if (!response.ok) {
     const detail = await response.text().catch(() => "");
@@ -338,7 +338,7 @@ app.post("/api/equipment-suggest", async (req, res) => {
       headers: { "Content-Type": "application/json", "x-goog-api-key": API_KEY },
       body: JSON.stringify({
         contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.1, maxOutputTokens: 700, responseMimeType: "application/json" }
+        generationConfig: { temperature: 0.1, maxOutputTokens: 500, responseMimeType: "application/json" }
       }),
       signal: AbortSignal.timeout(30000)
     });
