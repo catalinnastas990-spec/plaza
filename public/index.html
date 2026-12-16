@@ -321,6 +321,13 @@ async function suggestEquipmentForCurrentCar(){
     valid.forEach(x=>selected.add(x));
     hidden.value=[...selected].join(', ');
     $('box').querySelectorAll('[data-tag]').forEach(b=>b.classList.toggle('on',selected.has(b.dataset.tag)));
+    const notes=$('f_dotari');
+    if(notes){
+      const marker='Dotări propuse de AI — DE VERIFICAT:';
+      const clean=notes.value.split('\n').filter(line=>!line.startsWith(marker));
+      if(valid.length)clean.push(marker+' '+valid.join(', '));
+      notes.value=clean.filter(Boolean).join('\n');
+    }
     status.textContent=valid.length
       ? valid.length+' dotări propuse de AI și selectate. Sunt estimări pentru această generație/piață, nu dotări confirmate; verifică automobilul.'
       : 'AI nu a identificat dotări suficient de sigure. Selectează manual dotările observate.';
@@ -458,6 +465,7 @@ function form(c,o0=c.id?c:{}){
   pachetInput.addEventListener('input',()=>{
     trimWrap.innerHTML=renderTrimChips(marcaInput.value,pachetInput.value);
   });
+  pachetInput.addEventListener('change',()=>{if(pachetInput.value.trim())suggestEquipmentForCurrentCar()});
   modelSelect.addEventListener('change',()=>{if(pachetInput.value.trim())suggestEquipmentForCurrentCar()});
   $('f_an').addEventListener('change',()=>{if(pachetInput.value.trim())suggestEquipmentForCurrentCar()});
 
