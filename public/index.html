@@ -334,11 +334,11 @@ function form(c,o0=c.id?c:{}){
     return `<label>${n}<input id="f_${k}" value="${E(c[k])}" ${o?'inputmode="numeric"':''}></label>`;
   }).join('');
 
-  open_(\`<h1>\${c.id?'Fișa automobilului':'Automobil nou'}</h1>
+  open_(`<h1>${c.id?'Fișa automobilului':'Automobil nou'}</h1>
     <section class="vin-panel" style="border:1px solid var(--l);border-radius:14px;padding:12px;margin:12px 0">
       <b>Identificare automată după VIN</b>
       <p class="status">Introdu VIN-ul de 17 caractere. Datele găsite completează doar câmpurile goale și trebuie verificate.</p>
-      <div class="r"><input id="vinLookup" maxlength="17" autocomplete="off" autocapitalize="characters" placeholder="VIN – 17 caractere" value="\${E(c.vin)}"><button type="button" id="decodeVin" class="p" style="width:auto;white-space:nowrap">Decodifică</button></div>
+      <div class="r"><input id="vinLookup" maxlength="17" autocomplete="off" autocapitalize="characters" placeholder="VIN – 17 caractere" value="${E(c.vin)}"><button type="button" id="decodeVin" class="p" style="width:auto;white-space:nowrap">Decodifică</button></div>
       <p id="vinStatus" class="status" aria-live="polite"></p>
     </section>
     <img id="pv" alt="" ${foto?`src="${E(foto)}"`:'hidden'}>
