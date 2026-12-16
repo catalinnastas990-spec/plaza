@@ -522,8 +522,11 @@ let cloudBusy=false;
 async function syncToCloud(items){
   if(!navigator.onLine)return;
   try{
-    for(let i=0;i<items.length;i+=2){
-      const r=await fetch('/api/cars',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({cars:items.slice(i,i+2)}),cache:'no-store'});
+    const ready=await uploadPendingPhotos(items);
+    ready.forEach(c=>{const i=cars.findIndex(a=>a.id===c.id);if(i>=0)cars[i]=c});
+    if(ready.some(c=>!c.fotoPendingUpload))await put(ready);
+    for(let i=0;i<ready.length;i+=2){
+      const r=await fetch('/api/cars',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({cars:ready.slice(i,i+2)}),cache:'no-store'});
       const d=await r.json().catch(()=>({}));
       if(!r.ok)throw new Error(d.error||'Sincronizare indisponibilă');
     }
