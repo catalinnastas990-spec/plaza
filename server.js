@@ -140,7 +140,9 @@ app.get("/api/cars", async (_req, res) => {
   if (!supabaseConfigured) return res.status(503).json({ error: "Supabase nu este configurat pe server." });
   try {
     const rows = await supabaseRequest("cars?select=id,data&order=updated_at.asc");
-    res.json({ cars: (rows || []).map(row => row.data).filter(car => car && car.id) });
+    const all = (rows || []).map(row => row.data).filter(car => car && car.id);
+    const deletedIds = all.filter(car => car.deleted === true).map(car => String(car.id));
+    res.json({ cars: all.filter(car => car.deleted !== true), deletedIds });
   } catch (err) {
     console.error("Supabase read error:", err.message);
     res.status(502).json({ error: "Nu am putut citi stocul comun din Supabase." });
@@ -178,7 +180,14 @@ app.delete("/api/cars", async (req, res) => {
     return res.status(400).json({ error: "Lista de ID-uri pentru ștergere este invalidă." });
   }
   try {
-    await supabaseRequest(`cars?id=in.(${ids.join(",")})`, { method: "DELETE", headers: { Prefer: "return=minimal" } });
+    const now = Date.now();
+    const updatedAt = new Date(now).toISOString();
+    const tombstones = ids.map(id => ({ id, data: { id, deleted: true, mod: now }, updated_at: updatedAt }));
+    await supabaseRequest("cars?on_conflict=id", {
+      method: "POST",
+      headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify(tombstones)
+    });
     res.json({ ok: true, deleted: ids.length });
   } catch (err) {
     console.error("Supabase delete error:", err.message);
