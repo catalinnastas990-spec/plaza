@@ -11,5 +11,9 @@ services:
         sync: false
       - key: GEMINI_MODEL
         value: gemini-3.8-flash
+      - key: SUPABASE_URL
+        value: https://exdoslqnczmpfnjhdikq.supabase.co
+      - key: SUPABASE_SECRET_KEY
+        sync: false
       - key: NODE_ENV
         value: production

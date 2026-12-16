@@ -11,6 +11,27 @@ const app = express();
 const PORT = Number(process.env.PORT || 3000);
 const API_KEY = process.env.GEMINI_API_KEY;
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+const SUPABASE_URL = String(process.env.SUPABASE_URL || "").replace(/\/$/, "");
+const SUPABASE_SECRET_KEY = process.env.SUPABASE_SECRET_KEY || "";
+const supabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_SECRET_KEY);
+
+async function supabaseRequest(endpoint, options = {}) {
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/${endpoint}`, {
+    ...options,
+    headers: {
+      apikey: SUPABASE_SECRET_KEY,
+      Authorization: `Bearer ${SUPABASE_SECRET_KEY}`,
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    },
+    signal: AbortSignal.timeout(15000)
+  });
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    throw new Error(`Supabase HTTP ${response.status}: ${detail.slice(0, 500)}`);
+  }
+  return response.status === 204 ? null : response.json();
+}
 
 app.disable("x-powered-by");
 app.use((req, res, next) => {
@@ -19,7 +40,7 @@ app.use((req, res, next) => {
   res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
   next();
 });
-app.use(express.json({ limit: "300kb" }));
+app.use(express.json({ limit: "1mb" }));
 
 // Limită simplă pentru a evita abuzul accidental al endpointului AI.
 const hits = new Map();
@@ -35,7 +56,43 @@ app.use("/api/", (req, res, next) => {
 });
 
 app.get("/api/health", (_req, res) => {
-  res.json({ ok: true, aiConfigured: Boolean(API_KEY), model: MODEL });
+  res.json({ ok: true, aiConfigured: Boolean(API_KEY), supabaseConfigured, model: MODEL });
+});
+
+// Stoc comun: cheia Supabase rămâne exclusiv pe server (Render).
+app.get("/api/cars", async (_req, res) => {
+  if (!supabaseConfigured) return res.status(503).json({ error: "Supabase nu este configurat pe server." });
+  try {
+    const rows = await supabaseRequest("cars?select=id,data&order=updated_at.asc");
+    res.json({ cars: rows.map(row => row.data).filter(car => car && car.id) });
+  } catch (err) {
+    console.error("Supabase read error:", err.message);
+    res.status(502).json({ error: "Nu am putut citi stocul comun din Supabase." });
+  }
+});
+
+app.put("/api/cars", async (req, res) => {
+  if (!supabaseConfigured) return res.status(503).json({ error: "Supabase nu este configurat pe server." });
+  const cars = Array.isArray(req.body?.cars) ? req.body.cars : [];
+  if (!cars.length || cars.length > 250) return res.status(400).json({ error: "Lista de automobile este invalidă." });
+  const rows = [];
+  for (const car of cars) {
+    if (!car || typeof car !== "object" || !car.id || typeof car.id !== "string") {
+      return res.status(400).json({ error: "Fiecare automobil trebuie să aibă un ID valid." });
+    }
+    rows.push({ id: car.id.slice(0, 120), data: car, updated_at: new Date().toISOString() });
+  }
+  try {
+    await supabaseRequest("cars?on_conflict=id", {
+      method: "POST",
+      headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify(rows)
+    });
+    res.json({ ok: true, saved: rows.length });
+  } catch (err) {
+    console.error("Supabase write error:", err.message);
+    res.status(502).json({ error: "Nu am putut salva stocul în Supabase." });
+  }
 });
 
 const responseSchema = {
