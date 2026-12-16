@@ -30,7 +30,7 @@ button{cursor:pointer}
 .tabs{background:var(--s);padding:4px;border-radius:14px;border:1px solid var(--l)}
 .tabs button{border:none;background:transparent;border-radius:10px;min-height:38px;font-weight:600;color:var(--m)}
 .tabs button.on{background:var(--s2);color:var(--a);box-shadow:0 1px 3px rgba(0,0,0,.3)}
-.on{border-color:var(--a);color:var(--a)}
+.on{border-color:var(--a);color:var(--a);background:var(--a-bg)}
 
 /* Bara fixa sus pentru actiuni rapide (Inapoi / Compara / Reset) */
 .sticky-bar{position:sticky;top:0;z-index:10;background:rgba(13,15,18,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:10px 0;margin:0 0 10px;border-bottom:1px solid var(--l);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
@@ -53,6 +53,7 @@ button{cursor:pointer}
 .badge{font-size:11px;font-weight:600;padding:2px 7px;border-radius:6px;background:var(--s2);color:var(--m);border:1px solid var(--l);text-transform:uppercase;letter-spacing:.02em}
 .badge.new{background:var(--g-bg);color:var(--g);border-color:rgba(139,201,154,.3)}
 .badge.promo{background:var(--a-bg);color:var(--a);border-color:rgba(217,179,108,.3)}
+.badge.trim{background:rgba(120,165,235,.14);color:#9ec2f7;border-color:rgba(120,165,235,.3)}
 .car-price{text-align:right;flex:none;padding-left:6px}
 .pr{color:var(--a);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .car-price s{display:block;color:var(--m);font-size:12px;font-weight:400}
@@ -66,7 +67,7 @@ button{cursor:pointer}
 #sh>div{max-width:728px;margin:auto}
 .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 [hidden]{display:none!important}
-.w{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.w button{width:auto;min-height:38px;padding:7px 14px;font-size:13px;border-radius:20px}
+.w{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;margin-bottom:4px}.w button{width:auto;min-height:34px;padding:5px 11px;font-size:13px;border-radius:18px}
 .me{background:var(--s2);border:1px solid var(--l);padding:10px 14px;border-radius:16px 16px 4px 16px;color:var(--t);margin:10px 0 10px auto;max-width:85%;width:fit-content}
 table{border-collapse:collapse;font-size:14px;width:100%}
 td,th{border-bottom:1px solid var(--l);padding:8px;text-align:left;vertical-align:top;min-width:120px}
@@ -79,10 +80,13 @@ td,th{border-bottom:1px solid var(--l);padding:8px;text-align:left;vertical-alig
 #msg{color:var(--a);font-size:13px;min-height:1.4em;margin:4px 0}
 #sh img{width:100%;border-radius:14px;margin-bottom:10px}
 label{color:var(--m);font-size:13px;display:block}
+label input,label select,label textarea{margin-top:4px}
+.span2{grid-column:1/-1}
 @media(max-width:520px){
   .car{padding:9px 10px;gap:10px}
   .car img,.ph{width:72px;height:54px}
   .sticky-bar{padding:8px 0}
+  .g{grid-template-columns:1fr}
 }
 </style></head><body>
 <main>
@@ -124,8 +128,68 @@ label{color:var(--m);font-size:13px;display:block}
 <div id="sh"><div id="box"></div></div>
 <script>
 const $=i=>document.getElementById(i),E=v=>String(v??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-const F=[['marca','Marcă'],['model','Model'],['pachet','Pachet de dotări'],['motor','Motor'],['cutie','Cutie',['Automată','Manuală']],['combustibil','Combustibil',['Benzină','Diesel','Hibrid','Plug-in hibrid','Electric','Gaz']],['caroserie','Caroserie',['SUV','Sedan','Hatchback','Universal','Coupe','Monovolum','Pickup']],['tractiune','Tracțiune',['Față','Spate','4x4']],['an','An','n'],['km','Kilometraj','n'],['cp','Putere (CP)','n'],['culoare','Culoare'],['vin','VIN'],['pret','Preț standard €','n'],['promo','Preț promo €','n'],['dotari','Dotări și note','t'],['tags','Dotări confirmate','c']];const TAGS=['Încălzire scaune','Camere 360°','Piele','Trapă','Confort','Fiabilă'];
-const DEFAULT_CARS=[{"id":"bot-01","mod":1,"marca":"Peugeot","model":"308","an":"","motor":"","cp":"","cutie":"","combustibil":"","caroserie":"","km":"","promo":"9000","pret":"","dotari":"Preț aproximativ. Din listă: Cel mai mic preț din parc."},{"id":"bot-02","mod":1,"marca":"Toyota","model":"Auris","an":"2014","motor":"1.4 Diesel","cp":"90","cutie":"Manuală","combustibil":"Diesel","caroserie":"","km":"229000","promo":"9890","pret":"10850","dotari":"Din listă: Simplă, mecanică, fiabilitate maximă la buget mic."},{"id":"bot-03","mod":1,"marca":"Ford","model":"Grand C-Max","an":"","motor":"1.5 Diesel","cp":"","cutie":"Automată","combustibil":"Diesel","caroserie":"Monovolum","km":"216000","promo":"10250","pret":"","dotari":"Din listă: Monovolum practic de familie."},{"id":"bot-04","mod":1,"marca":"Renault","model":"Megane","an":"","motor":"","cp":"","cutie":"","combustibil":"","caroserie":"","km":"","promo":"10450","pret":"","dotari":"Preț de pornire: 2017/2020 manuală sau 2018 automată. Din listă: Start real 10.450 € (2017/20 Man. sau 2018 Aut.); 2021 PHEV Aut. = 12.250 € (133.5k km); 2024 Diesel Aut. = 13.950 € (140.2k km)."},{"id":"bot-05","mod":1,"marca":"Renault","model":"Megane","an":"2021","motor":"1.6 PHEV","cp":"","cutie":"Automată","combustibil":"Plug-in hibrid","caroserie":"","km":"133500","promo":"12250","pret":"","dotari":"Din listă: Start real 10.450 € (2017/20 Man. sau 2018 Aut.); 2021 PHEV Aut. = 12.250 € (133.5k km); 2024 Diesel Aut. = 13.950 € (140.2k km)."},{"id":"bot-06","mod":1,"marca":"Renault","model":"Megane","an":"2024","motor":"1.5 Diesel","cp":"","cutie":"Automată","combustibil":"Diesel","caroserie":"","km":"140200","promo":"13950","pret":"","dotari":"Din listă: Start real 10.450 € (2017/20 Man. sau 2018 Aut.); 2021 PHEV Aut. = 12.250 € (133.5k km); 2024 Diesel Aut. = 13.950 € (140.2k km)."},{"id":"bot-07","mod":1,"marca":"Renault","model":"Grand Scenic","an":"2016","motor":"1.5 Diesel","cp":"115","cutie":"Automată","combustibil":"Diesel","caroserie":"Monovolum","km":"245100","promo":"11450","pret":"12390","dotari":"Din listă: 7 locuri, monovolum spațios de familie."},{"id":"bot-08","mod":1,"marca":"Renault","model":"Kadjar","an":"","motor":"Diesel / Benzină","cp":"","cutie":"","combustibil":"","caroserie":"SUV","km":"","promo":"11750","pret":"","dotari":"An 2020+. De la 11.750 până la 16.190 €. Din listă: Start 11.750 € (2020)."},{"id":"bot-09","mod":1797413274736,"marca":"Ford","model":"Kuga","an":"2018","motor":"1.5 Diesel TDCi","cp":"","cutie":"Automată","combustibil":"Diesel","caroserie":"SUV","km":"189000","promo":"12450","pret":"","dotari":"Din listă: Titanium: salon full textil, ecran mare SYNC 3, auto-parcare. FĂRĂ parbriz încălzit, FĂRĂ salon piele+textil, FĂRĂ Keyless pe mânere.","foto":"","pachet":"","tractiune":"Față","culoare":"","vin":"","istoric":[]},{"id":"bot-10","mod":1,"marca":"Peugeot","model":"3008","an":"2019","motor":"1.5 Diesel","cp":"","cutie":"Automată","combustibil":"Diesel","caroserie":"SUV","km":"","promo":"12450","pret":"","dotari":"Din listă: Start 12.450 € (2019); medie 13.950 € (2020, 108.1k km). O singură unitate în parc are camere 360° (GT Line); celelalte (Allure) au senzori față/laterali (auto-parcare fără 360°), scaune piele fără încălzire sau încălzite fără reglaj electric."},{"id":"bot-11","mod":1,"marca":"Peugeot","model":"3008","an":"2020","motor":"1.5 Diesel","cp":"","cutie":"Automată","combustibil":"Diesel","caroserie":"SUV","km":"108100","promo":"13950","pret":"","dotari":"Din listă: Start 12.450 € (2019); medie 13.950 € (2020, 108.1k km). O singură unitate în parc are camere 360° (GT Line); celelalte (Allure) au senzori față/laterali (auto-parcare fără 360°), scaune piele fără încălzire sau încălzite fără reglaj electric."},{"id":"bot-12","mod":1,"marca":"Renault","model":"Scenic","an":"2021","motor":"1.3 Benzină","cp":"140","cutie":"Automată","combustibil":"Benzină","caroserie":"Monovolum","km":"95900","promo":"12950","pret":"13890","dotari":"Din listă: 5 locuri, benzină automată sub 100k km — ideal oraș / drumuri scurte."},{"id":"bot-13","mod":1,"marca":"Citroën","model":"C5 Aircross","an":"","motor":"1.5 Diesel / Hybrid","cp":"","cutie":"Automată","combustibil":"","caroserie":"SUV","km":"","promo":"13250","pret":"","dotari":"An 2020+. De la 13.250 până la 18.950 €. Echipări: Business, Business+, Allure. Din listă: Start 13.250 € (2020); suspensie confort (Progressive Hydraulic Cushions)."},{"id":"bot-14","mod":1,"marca":"Kia","model":"Sportage","an":"","motor":"1.7 Diesel","cp":"","cutie":"","combustibil":"Diesel","caroserie":"SUV","km":"194000","promo":"13590","pret":"","dotari":"An 2018+. Preț de la. Din listă: În parc sunt și variante Sportage Hybrid (fără priză)."},{"id":"bot-15","mod":1,"marca":"Nissan","model":"Qashqai J11","an":"2018","motor":"","cp":"","cutie":"","combustibil":"","caroserie":"SUV","km":"","promo":"13950","pret":"","dotari":"Din listă: Generația anterioară J11."},{"id":"bot-16","mod":1,"marca":"Dacia","model":"Duster","an":"2022","motor":"1.5 dCi","cp":"","cutie":"","combustibil":"Diesel","caroserie":"SUV","km":"159000","promo":"13990","pret":"","dotari":"Din listă: Motor 1.5 dCi fiabil, gardă mare la sol, întreținere ieftină."},{"id":"bot-17","mod":1,"marca":"Peugeot","model":"5008","an":"","motor":"1.5 Diesel","cp":"","cutie":"Automată","combustibil":"Diesel","caroserie":"SUV","km":"","promo":"14500","pret":"","dotari":"An 2019-2021. De la 14.500 până la 16.950 €. Din listă: 7 locuri (start actualizat 14.500 €)."},{"id":"bot-18","mod":1,"marca":"Hyundai","model":"Santa Fe","an":"2015","motor":"Diesel 4x4","cp":"","cutie":"Automată","combustibil":"Diesel","caroserie":"SUV","km":"253000","promo":"14950","pret":"","dotari":"Din listă: SUV mare, tracțiune integrală 4x4.","tractiune":"4x4"},{"id":"bot-19","mod":1,"marca":"Kia","model":"Stonic","an":"2026","motor":"Benzină","cp":"","cutie":"","combustibil":"Benzină","caroserie":"SUV","km":"0","promo":"14950","pret":"","dotari":"Din listă: Cea mai ieftină mașină NOUĂ (0 km) din stoc."},{"id":"bot-20","mod":1,"marca":"Peugeot","model":"2008","an":"2025","motor":"1.2 Benzină","cp":"130","cutie":"Automată","combustibil":"Benzină","caroserie":"SUV","km":"100","promo":"16490","pret":"17390","dotari":"Din listă: Crossover nou, compact, automat."},{"id":"bot-21","mod":1,"marca":"Peugeot","model":"208","an":"","motor":"Benzină","cp":"","cutie":"Automată","combustibil":"Benzină","caroserie":"Hatchback","km":"0","promo":"16950","pret":"","dotari":"An 2025/26. Din listă: Hatchback nou (+500 € față de 2008 promo)."},{"id":"bot-22","mod":1,"marca":"Mercedes","model":"GLA","an":"2018","motor":"1.5 Diesel","cp":"109","cutie":"Automată","combustibil":"Diesel","caroserie":"SUV","km":"185100","promo":"16950","pret":"17890","dotari":"Din listă: Brand premium accesibil, cutie automată."},{"id":"bot-23","mod":1,"marca":"Hyundai","model":"Tucson","an":"2018","motor":"2.0 Diesel","cp":"186","cutie":"Automată","combustibil":"Diesel","caroserie":"SUV","km":"","promo":"16950","pret":"","dotari":"Din listă: 2018 = 16.950 € (2.0 Diesel 186 CP Aut.); 2020 = 17.450 € (+ variante Tucson Hybrid în parc)."},{"id":"bot-24","mod":1,"marca":"Hyundai","model":"Tucson","an":"2020","motor":"","cp":"","cutie":"","combustibil":"","caroserie":"SUV","km":"","promo":"17450","pret":"","dotari":"Verifică motorul și cutia. Din listă: 2018 = 16.950 € (2.0 Diesel 186 CP Aut.); 2020 = 17.450 € (+ variante Tucson Hybrid în parc)."},{"id":"bot-25","mod":1,"marca":"Ford","model":"Kuga Mk3","an":"2021","motor":"1.5 Diesel","cp":"","cutie":"Automată","combustibil":"Diesel","caroserie":"SUV","km":"118000","promo":"17450","pret":"","dotari":"Din listă: Generația nouă Mk3."},{"id":"bot-26","mod":1,"marca":"Kia","model":"Seltos","an":"","motor":"1.5 Benzină","cp":"115","cutie":"","combustibil":"Benzină","caroserie":"SUV","km":"0","promo":"17990","pret":"","dotari":"An 2025/26. Din listă: SUV compact nou."},{"id":"bot-27","mod":1,"marca":"Nissan","model":"Qashqai J12","an":"2023","motor":"","cp":"","cutie":"Automată","combustibil":"","caroserie":"SUV","km":"","promo":"18000","pret":"","dotari":"Preț de la, aproximativ. Peste 100.000 km. Din listă: Generația nouă J12 — toate exemplarele au peste 100.000 km."},{"id":"bot-28","mod":1,"marca":"VW","model":"T-Roc","an":"","motor":"1.4 Benzină","cp":"","cutie":"","combustibil":"Benzină","caroserie":"SUV","km":"0","promo":"18250","pret":"","dotari":"An 2025/26. Din listă: Crossover german nou."},{"id":"bot-29","mod":1,"marca":"VW","model":"Tharu","an":"2026","motor":"1.5 Benzină","cp":"110","cutie":"","combustibil":"Benzină","caroserie":"SUV","km":"0","promo":"18450","pret":"","dotari":"Din listă: SUV nou spațios."},{"id":"bot-30","mod":1,"marca":"DS","model":"7 Crossback Rivoli","an":"","motor":"1.5 Diesel","cp":"","cutie":"Automată","combustibil":"Diesel","caroserie":"SUV","km":"","promo":"","pret":"","dotari":"Culoare oranj. VERIFICĂ rulajul (84.400 sau 99.300 km), anul și prețul (18.450-19.350 €). Din listă: Toate au EAT8 + ceas B.R.M.: (1) Rivoli Diesel 1.5 (<100k km: 84.4k / 99.3k km), culoare ORANJ, piele integrală, scaune electrice cu memorie (fără geamuri duble/panoramă); (2 & 3) Performance Line+ 2022 PHEV: Alcantara, volan perforat, geamuri duble, ACC, portbagaj electric — unul are trapă panoramică + unghi mort, celălalt are scaune electrice/memorie + banchetă spate electrică + pod negru.","culoare":"Oranj"},{"id":"bot-31","mod":1,"marca":"DS","model":"7 Performance Line+ (trapă)","an":"2022","motor":"1.6 PHEV","cp":"","cutie":"Automată","combustibil":"Plug-in hibrid","caroserie":"SUV","km":"","promo":"","pret":"","dotari":"VERIFICĂ rulajul și prețul (18.450-19.350 €). Din listă: Toate au EAT8 + ceas B.R.M.: (1) Rivoli Diesel 1.5 (<100k km: 84.4k / 99.3k km), culoare ORANJ, piele integrală, scaune electrice cu memorie (fără geamuri duble/panoramă); (2 & 3) Performance Line+ 2022 PHEV: Alcantara, volan perforat, geamuri duble, ACC, portbagaj electric — unul are trapă panoramică + unghi mort, celălalt are scaune electrice/memorie + banchetă spate electrică + pod negru."},{"id":"bot-32","mod":1,"marca":"DS","model":"7 Performance Line+ (scaune electrice)","an":"2022","motor":"1.6 PHEV","cp":"","cutie":"Automată","combustibil":"Plug-in hibrid","caroserie":"SUV","km":"","promo":"","pret":"","dotari":"VERIFICĂ rulajul și prețul (18.450-19.350 €). Din listă: Toate au EAT8 + ceas B.R.M.: (1) Rivoli Diesel 1.5 (<100k km: 84.4k / 99.3k km), culoare ORANJ, piele integrală, scaune electrice cu memorie (fără geamuri duble/panoramă); (2 & 3) Performance Line+ 2022 PHEV: Alcantara, volan perforat, geamuri duble, ACC, portbagaj electric — unul are trapă panoramică + unghi mort, celălalt are scaune electrice/memorie + banchetă spate electrică + pod negru."},{"id":"bot-33","mod":1,"marca":"Toyota","model":"Corolla Cross","an":"2025","motor":"2.0 Full Hybrid","cp":"197","cutie":"Automată","combustibil":"Hibrid","caroserie":"SUV","km":"10100","promo":"19390","pret":"20350","dotari":"Din listă: 19.390 € (10.1k km) sau 20.450 € (Nouă, dotare simplă). Full Hybrid fără priză, consum ~4.5–5 L/100 km în oraș."},{"id":"bot-34","mod":1,"marca":"Toyota","model":"Corolla Cross (nouă)","an":"","motor":"2.0 Full Hybrid","cp":"197","cutie":"Automată","combustibil":"Hibrid","caroserie":"SUV","km":"","promo":"20450","pret":"","dotari":"VERIFICĂ anul și rulajul. Din listă: 19.390 € (10.1k km) sau 20.450 € (Nouă, dotare simplă). Full Hybrid fără priză, consum ~4.5–5 L/100 km în oraș."},{"id":"bot-35","mod":1,"marca":"BYD","model":"Sealion 05","an":"2025","motor":"1.5 PHEV","cp":"163","cutie":"Automată","combustibil":"Plug-in hibrid","caroserie":"SUV","km":"0","promo":"19490","pret":"20450","dotari":"Din listă: SUV Plug-in Hybrid nou, 75 km autonomie electrică."},{"id":"bot-36","mod":1,"marca":"VW","model":"Tiguan","an":"2023","motor":"","cp":"","cutie":"Automată","combustibil":"","caroserie":"SUV","km":"","promo":"21950","pret":"","dotari":"Verifică motorul. Din listă: 2023 = 21.950 €; 2025 (China) = 22.990 € promo; 2022 = 23.950 €."},{"id":"bot-37","mod":1,"marca":"VW","model":"Tiguan (China)","an":"2025","motor":"","cp":"","cutie":"Automată","combustibil":"","caroserie":"SUV","km":"","promo":"22990","pret":"","dotari":"Verifică motorul. Din listă: 2023 = 21.950 €; 2025 (China) = 22.990 € promo; 2022 = 23.950 €."},{"id":"bot-38","mod":1,"marca":"VW","model":"Tiguan","an":"2022","motor":"","cp":"","cutie":"Automată","combustibil":"","caroserie":"SUV","km":"","promo":"23950","pret":"","dotari":"Verifică motorul. Din listă: 2023 = 21.950 €; 2025 (China) = 22.990 € promo; 2022 = 23.950 €."},{"id":"bot-39","mod":1,"marca":"BYD","model":"Sealion 06","an":"","motor":"PHEV / EV","cp":"","cutie":"Automată","combustibil":"","caroserie":"SUV","km":"0","promo":"25950","pret":"","dotari":"An 2025/26. Din listă: Vârful de preț din lista actuală (0 km)."},{"id":"bot-40","mod":1,"marca":"Toyota","model":"C-HR Hybrid","an":"","motor":"Full Hybrid","cp":"","cutie":"Automată","combustibil":"Hibrid","caroserie":"SUV","km":"","promo":"","pret":"","dotari":"Fără preț în listă. Din listă: Alternativă Full Hybrid în parc (rulaj mai mare decât Corolla Cross)."},{"id":"bot-41","mod":1,"marca":"Opel","model":"Grandland X","an":"","motor":"1.5 Diesel / 1.2 Benzină","cp":"","cutie":"","combustibil":"","caroserie":"SUV","km":"","promo":"","pret":"","dotari":"Fără preț în listă. Din listă: Singurul model Opel din stocul Botanica (platformă comună cu 3008/C5 Aircross; echipări: Edition, Innovation/Elegance cu scaune AGR, GS Line cu plafon/sigle negre, Ultimate cu IntelliLux LED/360°)."}];
+
+const AUTO_CATALOG = {
+  "Audi": ["A4", "A6", "A7", "E5 Sportback", "E7X", "Q5", "Q7", "Q8"],
+  "Baic": ["X3"],
+  "BMW": ["2 Series", "2 Gran Tourer", "3 Series", "5 Series", "7 Series", "X1", "X2", "X3", "X4", "X5", "X7"],
+  "BYD": ["Destroyer 05", "Qin L", "Qin Plus", "Seal 05", "Seal 07", "Sealion 05", "Sealion 06", "Sealion 07", "Song L", "Song Plus", "Song PRO", "Song Ultra", "Tang", "Tang L", "Xia", "Yuan Up"],
+  "Chevrolet": ["Captiva"],
+  "Citroën": ["C5 Aircross"],
+  "Dacia": ["Duster"],
+  "DS Automobiles": ["DS 7 Crossback"],
+  "Ford": ["Focus", "Grand C-Max", "Kuga", "Mondeo"],
+  "Geely": ["Atlas", "Galaxy E5", "Galaxy E8", "Galaxy L7", "Galaxy M7", "Galaxy M9", "Galaxy Starship 7", "Starshine 6"],
+  "Great Wall": ["Poer"],
+  "Honda": ["CR-V", "P7"],
+  "Hyundai": ["Creta", "Santa Fe", "Tucson"],
+  "Jaguar": ["E-Pace"],
+  "KIA": ["Carnival", "Niro", "Seltos", "Sorento", "Sportage", "Stonic", "Xceed"],
+  "Land Rover": ["Evoque (Range Rover Evoque)"],
+  "Lexus": ["NX", "UX"],
+  "LiXiang": ["L6", "L7", "L8"],
+  "Mercedes-Benz": ["C-Class", "CLA", "E-Class", "GL", "GLA", "GLC", "GLE", "GLE Coupe", "GLK", "V-Class"],
+  "Mini": ["Countryman"],
+  "Mitsubishi": ["Eclipse Cross"],
+  "Nissan": ["Qashqai", "X-Trail"],
+  "Opel": ["Grandland X"],
+  "Peugeot": ["2008", "3008", "308", "5008", "508"],
+  "Porsche": ["Cayenne"],
+  "Renault": ["Captur", "Grand Scenic", "Kadjar", "Megane", "Samsung QM6", "Scenic", "Talisman"],
+  "Škoda": ["Kodiaq", "Octavia", "Superb"],
+  "Toyota": ["Auris", "C-HR", "Corolla", "Corolla Cross", "Prius", "RAV4"],
+  "Volkswagen": ["ID. ERA 9X", "T-Cross", "T-Roc", "Tharu", "Tiguan", "Tiguan L"],
+  "Volvo": ["S90", "XC40", "XC60", "XC70", "XC90"]
+};
+
+const BRAND_TRIMS = {
+  "Renault": ["Life", "Business", "Intens", "BOSE", "GT-Line", "Initiale Paris", "Iconic", "Techno"],
+  "Peugeot": ["Access", "Active", "Allure", "GT Line", "GT"],
+  "Citroën": ["Live", "Feel", "Business", "Business+", "Shine"],
+  "DS Automobiles": ["Bastille", "Performance Line", "Performance Line+", "Rivoli", "Opera"],
+  "Ford": ["Trend", "Titanium", "ST-Line", "Vignale", "Active"],
+  "Volkswagen": ["Trendline", "Comfortline", "Highline", "Life", "Style", "Elegance", "R-Line"],
+  "Škoda": ["Active", "Ambition", "Style", "Laurin & Klement", "Sportline", "RS"],
+  "Opel": ["Edition", "Innovation", "Elegance", "GS Line", "Ultimate"],
+  "Hyundai": ["Comfort", "Style", "Premium", "Luxury", "N Line"],
+  "KIA": ["Comfort", "Business", "Style", "GT-Line", "Prestige"],
+  "Toyota": ["Eco", "Active", "Comfort", "Dynamic", "Style", "Executive", "GR Sport"],
+  "Nissan": ["Visia", "Acenta", "N-Connecta", "Tekna", "Tekna+"],
+  "Volvo": ["Momentum", "Inscription", "R-Design", "Core", "Plus", "Ultimate"],
+  "BMW": ["Base", "Advantage", "Sport Line", "Luxury Line", "M Sport"],
+  "Mercedes-Benz": ["Style", "Progressive", "Avantgarde", "Exclusive", "AMG Line"],
+  "Audi": ["Basis", "Advanced", "Design", "Sport", "S line"],
+  "Dacia": ["Essential", "Expression", "Journey", "Extreme"],
+  "BYD": ["Active", "Comfort", "Design", "Flagship", "Excellence"],
+  "LiXiang": ["Pro", "Max", "Ultra"],
+  "Geely": ["Comfort", "Luxury", "Flagship"]
+};
+
+const DEFAULT_TRIMS = ["Standard", "Comfort", "Business", "Style", "Luxury", "Sport / GT"];
+
+const F=[['marca','Marcă'],['model','Model'],['pachet','Pachet de dotări'],['motor','Motor'],['cutie','Cutie',['Automată','Manuală']],['combustibil','Combustibil',['Benzină','Diesel','Hibrid','Plug-in hibrid','Electric','Gaz']],['caroserie','Caroserie',['SUV','Sedan','Hatchback','Universal','Coupe','Monovolum','Pickup']],['tractiune','Tracțiune',['Față','Spate','4x4']],['an','An','n'],['km','Kilometraj','n'],['cp','Putere (CP)','n'],['culoare','Culoare'],['vin','VIN'],['pret','Preț standard €','n'],['promo','Preț promo €','n'],['dotari','Dotări și note','t'],['tags','Dotări confirmate','c']];
+const TAGS=['Încălzire scaune','Camere 360°','Piele','Trapă','Trapă panoramică','Keyless','Scaune electrice','Portbagaj electric','ACC / Pilot adaptiv','Unghi mort','Faruri LED / Matrix','CarPlay / Android Auto','Auto-parcare','Confort','Fiabilă'];
+const DEFAULT_CARS=[{"id":"bot-01","mod":1,"marca":"Peugeot","model":"308","an":"","motor":"","cp":"","cutie":"","combustibil":"","caroserie":"","km":"","promo":"9000","pret":"","dotari":"Preț aproximativ. Din listă: Cel mai mic preț din parc."},{"id":"bot-02","mod":1,"marca":"Toyota","model":"Auris","an":"2014","motor":"1.4 Diesel","cp":"90","cutie":"Manuală","combustibil":"Diesel","caroserie":"","km":"229000","promo":"9890","pret":"10850","dotari":"Din listă: Simplă, mecanică, fiabilitate maximă la buget mic."},{"id":"bot-03","mod":1,"marca":"Ford","model":"Grand C-Max","an":"","motor":"1.5 Diesel","cp":"","cutie":"Automată","combustibil":"Diesel","caroserie":"Monovolum","km":"216000","promo":"10250","pret":"","dotari":"Din listă: Monovolum practic de familie."},{"id":"bot-04","mod":1,"marca":"Renault","model":"Megane","an":"","motor":"","cp":"","cutie":"","combustibil":"","caroserie":"","km":"","promo":"10450","pret":"","dotari":"Preț de pornire: 2017/2020 manuală sau 2018 automată. Din listă: Start real 10.450 € (2017/20 Man. sau 2018 Aut.); 2021 PHEV Aut. = 12.250 € (133.5k km); 2024 Diesel Aut. = 13.950 € (140.2k km)."},{"id":"bot-05","mod":1,"marca":"Renault","model":"Megane","an":"2021","motor":"1.6 PHEV","cp":"","cutie":"Automată","combustibil":"Plug-in hibrid","caroserie":"","km":"133500","promo":"12250","pret":"","dotari":"Din listă: Start real 10.450 € (2017/20 Man. sau 2018 Aut.); 2021 PHEV Aut. = 12.250 € (133.5k km); 2024 Diesel Aut. = 13.950 € (140.2k km)."},{"id":"bot-06","mod":1,"marca":"Renault","model":"Megane","an":"2024","motor":"1.5 Diesel","cp":"","cutie":"Automată","combustibil":"Diesel","caroserie":"","km":"140200","promo":"13950","pret":"","dotari":"Din listă: Start real 10.450 € (2017/20 Man. sau 2018 Aut.); 2021 PHEV Aut. = 12.250 € (133.5k km); 2024 Diesel Aut. = 13.950 € (140.2k km)."},{"id":"bot-07","mod":1,"marca":"Renault","model":"Grand Scenic","an":"2016","motor":"1.5 Diesel","cp":"115","cutie":"Automată","combustibil":"Diesel","caroserie":"Monovolum","km":"245100","promo":"11450","pret":"12390","dotari":"Din listă: 7 locuri, monovolum spațios de familie."},{"id":"bot-08","mod":1,"marca":"Renault","model":"Kadjar","an":"","motor":"Diesel / Benzină","cp":"","cutie":"","combustibil":"","caroserie":"SUV","km":"","promo":"11750","pret":"","dotari":"An 2020+. De la 11.750 până la 16.190 €. Din listă: Start 11.750 € (2020)."},{"id":"bot-09","mod":1797413274736,"marca":"Ford","model":"Kuga","pachet":"Titanium","an":"2018","motor":"1.5 Diesel TDCi","cp":"","cutie":"Automată","combustibil":"Diesel","caroserie":"SUV","km":"189000","promo":"12450","pret":"","dotari":"Din listă: Titanium: salon full textil, ecran mare SYNC 3, auto-parcare. FĂRĂ parbriz încălzit, FĂRĂ salon piele+textil, FĂRĂ Keyless pe mânere.","foto":"","tractiune":"Față","culoare":"","vin":"","istoric":[]},{"id":"bot-10","mod":1,"marca":"Peugeot","model":"3008","an":"2019","motor":"1.5 Diesel","cp":"","cutie":"Automată","combustibil":"Diesel","caroserie":"SUV","km":"","promo":"12450","pret":"","dotari":"Din listă: Start 12.450 € (2019); medie 13.950 € (2020, 108.1k km). O singură unitate în parc are camere 360° (GT Line); celelalte (Allure) au senzori față/laterali (auto-parcare fără 360°), scaune piele fără încălzire sau încălzite fără reglaj electric."},{"id":"bot-11","mod":1,"marca":"Peugeot","model":"3008","an":"2020","motor":"1.5 Diesel","cp":"","cutie":"Automată","combustibil":"Diesel","caroserie":"SUV","km":"108100","promo":"13950","pret":"","dotari":"Din listă: Start 12.450 € (2019); medie 13.950 € (2020, 108.1k km). O singură unitate în parc are camere 360° (GT Line); celelalte (Allure) au senzori față/laterali (auto-parcare fără 360°), scaune piele fără încălzire sau încălzite fără reglaj electric."},{"id":"bot-12","mod":1,"marca":"Renault","model":"Scenic","an":"2021","motor":"1.3 Benzină","cp":"140","cutie":"Automată","combustibil":"Benzină","caroserie":"Monovolum","km":"95900","promo":"12950","pret":"13890","dotari":"Din listă: 5 locuri, benzină automată sub 100k km — ideal oraș / drumuri scurte."},{"id":"bot-13","mod":1,"marca":"Citroën","model":"C5 Aircross","an":"","motor":"1.5 Diesel / Hybrid","cp":"","cutie":"Automată","combustibil":"","caroserie":"SUV","km":"","promo":"13250","pret":"","dotari":"An 2020+. De la 13.250 până la 18.950 €. Echipări: Business, Business+, Allure. Din listă: Start 13.250 € (2020); suspensie confort (Progressive Hydraulic Cushions)."},{"id":"bot-14","mod":1,"marca":"KIA","model":"Sportage","an":"","motor":"1.7 Diesel","cp":"","cutie":"","combustibil":"Diesel","caroserie":"SUV","km":"194000","promo":"13590","pret":"","dotari":"An 2018+. Preț de la. Din listă: În parc sunt și variante Sportage Hybrid (fără priză)."},{"id":"bot-15","mod":1,"marca":"Nissan","model":"Qashqai","pachet":"J11","an":"2018","motor":"","cp":"","cutie":"","combustibil":"","caroserie":"SUV","km":"","promo":"13950","pret":"","dotari":"Din listă: Generația anterioară J11."},{"id":"bot-16","mod":1,"marca":"Dacia","model":"Duster","an":"2022","motor":"1.5 dCi","cp":"","cutie":"","combustibil":"Diesel","caroserie":"SUV","km":"159000","promo":"13990","pret":"","dotari":"Din listă: Motor 1.5 dCi fiabil, gardă mare la sol, întreținere ieftină."},{"id":"bot-17","mod":1,"marca":"Peugeot","model":"5008","an":"","motor":"1.5 Diesel","cp":"","cutie":"Automată","combustibil":"Diesel","caroserie":"SUV","km":"","promo":"14500","pret":"","dotari":"An 2019-2021. De la 14.500 până la 16.950 €. Din listă: 7 locuri (start actualizat 14.500 €)."},{"id":"bot-18","mod":1,"marca":"Hyundai","model":"Santa Fe","an":"2015","motor":"Diesel 4x4","cp":"","cutie":"Automată","combustibil":"Diesel","caroserie":"SUV","km":"253000","promo":"14950","pret":"","dotari":"Din listă: SUV mare, tracțiune integrală 4x4.","tractiune":"4x4"},{"id":"bot-19","mod":1,"marca":"KIA","model":"Stonic","an":"2026","motor":"Benzină","cp":"","cutie":"","combustibil":"Benzină","caroserie":"SUV","km":"0","promo":"14950","pret":"","dotari":"Din listă: Cea mai ieftină mașină NOUĂ (0 km) din stoc."},{"id":"bot-20","mod":1,"marca":"Peugeot","model":"2008","an":"2025","motor":"1.2 Benzină","cp":"130","cutie":"Automată","combustibil":"Benzină","caroserie":"SUV","km":"100","promo":"16490","pret":"17390","dotari":"Din listă: Crossover nou, compact, automat."},{"id":"bot-21","mod":1,"marca":"Peugeot","model":"208","an":"","motor":"Benzină","cp":"","cutie":"Automată","combustibil":"Benzină","caroserie":"Hatchback","km":"0","promo":"16950","pret":"","dotari":"An 2025/26. Din listă: Hatchback nou (+500 € față de 2008 promo)."},{"id":"bot-22","mod":1,"marca":"Mercedes-Benz","model":"GLA","an":"2018","motor":"1.5 Diesel","cp":"109","cutie":"Automată","combustibil":"Diesel","caroserie":"SUV","km":"185100","promo":"16950","pret":"17890","dotari":"Din listă: Brand premium accesibil, cutie automată."},{"id":"bot-23","mod":1,"marca":"Hyundai","model":"Tucson","an":"2018","motor":"2.0 Diesel","cp":"186","cutie":"Automată","combustibil":"Diesel","caroserie":"SUV","km":"","promo":"16950","pret":"","dotari":"Din listă: 2018 = 16.950 € (2.0 Diesel 186 CP Aut.); 2020 = 17.450 € (+ variante Tucson Hybrid în parc)."},{"id":"bot-24","mod":1,"marca":"Hyundai","model":"Tucson","an":"2020","motor":"","cp":"","cutie":"","combustibil":"","caroserie":"SUV","km":"","promo":"17450","pret":"","dotari":"Verifică motorul și cutia. Din listă: 2018 = 16.950 € (2.0 Diesel 186 CP Aut.); 2020 = 17.450 € (+ variante Tucson Hybrid în parc)."},{"id":"bot-25","mod":1,"marca":"Ford","model":"Kuga","pachet":"Mk3","an":"2021","motor":"1.5 Diesel","cp":"","cutie":"Automată","combustibil":"Diesel","caroserie":"SUV","km":"118000","promo":"17450","pret":"","dotari":"Din listă: Generația nouă Mk3."},{"id":"bot-26","mod":1,"marca":"KIA","model":"Seltos","an":"","motor":"1.5 Benzină","cp":"115","cutie":"","combustibil":"Benzină","caroserie":"SUV","km":"0","promo":"17990","pret":"","dotari":"An 2025/26. Din listă: SUV compact nou."},{"id":"bot-27","mod":1,"marca":"Nissan","model":"Qashqai","pachet":"J12","an":"2023","motor":"","cp":"","cutie":"Automată","combustibil":"","caroserie":"SUV","km":"","promo":"18000","pret":"","dotari":"Preț de la, aproximativ. Peste 100.000 km. Din listă: Generația nouă J12 — toate exemplarele au peste 100.000 km."},{"id":"bot-28","mod":1,"marca":"Volkswagen","model":"T-Roc","an":"","motor":"1.4 Benzină","cp":"","cutie":"","combustibil":"Benzină","caroserie":"SUV","km":"0","promo":"18250","pret":"","dotari":"An 2025/26. Din listă: Crossover german nou."},{"id":"bot-29","mod":1,"marca":"Volkswagen","model":"Tharu","an":"2026","motor":"1.5 Benzină","cp":"110","cutie":"","combustibil":"Benzină","caroserie":"SUV","km":"0","promo":"18450","pret":"","dotari":"Din listă: SUV nou spațios."},{"id":"bot-30","mod":1,"marca":"DS Automobiles","model":"DS 7 Crossback","pachet":"Rivoli","an":"","motor":"1.5 Diesel","cp":"","cutie":"Automată","combustibil":"Diesel","caroserie":"SUV","km":"","promo":"","pret":"","dotari":"Culoare oranj. VERIFICĂ rulajul (84.400 sau 99.300 km), anul și prețul (18.450-19.350 €). Din listă: Toate au EAT8 + ceas B.R.M.: (1) Rivoli Diesel 1.5 (<100k km: 84.4k / 99.3k km), culoare ORANJ, piele integrală, scaune electrice cu memorie (fără geamuri duble/panoramă); (2 & 3) Performance Line+ 2022 PHEV: Alcantara, volan perforat, geamuri duble, ACC, portbagaj electric — unul are trapă panoramică + unghi mort, celălalt are scaune electrice/memorie + banchetă spate electrică + pod negru.","culoare":"Oranj"},{"id":"bot-31","mod":1,"marca":"DS Automobiles","model":"DS 7 Crossback","pachet":"Performance Line+ (trapă)","an":"2022","motor":"1.6 PHEV","cp":"","cutie":"Automată","combustibil":"Plug-in hibrid","caroserie":"SUV","km":"","promo":"","pret":"","dotari":"VERIFICĂ rulajul și prețul (18.450-19.350 €). Din listă: Toate au EAT8 + ceas B.R.M.: (1) Rivoli Diesel 1.5 (<100k km: 84.4k / 99.3k km), culoare ORANJ, piele integrală, scaune electrice cu memorie (fără geamuri duble/panoramă); (2 & 3) Performance Line+ 2022 PHEV: Alcantara, volan perforat, geamuri duble, ACC, portbagaj electric — unul are trapă panoramică + unghi mort, celălalt are scaune electrice/memorie + banchetă spate electrică + pod negru."},{"id":"bot-32","mod":1,"marca":"DS Automobiles","model":"DS 7 Crossback","pachet":"Performance Line+ (scaune electrice)","an":"2022","motor":"1.6 PHEV","cp":"","cutie":"Automată","combustibil":"Plug-in hibrid","caroserie":"SUV","km":"","promo":"","pret":"","dotari":"VERIFICĂ rulajul și prețul (18.450-19.350 €). Din listă: Toate au EAT8 + ceas B.R.M.: (1) Rivoli Diesel 1.5 (<100k km: 84.4k / 99.3k km), culoare ORANJ, piele integrală, scaune electrice cu memorie (fără geamuri duble/panoramă); (2 & 3) Performance Line+ 2022 PHEV: Alcantara, volan perforat, geamuri duble, ACC, portbagaj electric — unul are trapă panoramică + unghi mort, celălalt are scaune electrice/memorie + banchetă spate electrică + pod negru."},{"id":"bot-33","mod":1,"marca":"Toyota","model":"Corolla Cross","an":"2025","motor":"2.0 Full Hybrid","cp":"197","cutie":"Automată","combustibil":"Hibrid","caroserie":"SUV","km":"10100","promo":"19390","pret":"20350","dotari":"Din listă: 19.390 € (10.1k km) sau 20.450 € (Nouă, dotare simplă). Full Hybrid fără priză, consum ~4.5–5 L/100 km în oraș."},{"id":"bot-34","mod":1,"marca":"Toyota","model":"Corolla Cross","pachet":"Nouă","an":"","motor":"2.0 Full Hybrid","cp":"197","cutie":"Automată","combustibil":"Hibrid","caroserie":"SUV","km":"","promo":"20450","pret":"","dotari":"VERIFICĂ anul și rulajul. Din listă: 19.390 € (10.1k km) sau 20.450 € (Nouă, dotare simplă). Full Hybrid fără priză, consum ~4.5–5 L/100 km în oraș."},{"id":"bot-35","mod":1,"marca":"BYD","model":"Sealion 05","an":"2025","motor":"1.5 PHEV","cp":"163","cutie":"Automată","combustibil":"Plug-in hibrid","caroserie":"SUV","km":"0","promo":"19490","pret":"20450","dotari":"Din listă: SUV Plug-in Hybrid nou, 75 km autonomie electrică."},{"id":"bot-36","mod":1,"marca":"Volkswagen","model":"Tiguan","an":"2023","motor":"","cp":"","cutie":"Automată","combustibil":"","caroserie":"SUV","km":"","promo":"21950","pret":"","dotari":"Verifică motorul. Din listă: 2023 = 21.950 €; 2025 (China) = 22.990 € promo; 2022 = 23.950 €."},{"id":"bot-37","mod":1,"marca":"Volkswagen","model":"Tiguan L","pachet":"China","an":"2025","motor":"","cp":"","cutie":"Automată","combustibil":"","caroserie":"SUV","km":"","promo":"22990","pret":"","dotari":"Verifică motorul. Din listă: 2023 = 21.950 €; 2025 (China) = 22.990 € promo; 2022 = 23.950 €."},{"id":"bot-38","mod":1,"marca":"Volkswagen","model":"Tiguan","an":"2022","motor":"","cp":"","cutie":"Automată","combustibil":"","caroserie":"SUV","km":"","promo":"23950","pret":"","dotari":"Verifică motorul. Din listă: 2023 = 21.950 €; 2025 (China) = 22.990 € promo; 2022 = 23.950 €."},{"id":"bot-39","mod":1,"marca":"BYD","model":"Sealion 06","an":"","motor":"PHEV / EV","cp":"","cutie":"Automată","combustibil":"","caroserie":"SUV","km":"0","promo":"25950","pret":"","dotari":"An 2025/26. Din listă: Vârful de preț din lista actuală (0 km)."},{"id":"bot-40","mod":1,"marca":"Toyota","model":"C-HR","an":"","motor":"Full Hybrid","cp":"","cutie":"Automată","combustibil":"Hibrid","caroserie":"SUV","km":"","promo":"","pret":"","dotari":"Fără preț în listă. Din listă: Alternativă Full Hybrid în parc (rulaj mai mare decât Corolla Cross)."},{"id":"bot-41","mod":1,"marca":"Opel","model":"Grandland X","an":"","motor":"1.5 Diesel / 1.2 Benzină","cp":"","cutie":"","combustibil":"","caroserie":"SUV","km":"","promo":"","pret":"","dotari":"Fără preț în listă. Din listă: Singurul model Opel din stocul Botanica (platformă comună cu 3008/C5 Aircross; echipări: Edition, Innovation/Elegance cu scaune AGR, GS Line cu plafon/sigle negre, Ultimate cu IntelliLux LED/360°)."}];
 let db,cars=[],arh=false,selectedIds=new Set();
 
 const say=t=>$('msg').textContent=t;
@@ -174,6 +238,7 @@ function cardHtml(c,withCheck=true,warn=''){
   const badges=[];
   if(c.km==='0')badges.push('<span class="badge new">NOUĂ</span>');
   if(c.promo&&c.pret)badges.push('<span class="badge promo">PROMO</span>');
+  if(c.pachet)badges.push(`<span class="badge trim">${E(c.pachet)}</span>`);
   if(c.an)badges.push(`<span class="badge">${E(c.an)}</span>`);
   if(c.motor)badges.push(`<span class="badge">${E(c.motor)}</span>`);
   if(c.cutie)badges.push(`<span class="badge">${E(c.cutie)}</span>`);
@@ -215,21 +280,104 @@ function draw(){
 }
 
 function shrink(f){return new Promise((ok,no)=>{const i=new Image,u=URL.createObjectURL(f);i.onload=()=>{const k=Math.min(1,1000/Math.max(i.width,i.height)),v=document.createElement('canvas');v.width=i.width*k;v.height=i.height*k;v.getContext('2d').drawImage(i,0,0,v.width,v.height);URL.revokeObjectURL(u);ok(v.toDataURL('image/jpeg',.72))};i.onerror=no;i.src=u})}
-function form(c,o0=c.id?c:{}){let foto=c.foto||'';
-open_(`<h1>${c.id?'Fișa automobilului':'Automobil nou'}</h1><img id="pv" alt="" ${foto?`src="${E(foto)}"`:'hidden'}><label>Fotografie<input id="f_foto" type="file" accept="image/*"></label><div class="g">${F.map(([k,n,o])=>o==='c'?`<div style="grid-column:1/-1">${n}<input type="hidden" id="f_${k}" value="${E(c[k])}"><div class="w">${TAGS.map(t=>`<button type="button" data-tag="${t}" class="${(c[k]||'').split(', ').includes(t)?'on':''}">${t}</button>`).join('')}</div></div>`:`<label>${n}${Array.isArray(o)?`<select id="f_${k}"><option value=""></option>${o.map(v=>`<option ${c[k]===v?'selected':''}>${v}</option>`).join('')}</select>`:o==='t'?`<textarea id="f_${k}" rows="7">${E(c[k])}</textarea>`:`<input id="f_${k}" value="${E(c[k])}" ${o?'inputmode="numeric"':''}>`}</label>`).join('')}</div><p id="er" class="pr"></p><div class="r"><button id="no">Închide</button><button class="p" id="ok">Salvează</button></div>${c.id?`<button id="sold">${c.vandut?'Readu în stoc':'Marchează vândut'}</button>`:''}${(c.istoric||[]).map(h=>`<label>${E(h)}</label>`).join('')}`);
-$('no').onclick=close_;
-$('f_foto').onchange=async e=>{try{foto=await shrink(e.target.files[0]);$('pv').src=foto;$('pv').hidden=false}catch{$('er').textContent='Poza nu a putut fi citită.'}};
-$('ok').onclick=()=>{const n={...c,id:c.id||Date.now().toString(36)+Math.random().toString(36).slice(2,8),foto,mod:Date.now()};
-for(const[k,,o]of F){let v=$('f_'+k).value.trim();if(o==='n')v=v.replace(/\D/g,'');n[k]=k==='vin'?v.toUpperCase():v}
-if(!n.marca||!n.model)return $('er').textContent='Completează marca și modelul.';
-if(n.vin&&cars.some(a=>a.id!==n.id&&a.vin===n.vin))return $('er').textContent='Există deja un automobil cu acest VIN.';
-const d=F.filter(([k])=>(o0[k]||'')!==n[k]).map(([k,t])=>`${t}: ${o0[k]?E(o0[k])+' → ':''}${E(n[k])||'(gol)'}`);
-if(foto!==(c.foto||''))d.push('Fotografie nouă');
-if(c.id)n.istoric=[...(c.istoric||[]),...['pret','promo'].filter(k=>(o0[k]||'')!==n[k]).map(k=>`${new Date().toLocaleDateString('ro-RO')}: ${k} ${o0[k]||'-'} → ${n[k]||'-'}`)];
-d.length?ask(d.join('<br>'),()=>save([n])):close_()};
-if(c.id)$('sold').onclick=()=>{if(c.vandut)return ask('Automobilul revine în stocul activ.',()=>save([{...c,vandut:null,mod:Date.now()}]));
-open_(`<h1>Vânzare</h1><label>Preț final €<input id="sp" inputmode="numeric" value="${E(c.promo||c.pret)}"></label><label>Data<input id="sd" type="date" value="${new Date().toLocaleDateString('sv')}"></label><div class="r"><button id="no">Anulează</button><button class="p" id="ok">Confirmă vânzarea</button></div>`);
-$('no').onclick=close_;$('ok').onclick=()=>save([{...c,vandut:{pret:$('sp').value.replace(/\D/g,''),data:$('sd').value},mod:Date.now()}])}}
+
+function getModelsForBrand(brand){
+  const clean=String(brand||'').trim();
+  const key=Object.keys(AUTO_CATALOG).find(b=>b.toLowerCase()===clean.toLowerCase());
+  return key?AUTO_CATALOG[key]:[];
+}
+
+function getTrimsForBrand(brand){
+  const clean=String(brand||'').trim();
+  const key=Object.keys(BRAND_TRIMS).find(b=>b.toLowerCase()===clean.toLowerCase());
+  return key?BRAND_TRIMS[key]:DEFAULT_TRIMS;
+}
+
+function renderTrimChips(brand,currentTrim){
+  const trims=getTrimsForBrand(brand);
+  const active=(currentTrim||'').trim();
+  return trims.map(t=>`<button type="button" data-trim="${E(t)}" class="${active.toLowerCase()===t.toLowerCase()?'on':''}">${E(t)}</button>`).join('');
+}
+
+function renderModelOptions(brand,currentModel){
+  const models=getModelsForBrand(brand);
+  const set=new Set(models);
+  if(currentModel && !set.has(currentModel))models.unshift(currentModel);
+  return models.map(m=>`<option value="${E(m)}"></option>`).join('');
+}
+
+function form(c,o0=c.id?c:{}){
+  let foto=c.foto||'';
+  const brands=Object.keys(AUTO_CATALOG);
+  const brandOptions=brands.map(b=>`<option value="${E(b)}"></option>`).join('');
+
+  const fieldsHtml=F.map(([k,n,o])=>{
+    if(k==='marca'){
+      return `<label>${n}<input id="f_marca" list="dl_brands" value="${E(c.marca)}" placeholder="Alege sau scrie marca…" autocomplete="off"><datalist id="dl_brands">${brandOptions}</datalist></label>`;
+    }
+    if(k==='model'){
+      return `<label>${n}<input id="f_model" list="dl_models" value="${E(c.model)}" placeholder="Alege sau scrie modelul…" autocomplete="off"><datalist id="dl_models">${renderModelOptions(c.marca,c.model)}</datalist></label>`;
+    }
+    if(k==='pachet'){
+      return `<div class="span2"><label>${n}<input id="f_pachet" value="${E(c.pachet)}" placeholder="Selectează mai jos sau scrie echiparea…"></label><div class="w" id="trim_chips">${renderTrimChips(c.marca,c.pachet)}</div></div>`;
+    }
+    if(o==='c'){
+      const selectedTags=(c[k]||'').split(', ').filter(Boolean);
+      return `<div class="span2"><label>${n}</label><input type="hidden" id="f_${k}" value="${E(c[k])}"><div class="w">${TAGS.map(t=>`<button type="button" data-tag="${E(t)}" class="${selectedTags.includes(t)?'on':''}">${E(t)}</button>`).join('')}</div></div>`;
+    }
+    if(Array.isArray(o)){
+      return `<label>${n}<select id="f_${k}"><option value=""></option>${o.map(v=>`<option ${c[k]===v?'selected':''}>${E(v)}</option>`).join('')}</select></label>`;
+    }
+    if(o==='t'){
+      return `<label class="span2">${n}<textarea id="f_${k}" rows="5">${E(c[k])}</textarea></label>`;
+    }
+    return `<label>${n}<input id="f_${k}" value="${E(c[k])}" ${o?'inputmode="numeric"':''}></label>`;
+  }).join('');
+
+  open_(`<h1>${c.id?'Fișa automobilului':'Automobil nou'}</h1>
+    <img id="pv" alt="" ${foto?`src="${E(foto)}"`:'hidden'}>
+    <label style="margin-bottom:10px">Fotografie<input id="f_foto" type="file" accept="image/*"></label>
+    <div class="g">${fieldsHtml}</div>
+    <p id="er" class="pr"></p>
+    <div class="r"><button id="no">Închide</button><button class="p" id="ok">Salvează</button></div>
+    ${c.id?`<button id="sold" style="margin-top:8px">${c.vandut?'Readu în stoc':'Marchează vândut'}</button>`:''}
+    ${(c.istoric||[]).map(h=>`<label style="margin-top:6px">${E(h)}</label>`).join('')}`);
+
+  $('no').onclick=close_;
+
+  // Actualizare dinamica modele & pachete la alegerea marcii
+  const marcaInput=$('f_marca');
+  const modelList=$('dl_models');
+  const trimWrap=$('trim_chips');
+  const pachetInput=$('f_pachet');
+
+  marcaInput.addEventListener('input',()=>{
+    const val=marcaInput.value;
+    modelList.innerHTML=renderModelOptions(val,$('f_model').value);
+    trimWrap.innerHTML=renderTrimChips(val,pachetInput.value);
+  });
+
+  pachetInput.addEventListener('input',()=>{
+    trimWrap.innerHTML=renderTrimChips(marcaInput.value,pachetInput.value);
+  });
+
+  $('f_foto').onchange=async e=>{try{foto=await shrink(e.target.files[0]);$('pv').src=foto;$('pv').hidden=false}catch{$('er').textContent='Poza nu a putut fi citită.'}};
+  $('ok').onclick=()=>{
+    const n={...c,id:c.id||Date.now().toString(36)+Math.random().toString(36).slice(2,8),foto,mod:Date.now()};
+    for(const[k,,o]of F){let v=$('f_'+k).value.trim();if(o==='n')v=v.replace(/\D/g,'');n[k]=k==='vin'?v.toUpperCase():v}
+    if(!n.marca||!n.model)return $('er').textContent='Completează marca și modelul.';
+    if(n.vin&&cars.some(a=>a.id!==n.id&&a.vin===n.vin))return $('er').textContent='Există deja un automobil cu acest VIN.';
+    const d=F.filter(([k])=>(o0[k]||'')!==n[k]).map(([k,t])=>`${t}: ${o0[k]?E(o0[k])+' → ':''}${E(n[k])||'(gol)'}`);
+    if(foto!==(c.foto||''))d.push('Fotografie nouă');
+    if(c.id)n.istoric=[...(c.istoric||[]),...['pret','promo'].filter(k=>(o0[k]||'')!==n[k]).map(k=>`${new Date().toLocaleDateString('ro-RO')}: ${k} ${o0[k]||'-'} → ${n[k]||'-'}`)];
+    d.length?ask(d.join('<br>'),()=>save([n])):close_();
+  };
+  if(c.id)$('sold').onclick=()=>{
+    if(c.vandut)return ask('Automobilul revine în stocul activ.',()=>save([{...c,vandut:null,mod:Date.now()}]));
+    open_(`<h1>Vânzare</h1><label>Preț final €<input id="sp" inputmode="numeric" value="${E(c.promo||c.pret)}"></label><label>Data<input id="sd" type="date" value="${new Date().toLocaleDateString('sv')}"></label><div class="r"><button id="no">Anulează</button><button class="p" id="ok">Confirmă vânzarea</button></div>`);
+    $('no').onclick=close_;$('ok').onclick=()=>save([{...c,vandut:{pret:$('sp').value.replace(/\D/g,''),data:$('sd').value},mod:Date.now()}]);
+  };
+}
 
 $('add').onclick=()=>form({});
 $('q').oninput=()=>{if(!$('q').hidden&&$('list').hidden)view('s');draw()};
@@ -465,7 +613,7 @@ const N={'Economică':c=>['Hibrid','Plug-in hibrid','Electric'].includes(c.combu
 'SUV':c=>eq(c.caroserie,'SUV'),'Automată':c=>eq(c.cutie,'Automată'),'7 locuri':c=>/7 locuri/i.test(c.dotari||''),
 'Sub 13.000 €':max(13000),'Sub 17.500 €':max(17500),'Sub 25.000 €':max(25000)};
 function panel(){
-  $('chips').innerHTML=[['Buget',['Sub 13.000 €','Sub 17.500 €','Sub 25.000 €']],['Mașina',['SUV','Automată','7 locuri','Plug-in']],['Ce contează pentru client',['Economică','Confortabilă','Fiabilă']],['Dotări',TAGS.slice(0,4)]].map(([t,l])=>`<section><h2>${t}</h2><div>${l.map(k=>`<button data-k="${k}" aria-pressed="${on.has(k)}" class="${on.has(k)?'on':''}">${k}</button>`).join('')}</div></section>`).join('')+(on.size?'<button data-k="" style="margin-bottom:10px">Șterge filtrele</button>':'');
+  $('chips').innerHTML=[['Buget',['Sub 13.000 €','Sub 17.500 €','Sub 25.000 €']],['Mașina',['SUV','Automată','7 locuri','Plug-in']],['Ce contează pentru client',['Economică','Confortabilă','Fiabilă']],['Dotări',TAGS.slice(0,6)]].map(([t,l])=>`<section><h2>${t}</h2><div>${l.map(k=>`<button data-k="${k}" aria-pressed="${on.has(k)}" class="${on.has(k)?'on':''}">${k}</button>`).join('')}</div></section>`).join('')+(on.size?'<button data-k="" style="margin-bottom:10px">Șterge filtrele</button>':'');
   if(!on.size){$('res').innerHTML='<p style="color:var(--m)">Apasă ce își dorește clientul pentru a filtra stocul.</p>';return}
   const l=[];for(const c of act()){const w=[];let ok=true;for(const k of on){const r=N[k]?N[k](c):has(c,k)||null;if(r===false){ok=false;break}if(r===null)w.push(k)}if(ok)l.push([c,w.join(', ')])}
   l.sort((a,b)=>!!a[1]-!!b[1]||(pr(a[0])||1e9)-(pr(b[0])||1e9));const n=l.filter(x=>!x[1]).length;
@@ -473,7 +621,22 @@ function panel(){
 }
 $('chips').onclick=e=>{const k=e.target.dataset.k;if(k===undefined)return;k?on.has(k)?on.delete(k):on.add(k):on.clear();panel()};
 $('t3').onclick=()=>view('k');
-$('box').onclick=e=>{if(!e.target.dataset.tag)return;e.target.classList.toggle('on');$('f_tags').value=[...$('box').querySelectorAll('[data-tag].on')].map(b=>b.dataset.tag).join(', ')};
+
+$('box').onclick=e=>{
+  if(e.target.dataset.trim){
+    const val=e.target.dataset.trim;
+    const inp=$('f_pachet');
+    if(inp){
+      inp.value=(inp.value.trim()===val)?'':val;
+      $('trim_chips').innerHTML=renderTrimChips($('f_marca')?.value,inp.value);
+    }
+    return;
+  }
+  if(!e.target.dataset.tag)return;
+  e.target.classList.toggle('on');
+  $('f_tags').value=[...$('box').querySelectorAll('[data-tag].on')].map(b=>b.dataset.tag).join(', ');
+};
+
 view('c');
 async function checkAI(){
   const el=$('aiStatus');
