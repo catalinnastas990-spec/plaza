@@ -397,8 +397,8 @@ function motorPowerFromStock(brand,model,motor){
 }
 function renderMotorChoices(currentMotor=''){
   const brand=$('f_marca')?.value||'',model=$('f_model')?.value||'';
-  const wrap=$('motor_choices'),list=$('motor_suggestions'),select=$('f_motor');
-  if(!wrap||!list||!select)return;
+  const wrap=$('motor_choices'),select=$('f_motor');
+  if(!wrap||!select)return;
   const matches=c=>String(c.marca||'').toLowerCase()===brand.toLowerCase()&&String(c.model||'').toLowerCase()===model.toLowerCase()&&String(c.motor||'').trim()&&!isGenericMotor(c.motor);
   const active=[...new Set(cars.filter(c=>!c.vandut&&matches(c)).map(c=>String(c.motor).trim()))].sort((a,b)=>a.localeCompare(b,'ro'));
   const archived=[...new Set(cars.filter(c=>c.vandut&&matches(c)).map(c=>String(c.motor).trim()))].sort((a,b)=>a.localeCompare(b,'ro'));
@@ -408,7 +408,6 @@ function renderMotorChoices(currentMotor=''){
     :[];
   if(currentMotor&&!isGenericMotor(currentMotor)&&!known.has(normalizeMotor(currentMotor)))archived.unshift(currentMotor.trim());
   const all=[...new Set([...active,...archived,...kadjarCatalog])];
-  list.innerHTML=all.map(v=>`<option value="${E(v)}"></option>`).join('');
   const option=(v)=>{
     const cp=explicitMotorPower(v)||motorPowerFromStock(brand,model,v);
     const label=cp?`${v.replace(/\\s*\\d{2,4}\\s*(?:cp|hp|bhp)/i,'').trim()} — ${cp} CP`:v;
