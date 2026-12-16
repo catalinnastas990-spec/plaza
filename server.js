@@ -26,11 +26,14 @@ async function supabaseRequest(endpoint, options = {}) {
     },
     signal: AbortSignal.timeout(15000)
   });
+
+  const text = await response.text().catch(() => "");
+
   if (!response.ok) {
-    const detail = await response.text().catch(() => "");
-    throw new Error(`Supabase HTTP ${response.status}: ${detail.slice(0, 500)}`);
+    throw new Error(`Supabase HTTP ${response.status}: ${text.slice(0, 500)}`);
   }
-  return response.status === 204 ? null : response.json();
+
+  return text ? JSON.parse(text) : null;
 }
 
 app.disable("x-powered-by");
@@ -64,7 +67,7 @@ app.get("/api/cars", async (_req, res) => {
   if (!supabaseConfigured) return res.status(503).json({ error: "Supabase nu este configurat pe server." });
   try {
     const rows = await supabaseRequest("cars?select=id,data&order=updated_at.asc");
-    res.json({ cars: rows.map(row => row.data).filter(car => car && car.id) });
+    res.json({ cars: (rows || []).map(row => row.data).filter(car => car && car.id) });
   } catch (err) {
     console.error("Supabase read error:", err.message);
     res.status(502).json({ error: "Nu am putut citi stocul comun din Supabase." });
