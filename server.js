@@ -208,6 +208,47 @@ app.get("/api/vin/:vin", async (req, res) => {
   }
 });
 
+app.post("/api/equipment-suggest", async (req, res) => {
+  if (!API_KEY) return res.status(503).json({ error: "AI nu este configurat pe server." });
+  const brand = String(req.body?.brand || "").trim().slice(0, 80);
+  const model = String(req.body?.model || "").trim().slice(0, 100);
+  const trim = String(req.body?.trim || "").trim().slice(0, 100);
+  const year = String(req.body?.year || "").trim().slice(0, 4);
+  if (!brand || !model || !trim) return res.status(400).json({ error: "Marca, modelul și pachetul sunt obligatorii." });
+  const allowed = ["Control adaptiv al vitezei (ACC)","Distronic+","Cruise control","Asistent parcare automată","Asistent coborâre pantă","Acces fără cheie (Keyless Go)","Computer de bord","Ventilație scaune","Senzor ploaie","Senzor lumină","Monitorizare unghi mort","Camere 360°","Cameră marșarier","Climatizare 1 zonă","Climatizare 2 zone","Climatizare 3 zone","Climatizare 4 zone","Interior piele","Interior mixt piele/textil","Aer condiționat","Trapă","Trapă panoramică","Masaj scaune","Volan multifuncțional","Navigație","Parbriz încălzit","Memorie volan","Memorie scaune","Parktronic 360°","Senzori parcare spate","Senzori parcare față","Încălzire scaune spate","Încălzire scaune față","Head-Up Display","Interior Alcantara","Interior velur","Interior textil","Faruri LED","Faruri Matrix LED","Alarmă","Start-Stop","Asistent menținere bandă","Recunoaștere indicatoare rutiere","Frânare automată de urgență","Geamuri fumurii","Cârlig remorcare","Închidere centralizată","Portbagaj electric","Oglinzi electrice","Scaune reglabile electric","Geamuri electrice","Încălzire volan","Apple CarPlay / Android Auto","Faruri adaptive","Auto Hold","Asistent unghi mort","Sistem audio premium","Plafon negru","Jante aliaj R18+"];
+  try {
+    const prompt = [
+      "Estimează dotările uzuale ale versiunii de fabrică pentru automobilul de mai jos.",
+      "Răspunde exclusiv JSON: {\"equipment\":[\"denumire exactă din lista permisă\"]}.",
+      "Alege numai dotări cu probabilitate rezonabilă pentru acest pachet, an și generație. Nu inventa dotări specifice care nu pot fi deduse.",
+      "Dacă anul sau piața lipsesc ori există variații între țări, fii conservator. Nu include opțiuni rare sau dependente de comandă.",
+      "IMPORTANT: acestea sunt doar propuneri neverificate; aplicația le va marca drept de verificat.",
+      "Marcă: " + brand, "Model: " + model, "Pachet: " + trim, "An: " + (year || "necunoscut"),
+      "Lista permisă: " + JSON.stringify(allowed)
+    ].join("\n");
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`;
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": API_KEY },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.1, maxOutputTokens: 700, responseMimeType: "application/json" }
+      }),
+      signal: AbortSignal.timeout(30000)
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload?.error?.message || `Gemini HTTP ${response.status}`);
+    const raw = payload?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim() || "{}";
+    const parsed = JSON.parse(raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, ""));
+    const equipment = Array.isArray(parsed.equipment) ? [...new Set(parsed.equipment.filter(x => allowed.includes(x)))].slice(0, 35) : [];
+    res.set("Cache-Control", "no-store");
+    res.json({ equipment, verified: false, note: "Propuneri AI neverificate; confirmă fiecare dotare pe automobil." });
+  } catch (err) {
+    console.error("Equipment suggestion error:", err.message);
+    res.status(502).json({ error: "Nu am putut genera dotările propuse. Verifică setarea Gemini și încearcă din nou." });
+  }
+});
+
 app.post("/api/chat", async (req, res) => {
   try {
     if (!API_KEY) {
