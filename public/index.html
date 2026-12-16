@@ -402,7 +402,7 @@ function renderMotorChoices(currentMotor=''){
   };
   select.innerHTML='<option value="">Selectează motorizarea…</option>'+
     (active.length?`<optgroup label="DISPONIBILE LA AUTOPLAZA">${active.map(option).join('')}</optgroup>`:'')+
-    (archived.length?`<optgroup label="ALTE MOTORIZĂRI ÎNREGISTRATE">${archived.map(option).join('')}</optgroup>`)+
+    (archived.length?`<optgroup label="ALTE MOTORIZĂRI ÎNREGISTRATE">${archived.map(option).join('')}</optgroup>`:'')+
     (kadjarCatalog.length?`<optgroup label="CATALOG ORIENTATIV KADJAR — VERIFICĂ ANUL">${kadjarCatalog.map(option).join('')}</optgroup>`:'');
   if(currentMotor&&!isGenericMotor(currentMotor)&&!all.some(v=>normalizeMotor(v)===normalizeMotor(currentMotor))){
     select.insertAdjacentHTML('beforeend',`<optgroup label="VALOARE EXISTENTĂ">${option(currentMotor)}</optgroup>`);
@@ -452,6 +452,7 @@ function applyTrimPresetToCurrentForm(){
   status.className='status '+(suggested.length?'ok':'');
 }
 function form(c,o0=c.id?c:{}){
+  lastTrimPresetTags=[];
   let foto=c.foto||'',fotoNoua=false;
   const brands=Object.keys(AUTO_CATALOG);
   const brandOptions='<option value="">Selectează marca…</option>'+brands.map(b=>`<option value="${E(b)}" ${b===c.marca?'selected':''}>${E(b)}</option>`).join('');
@@ -586,9 +587,11 @@ function form(c,o0=c.id?c:{}){
   $('f_motor').addEventListener('change',()=>{
     const opt=$('f_motor').selectedOptions[0];
     const cp=opt?.dataset?.cp||explicitMotorPower($('f_motor').value);
-    if(cp)$('f_cp').value=cp;
+    $('f_motor_manual').value='';
+    $('f_cp').value=cp||'';
   });
   $('f_motor_manual').addEventListener('input',()=>{
+    $('f_motor').value='';
     const cp=explicitMotorPower($('f_motor_manual').value);
     if(cp)$('f_cp').value=cp;
   });
