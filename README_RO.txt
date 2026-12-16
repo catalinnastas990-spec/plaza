@@ -14,7 +14,7 @@ SINCRONIZARE
 - Trimite doar automobilele noi sau modificate local față de versiunea din cloud.
 - Modificările se trimit într-o singură cerere PUT, maximum 250 de automobile per lot.
 - Dacă nu există modificări, nu se face nicio cerere de scriere.
-- Ștergerile offline sunt păstrate local și retransmise automat la reconectare.
+- Ștergerile sunt păstrate ca marcaje tombstone în cloud, astfel încât celelalte dispozitive să nu readauge accidental o mașină ștearsă. Ștergerile offline sunt retransmise automat la reconectare.
 - Serverul acceptă ștergerea în lot prin DELETE /api/cars.
 
 FOTOGRAFII
