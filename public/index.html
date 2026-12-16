@@ -267,6 +267,7 @@ function cardHtml(c,withCheck=true,warn=''){
     <div class="car-body" data-o="${E(c.id)}">
       <div class="car-title">${E(c.marca)} ${E(c.model)}</div>
       <div class="badges">${badges.join('')||'<span class="badge">Detalii în fișă</span>'}</div>
+      <button type="button" data-summary="${E(c.id)}" class="p" style="margin-top:9px;padding:9px 12px;width:auto;font-size:13px">📄 Fișa mașinii</button>
       ${warn?`<span class="warn-txt">De verificat: ${E(warn)}</span>`:''}
     </div>
     <div class="car-price" data-o="${E(c.id)}">
@@ -835,6 +836,12 @@ function handleListInteraction(e){
   if('clr'in e.target.dataset){
     selectedIds.clear();
     refreshActiveViews();
+    return;
+  }
+  const summary=e.target.closest('[data-summary]');
+  if(summary){
+    const car=cars.find(c=>c.id===summary.dataset.summary);
+    if(car)showCarSummary(car);
     return;
   }
   const cb=e.target.closest('input[data-s]');
