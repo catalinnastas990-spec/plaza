@@ -616,9 +616,9 @@ async function syncWithCloud(){
   await flushDeletedCars();
   const r=await fetch('/api/cars',{cache:'no-store'}),d=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(d.error||'Supabase indisponibil');
-  const remote=Array.isArray(d.cars)?d.cars:[],local=StockSync.withoutDeleted(cars,getDeletedIds());
+  const remote=Array.isArray(d.cars)?d.cars:[];let local=StockSync.withoutDeleted(cars,getDeletedIds());
   const changed=StockSync.getChangedCars(local,remote);
-  if(changed.length&&!await syncToCloud(changed))throw new Error('Nu am putut trimite modificările locale.');
+  if(changed.length){if(!await syncToCloud(changed))throw new Error('Nu am putut trimite modificările locale.');local=StockSync.withoutDeleted(cars,getDeletedIds());}
   cars=StockSync.withoutDeleted(mergeStock(remote,local),getDeletedIds());
   await put(cars);draw();if(!$('cl').hidden)panel();
   $('syncStatus').textContent='Stoc sincronizat cu Supabase';$('syncStatus').className='status ok';
