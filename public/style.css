@@ -86,3 +86,21 @@ table{border-collapse:collapse;font-size:14px;width:100%}td,th{border-bottom:1px
  #chips .client-profiles button{font-size:12px;padding:8px 5px}
  .client-result-photo{height:140px}
 }
+
+
+/* Fișa auto: dotări vizuale, grupate și ușor de scanat pe telefon */
+.summary-equipment-section{background:var(--s);border:1px solid var(--l);border-radius:14px;padding:13px;margin:12px 0}
+.summary-equipment-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.summary-equipment-top>div{display:flex;flex-direction:column;gap:3px}
+.summary-equipment-top b{font-size:16px;color:var(--a)}
+.summary-equipment-top small,.summary-equipment-heading small{font-size:11px;color:var(--m)}
+.summary-equipment-total{display:grid;place-items:center;min-width:34px;height:34px;padding:0 8px;border-radius:10px;background:rgba(201,173,123,.14);border:1px solid rgba(201,173,123,.3);color:var(--a);font-weight:850}
+.summary-equipment-group{margin:10px 0 14px;padding-top:11px;border-top:1px solid var(--l)}
+.summary-equipment-heading{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.summary-group-icon{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:10px;background:#263541;font-size:17px}
+.summary-equipment-heading>div{display:flex;flex-direction:column;gap:2px}
+.summary-equipment-heading b{font-size:13px;color:var(--a)}
+.summary-equipment-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.summary-equipment-item{display:flex;align-items:center;gap:8px;min-height:44px;padding:7px 9px;border-radius:10px;background:rgba(255,255,255,.035);border:1px solid var(--l);font-size:11px;line-height:1.3;overflow-wrap:anywhere}
+.summary-item-icon{display:grid;place-items:center;width:25px;height:25px;flex:none;border-radius:8px;background:rgba(201,173,123,.12);font-size:14px}
+@media(max-width:360px){.summary-equipment-grid{grid-template-columns:1fr}.summary-equipment-item{font-size:12px}}
