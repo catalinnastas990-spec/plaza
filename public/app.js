@@ -859,15 +859,16 @@ $('b1').onclick=()=>$('ci').focus();$('b2').onclick=()=>view('k');$('b3').onclic
 $('csv').onclick=async()=>{const q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};const rows=[['ID',...F.map(f=>f[1]),'Stare'],...cars.map(c=>[c.id,...F.map(f=>c[f[0]]),c.vandut?'Vândut':'Activ'])];try{const ok=await exportFile('stoc-botanica.csv','\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv;charset=utf-8');if(ok)say('Fișier Excel pregătit.')}catch{say('Exportul nu s-a finalizat.')}};
 const on=new Set,has=(c,t)=>String(c.tags||'').split(',').some(x=>x.trim().toLowerCase()===t.toLowerCase()),eq=(v,x)=>v?v===x:null,max=n=>c=>pr(c)?pr(c)<=n:null;
 const clientState={budget:17500,custom:'',profile:'Familie',adjustments:new Set()};
+const clientCompareIds=new Set();
 const CLIENT_PROFILES=['Familie','Oraș, econom','Drumuri lungi','Drumuri rele','Confort','7 locuri'];
 const CLIENT_ADJUSTMENTS=['Automată','Diesel','7 locuri'];
 const normalizeClient=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function clientHas(c,terms){
-  const source=normalizeClient([c.tags,c.dotari,c.pachet,c.motor].filter(Boolean).join(' '));
+  const source=normalizeClient(c.tags||'');
   return terms.some(term=>source.includes(normalizeClient(term)));
 }
 function clientSevenSeats(c){
-  return Number(c.locuri)>=7 || /\b7\s*(?:locuri|places|seats)\b/i.test(String(c.dotari||'')) || /\b7\s*(?:locuri|places|seats)\b/i.test(String(c.tags||''));
+  return Number(c.locuri)>=7 || /\b7\s*(?:locuri|places|seats)\b/i.test(String(c.tags||''));
 }
 function clientScore(c,profile){
   const score=(condition,points=1)=>condition?points:0;
@@ -908,7 +909,7 @@ function clientReasons(c){
   return reasons;
 }
 function clientMissing(c){
-  return [['an',c.an],['rulaj',c.km],['combustibil',c.combustibil],['cutie',c.cutie],['caroserie',c.caroserie],['preț',pr(c)],['dotări confirmate',c.tags||c.dotari]].filter(([,v])=>v===undefined||v===null||String(v).trim()==='').map(([k])=>k);
+  return [['an',c.an],['rulaj',c.km],['combustibil',c.combustibil],['cutie',c.cutie],['caroserie',c.caroserie],['preț',pr(c)],['dotări confirmate',c.tags]].filter(([,v])=>v===undefined||v===null||String(v).trim()==='').map(([k])=>k);
 }
 function clientFilter(stock,budget,adjustments,profile){
   return stock.filter(c=>{
@@ -962,8 +963,8 @@ $('res').onclick=async e=>{
     return;
   }
   const cmp=e.target.closest('[data-client-compare]');if(cmp){
-    const id=cmp.dataset.clientCompare;if(!selectedIds.has(id))selectedIds.add(id);
-    if(selectedIds.size>=2){compare([...selectedIds]);selectedIds.clear();}
+    const id=cmp.dataset.clientCompare;clientCompareIds.add(id);
+    if(clientCompareIds.size>=2){compare([...clientCompareIds]);clientCompareIds.clear();}
     else say('Automobil selectat. Alege „Compară” la încă un automobil pentru comparație.');
   }
 };
