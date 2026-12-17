@@ -73,6 +73,40 @@ async function uploadCarPhoto(carId, dataUrl) {
   return `${SUPABASE_URL}/storage/v1/object/public/${PHOTO_BUCKET}/${encodeURIComponent(objectPath)}?v=${Date.now()}`;
 }
 
+// Dacă modelul principal este temporar indisponibil, încercăm automat un model Flash Lite.
+const FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL || "gemini-3.5-flash-lite";
+async function generateWithFallback(body, timeoutMs = 30000) {
+  const models = [...new Set([MODEL, FALLBACK_MODEL].filter(Boolean))];
+  let last = null;
+  for (let i = 0; i < models.length; i++) {
+    const model = models[i];
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    try {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": API_KEY },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(timeoutMs)
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (response.ok) {
+        if (i > 0) console.warn(`Gemini fallback activat: ${model}`);
+        return { response, payload, model };
+      }
+      last = { response, payload, model };
+      const retryable = [429, 500, 502, 503, 504].includes(response.status);
+      if (!retryable || i === models.length - 1) return last;
+      console.warn(`Gemini ${model} a răspuns cu HTTP ${response.status}; încerc ${FALLBACK_MODEL}.`);
+    } catch (error) {
+      last = { error, model };
+      if (i === models.length - 1) throw error;
+      console.warn(`Gemini ${model} indisponibil (${error.message}); încerc ${FALLBACK_MODEL}.`);
+    }
+  }
+  if (last?.error) throw last.error;
+  return last;
+}
+
 async function supabaseRequest(endpoint, options = {}) {
   const response = await fetch(`${SUPABASE_URL}/rest/v1/${endpoint}`, {
     ...options,
@@ -357,23 +391,16 @@ app.post("/api/equipment-suggest", async (req, res) => {
       "Marcă: " + brand, "Model: " + model, "Pachet: " + trim, "An: " + (year || "necunoscut"),
       "Lista permisă: " + JSON.stringify(allowed)
     ].join("\n");
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`;
-    const response = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": API_KEY },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.1, maxOutputTokens: 500, responseMimeType: "application/json" }
-      }),
-      signal: AbortSignal.timeout(30000)
-    });
-    const payload = await response.json().catch(() => ({}));
+    const { response, payload, model } = await generateWithFallback({
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      generationConfig: { temperature: 0.1, maxOutputTokens: 500, responseMimeType: "application/json" }
+    }, 30000);
     if (!response.ok) {
       const detail = payload?.error?.message || `HTTP ${response.status}`;
-      console.error("Equipment Gemini API error:", response.status, detail, "Model:", MODEL);
-      return res.status(response.status === 429 ? 429 : 502).json({
+      console.error("Equipment Gemini API error:", response.status, detail, "Model:", model);
+      return res.status(502).json({
         error: `Gemini API (${response.status}): ${detail}`,
-        model: MODEL
+        model
       });
     }
     const raw = payload?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim() || "{}";
@@ -410,31 +437,21 @@ app.post("/api/chat", async (req, res) => {
       message
     ].join("\n\n");
 
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`;
-    const geminiResponse = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": API_KEY
-      },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemInstruction }] },
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: {
-          maxOutputTokens: 900,
-          responseMimeType: "application/json",
-          responseSchema,
-          thinkingConfig: { thinkingLevel: "LOW" }
-        }
-      }),
-      signal: AbortSignal.timeout(30_000)
-    });
+    const { response: geminiResponse, payload: data, model } = await generateWithFallback({
+      systemInstruction: { parts: [{ text: systemInstruction }] },
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      generationConfig: {
+        maxOutputTokens: 900,
+        responseMimeType: "application/json",
+        responseSchema,
+        thinkingConfig: { thinkingLevel: "LOW" }
+      }
+    }, 30000);
 
-    const data = await geminiResponse.json().catch(() => ({}));
     if (!geminiResponse.ok) {
       const detail = data?.error?.message || `Gemini a răspuns cu HTTP ${geminiResponse.status}.`;
-      console.error("Gemini API error:", geminiResponse.status, detail);
-      return res.status(502).json({ error: "Eroare Gemini: " + detail });
+      console.error("Gemini API error:", geminiResponse.status, detail, "Model:", model);
+      return res.status(502).json({ error: "Eroare Gemini: " + detail, model });
     }
 
     const raw = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
