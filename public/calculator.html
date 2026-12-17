@@ -175,12 +175,50 @@ input.slider::-moz-range-thumb{box-sizing:border-box;width:28px;height:28px;bord
 .cr-warn{color:var(--warn);font-weight:600}
 .cr-warn:empty{display:none}
 .cr-admin{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line2)}
+
+/* Identitate vizuală Autoplaza – aceeași paletă premium ca asistentul */
+:root,:root[data-theme="light"],:root[data-theme="dark"]{
+ color-scheme:dark;--bg:#10161d;--card:#18212b;--ink:#edf1f4;--mute:#9aa9b7;--line:#2d3b49;--line2:#405262;--field:#111a23;--accent:#c9ad7b;--accent-ink:#e0c99f;--accent-soft:rgba(201,173,123,.13);--accent-line:rgba(201,173,123,.30);--onacc:#17212a;--navy:#2b3946;--warn:#e3b36e;--ok:#8fc5ad;--bad:#e3a09a;--res-bg:#0c1319;--res-due:#e3b36e;--res-ok:#8fc5ad;--res-warn:#e3b36e;--shadow:0 14px 36px rgba(0,0,0,.18)
+}
+body{background:radial-gradient(ellipse at 50% -20%,rgba(87,117,137,.18),transparent 42%),var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif}
+main{max-width:1100px;padding:22px 18px 0}
+.top{align-items:center;margin:0 0 20px;padding:14px 16px;background:linear-gradient(145deg,rgba(27,38,49,.96),rgba(21,30,39,.96));border:1px solid #344453;border-radius:18px;box-shadow:var(--shadow)}
+.calc-brand{display:flex;flex-direction:column;gap:4px;min-width:0}
+.calc-eyebrow{font-size:10px;font-weight:800;letter-spacing:.16em;color:var(--accent)}
+h1{font-size:23px;color:var(--ink)}
+h1::before{background:linear-gradient(145deg,#d8c39e,#a88e64) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317212a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 17.5 12 6l7.5 11.5'/%3E%3Cpath d='M9 17.5l3-4.6 3 4.6'/%3E%3C/svg%3E") center/22px no-repeat;box-shadow:0 6px 18px rgba(201,173,123,.18)}
+h1 span::after{color:var(--accent)}
+.back-assistant{display:inline-flex;align-items:center;justify-content:center;width:max-content;min-height:34px;padding:5px 11px;border:1px solid rgba(201,173,123,.45);border-radius:9px;background:rgba(201,173,123,.10);color:#e6d4b4;text-decoration:none;font-size:12px;font-weight:750}
+.top>.btn{display:none}
+.card{background:linear-gradient(145deg,rgba(27,38,49,.96),rgba(21,30,39,.96));border-color:#344453;box-shadow:var(--shadow)}
+.seg{background:var(--card);border-color:var(--line)}
+.seg button[aria-selected="true"]{background:linear-gradient(135deg,#d5bf98,#b99d70);color:#17212a;box-shadow:0 6px 16px rgba(201,173,123,.20)}
+.btn{background:#243340;border-color:#3b4d5d;color:#e2e8ec;border-radius:11px}
+.btn:hover{border-color:var(--accent);color:#f0e3cd;background:#2c3d4b}
+.btn.arm{border-color:var(--bad);color:var(--bad);background:rgba(227,160,154,.10)}
+input,select{background-color:var(--field);border-color:var(--line);color:var(--ink)}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(201,173,123,.12)}
+.mdl{background:var(--accent-soft);border-color:var(--accent-line)}
+.mdl b,.cr-per .cr-val,.cr-rate .big{color:var(--accent-ink)}
+.rate-tools #refreshOtp,#exportPdf{background:linear-gradient(135deg,#d5bf98,#b99d70);border-color:#c9ad7b;color:#17212a;box-shadow:0 6px 18px rgba(201,173,123,.16)}
+.rate-tools #refreshOtp:hover,#exportPdf:hover{background:#e0c99f;border-color:#e0c99f;color:#17212a}
+#copy{background:#2b3946;border-color:#405262;color:#edf1f4}
+#copy:hover{border-color:var(--accent);color:#f0e3cd}
+.pay{background:#111a23;border-color:var(--line)}
+.pay input,.pay select{background-color:var(--card)}
+.rt .c{background:#202c38;border-color:var(--line)}
+.rt input{background:var(--field)}
+.cr-rate{background:var(--accent-soft);border-color:var(--accent-line)}
+.res{border-top-color:var(--accent);background:#0c1319}
+.res.due .big{color:#e3b36e}
+.res.done .big,.res.change .big{color:#8fc5ad}
+@media(max-width:620px){main{padding:12px 12px 0}.top{padding:12px;border-radius:15px}h1{font-size:19px}}
 </style>
 </head>
 <body>
 <main>
 <div class="top">
-<h1><span>Calculator achitare auto</span></h1>
+<div class="calc-brand"><a class="back-assistant" href="/" aria-label="Înapoi la asistent">← Asistent</a><div class="calc-eyebrow">AUTOPLAZA · BOTANICA</div><h1><span>Calculator achitare auto</span></h1></div>
 <button type="button" class="btn small" id="theme" aria-label="Schimbă tema">Temă: Auto</button>
 </div>
 
