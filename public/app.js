@@ -97,7 +97,7 @@ function draw(){
     if(mileageFilter==='used')return km>50000;
     return true;
   });
-  document.querySelectorAll('[data-mileage]').forEach(b=>b.classList.toggle('on',b.dataset.mileage===mileageFilter));
+  document.querySelectorAll('[data-mileage]').forEach(b=>{const active=b.dataset.mileage===mileageFilter;b.classList.toggle('on',active);b.setAttribute('aria-pressed',String(active));});
   const header=!arh&&l.length?stickyBarHtml(`${l.length} automobile în stoc`,false):'';
   $('list').innerHTML=header+(l.length?`<div class="cars-grid">${l.map(c=>cardHtml(c,!arh)).join('')}</div>`:`<p>${cars.length?'Nimic găsit pentru filtrele selectate.':'Stocul e gol. Adaugă primul automobil.'}</p>`);
 }
