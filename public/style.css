@@ -49,10 +49,10 @@ table{border-collapse:collapse;font-size:14px;width:100%}td,th{border-bottom:1px
 
 
 /* Recomandări client — flux compact, optimizat pentru telefon */
-#chips .client-budget-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#chips section .client-budget-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #chips .client-budget-options button{width:100%;font-weight:750}
 #chips .client-budget label{margin-top:12px}
-#chips .client-profiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#chips section .client-profiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #chips .client-profiles button{width:100%;min-height:48px;font-weight:700}
 #chips .client-adjustments{display:flex;flex-wrap:wrap;gap:8px}
 #chips .client-adjustments button{width:auto;flex:1 1 28%;min-height:42px}
