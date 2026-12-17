@@ -685,21 +685,18 @@ startIndexedDB();
 
 let hist=[],lastChatResults=null;
 const view=v=>{
-  const ch=v==='c',k=v==='k',calc=v==='calc';arh=v==='a';
+  const ch=v==='c',k=v==='k';arh=v==='a';
   for(const[i,x]of[['t0','c'],['t3','k'],['t1','s'],['t2','a']])$(i).className=v===x?'on':'';
   for(const i of['chat','cin'])$(i).hidden=!ch;
   $('cl').hidden=!k;
-  for(const i of['list','io','add'])$(i).hidden=ch||k||calc;
-  $('q').hidden=k||calc;
-  $('mileageFilters').hidden=ch||k||calc;
-  $('calculatorPanel').hidden=!calc;
-  $('bar').hidden=calc;
-  document.body.classList.toggle('calculator-active',calc);
+  for(const i of['list','io','add'])$(i).hidden=ch||k;
+  $('q').hidden=k;
+  $('mileageFilters').hidden=ch||k;
   draw();
   if(k)panel();
 };
 $('t0').onclick=()=>view('c');$('t1').onclick=()=>view('s');$('t2').onclick=()=>view('a');
-$('b5').onclick=()=>view('calc');$('calcBack').onclick=()=>view('c');
+$('b5').onclick=()=>{window.location.href='/calculator.html'};
 const log=h=>{const d=document.createElement('div');d.innerHTML=h;$('log').append(d);d.scrollIntoView({block:'nearest'});return d};
 const pr=c=>+(c.promo||c.pret)||0,act=()=>cars.filter(c=>!c.vandut);
 
