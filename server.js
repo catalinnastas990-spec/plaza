@@ -394,7 +394,7 @@ app.post("/api/equipment-suggest", async (req, res) => {
     const { response, payload, model } = await generateWithFallback({
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       generationConfig: { temperature: 0.1, maxOutputTokens: 500, responseMimeType: "application/json" }
-    }, 30000);
+    }, 14000);
     if (!response.ok) {
       const detail = payload?.error?.message || `HTTP ${response.status}`;
       console.error("Equipment Gemini API error:", response.status, detail, "Model:", model);
@@ -446,7 +446,7 @@ app.post("/api/chat", async (req, res) => {
         responseSchema,
         thinkingConfig: { thinkingLevel: "LOW" }
       }
-    }, 30000);
+    }, 14000);
 
     if (!geminiResponse.ok) {
       const detail = data?.error?.message || `Gemini a răspuns cu HTTP ${geminiResponse.status}.`;
