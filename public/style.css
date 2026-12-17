@@ -119,3 +119,39 @@ table{border-collapse:collapse;font-size:14px;width:100%}td,th{border-bottom:1px
 .mileage-filters button{flex:0 0 auto;width:auto;min-height:34px;padding:7px 11px;border:1px solid var(--l);border-radius:10px;background:rgba(24,33,43,.68);color:var(--m);font-size:11px;font-weight:650;white-space:nowrap}
 .mileage-filters button.on{border-color:rgba(201,173,123,.48);background:rgba(201,173,123,.13);color:#ead8b8;box-shadow:inset 0 0 0 1px rgba(201,173,123,.08)}
 .mileage-filters[hidden]{display:none}
+
+
+/* Compatibilitate iPhone / Safari: zone sigure, touch și formulare fără zoom */
+html{min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:contain}
+body{min-height:100vh;min-height:100dvh;padding-bottom:env(safe-area-inset-bottom,0px);-webkit-tap-highlight-color:transparent}
+button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation}
+input,select,textarea{font-size:16px!important;max-width:100%;-webkit-appearance:none;appearance:none}
+input[type=checkbox]{-webkit-appearance:checkbox;appearance:auto}
+#bar{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+#bar input{min-width:0}
+#bar button,.tabs button,.mileage-filters button,.client-result-actions button{min-height:44px}
+#sh{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+.mileage-filters{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x}
+.mileage-filters button{min-height:44px;font-size:12px}
+.cars-grid .car{min-width:0}
+.cars-grid .car-title,.summary-equipment-item{overflow-wrap:anywhere}
+#chips section{min-width:0}
+#chips section button{min-height:44px}
+table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:390px){
+  main{padding-left:10px;padding-right:10px}
+  .cars-grid{grid-template-columns:1fr;gap:10px}
+  .cars-grid .car{display:grid;grid-template-columns:minmax(104px,38%) minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:start}
+  .cars-grid .car img,.cars-grid .car .ph{grid-column:1;grid-row:1/3;height:116px}
+  .cars-grid .car-body{grid-column:2;grid-row:1}
+  .cars-grid .car-price{grid-column:2;grid-row:2}
+  .cars-grid .car-body button[data-summary]{min-height:42px}
+  .tabs{grid-template-columns:repeat(3,minmax(0,1fr)) 42px}
+  .summary-equipment-grid{grid-template-columns:1fr}
+  #bar .r{gap:6px}
+  #bar #go{min-width:76px;padding-left:10px;padding-right:10px}
+}
+@supports(padding:max(0px)){
+  main{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+}
