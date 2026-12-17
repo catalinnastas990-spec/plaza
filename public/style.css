@@ -157,3 +157,67 @@ table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:to
 }
 
 
+
+
+/* Interfață simplificată — pagină principală */
+@media(min-width:621px){
+  main{max-width:1180px;padding:30px 32px 140px}
+}
+.top-head{margin-bottom:24px}
+.brand-mark{width:48px;height:48px;border-radius:15px;font-size:25px}
+h1{font-size:24px}
+.top-pill{display:none}
+.statuses{gap:8px 14px}
+.status{font-size:12px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:8px;margin:0 0 22px;border-radius:18px}
+.tabs button{min-height:58px;font-size:15px;border-radius:13px;gap:9px}
+.tabs button span{font-size:19px}
+.tabs button small{font-size:11px;color:var(--m)}
+.tabs button.on small{color:#e7d7bb}
+.chat-panel{padding:clamp(22px,4vw,38px);border-radius:22px}
+.section-heading{margin-bottom:26px}
+.section-heading h2{font-size:clamp(28px,4vw,38px);letter-spacing:-.045em;margin:5px 0 8px}
+.section-heading p{font-size:16px;line-height:1.55;max-width:650px}
+.ai-orb{width:58px;height:58px;border-radius:18px;font-size:27px}
+.quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 8px}
+.quick-actions button{width:100%;min-height:86px;padding:16px;display:flex;align-items:center;justify-content:flex-start;gap:14px;text-align:left;border-radius:16px;background:linear-gradient(145deg,#263644,#202d39);border:1px solid #405363}
+.quick-actions button:last-child{grid-column:1/-1}
+.action-icon{width:46px;height:46px;display:grid;place-items:center;flex:none;border-radius:13px;background:rgba(201,173,123,.13);color:var(--a);font-size:25px}
+.action-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+.action-copy strong{font-size:16px;line-height:1.25;color:var(--t)}
+.action-copy small{font-size:13px;line-height:1.35;color:var(--m);font-weight:450}
+.quick-actions button:hover{background:linear-gradient(145deg,#304352,#263744);border-color:var(--a);transform:translateY(-1px)}
+.prompt-suggestions{display:none}
+#log{min-height:0}
+.assistant-welcome{display:none}
+#cin{max-width:1180px}
+#bar button{max-width:1180px}
+#bar{padding-left:clamp(14px,3vw,32px);padding-right:clamp(14px,3vw,32px)}
+@media(max-width:620px){
+  main{padding:calc(16px + env(safe-area-inset-top,0px)) 14px calc(112px + env(safe-area-inset-bottom,0px))}
+  .top-head{margin-bottom:18px}
+  .brand-lockup{gap:11px}
+  .brand-mark{width:44px;height:44px}
+  h1{font-size:21px}
+  .statuses{margin-top:6px}
+  .status{font-size:10px}
+  .tabs{gap:5px;padding:6px;margin-bottom:15px}
+  .tabs button{min-height:58px;font-size:12px;padding:8px 3px;gap:5px;flex-direction:column}
+  .tabs button span{font-size:19px}
+  .tabs button small{font-size:10px}
+  .chat-panel{padding:19px 16px;border-radius:18px}
+  .section-heading{align-items:flex-start;margin-bottom:22px}
+  .section-heading h2{font-size:27px}
+  .section-heading p{font-size:14px;line-height:1.5}
+  .ai-orb{width:42px;height:42px;font-size:20px;border-radius:13px}
+  .quick-actions{grid-template-columns:1fr;gap:10px}
+  .quick-actions button,.quick-actions button:last-child{grid-column:auto;min-height:76px;padding:12px 14px;gap:13px}
+  .action-icon{width:42px;height:42px;font-size:22px}
+  .action-copy strong{font-size:15px}
+  .action-copy small{font-size:12px}
+}
+@media(max-width:360px){
+  .tabs button{font-size:11px}
+  .section-heading h2{font-size:24px}
+  .quick-actions button{min-height:70px}
+}
