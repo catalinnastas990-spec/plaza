@@ -195,7 +195,7 @@ function parseTextRateFallback(html) {
   const text = cleanRateText(html);
   const rates = {};
   for (const code of RATE_CURRENCIES) {
-    const at = text.search(new RegExp("\\\\b" + code + "\\\\b", "i"));
+    const at = text.search(new RegExp("\\b" + code + "\\b", "i"));
     if (at < 0) continue;
     const nums = text.slice(at + code.length, at + code.length + 100).match(/\d+(?:[.,]\d{2,6})/g) || [];
     const values = nums.map(rateNumber).filter(Boolean);
