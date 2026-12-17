@@ -176,6 +176,18 @@ input.slider::-moz-range-thumb{box-sizing:border-box;width:28px;height:28px;bord
 .cr-warn:empty{display:none}
 .cr-admin{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line2)}
 
+
+/* Desktop: calculatorul ocupă toată lățimea disponibilă a browserului */
+@media (min-width: 860px){
+  main{width:100%;max-width:none;margin:0;padding:28px clamp(24px,3vw,56px) 0}
+  .cols{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(20px,2vw,34px)}
+  .res{margin:0 calc(-1 * clamp(24px,3vw,56px));padding:18px clamp(32px,4vw,72px);border-radius:0}
+  .actions{margin-top:22px}
+}
+@media (min-width:1600px){
+  main{padding-left:64px;padding-right:64px}
+  .cols{gap:36px}
+}
 /* Identitate vizuală Autoplaza – aceeași paletă premium ca asistentul */
 :root,:root[data-theme="light"],:root[data-theme="dark"]{
  color-scheme:dark;--bg:#10161d;--card:#18212b;--ink:#edf1f4;--mute:#9aa9b7;--line:#2d3b49;--line2:#405262;--field:#111a23;--accent:#c9ad7b;--accent-ink:#e0c99f;--accent-soft:rgba(201,173,123,.13);--accent-line:rgba(201,173,123,.30);--onacc:#17212a;--navy:#2b3946;--warn:#e3b36e;--ok:#8fc5ad;--bad:#e3a09a;--res-bg:#0c1319;--res-due:#e3b36e;--res-ok:#8fc5ad;--res-warn:#e3b36e;--shadow:0 14px 36px rgba(0,0,0,.18)
