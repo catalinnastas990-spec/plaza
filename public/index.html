@@ -7,13 +7,19 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <title>Autoplaza — Sales Assistant</title>
 <meta name="claude:search" content="Stoc personal de automobile cu fișe, fotografie, preț standard și promo, arhivă de vânzări și backup. Aplicație întunecată, pentru telefon și calculator.">
-<link rel="stylesheet" href="/style.css?v=8"></head><body>
+<link rel="stylesheet" href="/style.css?v=9"></head><body>
 <main>
   <header class="top-head">
     <div class="brand-lockup"><div class="brand-mark">A</div><div><div class="eyebrow">AUTOPLAZA · BOTANICA</div><h1>Sales Assistant</h1><div class="statuses"><div id="aiStatus" class="status" role="status">Verific conexiunea AI…</div><div id="syncStatus" class="status" role="status">Verific stocul comun…</div></div></div></div>
     <span class="top-pill">PREMIUM WORKSPACE</span>
   </header>
   <div class="search-wrap"><span class="search-icon">⌕</span><input id="q" placeholder="Caută după model, motor, preț sau VIN…"></div>
+  <div id="mileageFilters" class="mileage-filters" aria-label="Filtru după kilometraj">
+    <button type="button" data-mileage="all" class="on">Toate</button>
+    <button type="button" data-mileage="new">Nouă · 0 km</button>
+    <button type="button" data-mileage="low">Rulaj mic · 1–50k</button>
+    <button type="button" data-mileage="used">Cu rulaj · peste 50k</button>
+  </div>
   <nav class="r tabs" aria-label="Navigare principală"><button id="t0"><span>✦</span> Asistent AI</button><button id="t3"><span>♙</span> Client</button><button id="t1"><span>▦</span> Stoc activ</button><button id="t2" title="Arhivă" aria-label="Arhivă"><span>◷</span></button></nav>
   <section id="chat" class="chat-panel">
     <div class="section-heading"><div><div class="eyebrow">ASISTENT DE VÂNZĂRI</div><h2>Cu ce te ajut astăzi?</h2><p>Caută în stocul Botanica, compară automobile și pregătește recomandări pentru clienți.</p></div><div class="ai-orb">✦</div></div>
@@ -34,5 +40,5 @@
 <div id="sh"><div id="box"></div></div>
 <script src="/data.js?v=2"></script>
 <script src="/sync-core.js?v=2"></script>
-<script src="/app.js?v=10"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}</script>
+<script src="/app.js?v=11"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}</script>
 </body></html>
