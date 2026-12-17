@@ -104,3 +104,10 @@ table{border-collapse:collapse;font-size:14px;width:100%}td,th{border-bottom:1px
 .summary-equipment-item{display:flex;align-items:center;gap:8px;min-height:44px;padding:7px 9px;border-radius:10px;background:rgba(255,255,255,.035);border:1px solid var(--l);font-size:11px;line-height:1.3;overflow-wrap:anywhere}
 .summary-item-icon{display:grid;place-items:center;width:25px;height:25px;flex:none;border-radius:8px;background:rgba(201,173,123,.12);font-size:14px}
 @media(max-width:360px){.summary-equipment-grid{grid-template-columns:1fr}.summary-equipment-item{font-size:12px}}
+
+
+/* Arhiva rămâne disponibilă, dar discretă în navigarea principală */
+.tabs #t2{flex:0 0 42px;width:42px;min-width:42px;padding:0;margin-left:auto;border:1px solid transparent;color:var(--m);opacity:.72}
+.tabs #t2 span{font-size:18px;color:inherit}
+.tabs #t2:hover,.tabs #t2:focus-visible{opacity:1;border-color:var(--l);background:rgba(255,255,255,.045)}
+.tabs #t2.on{opacity:1;background:rgba(201,173,123,.12);color:var(--a);box-shadow:inset 0 0 0 1px rgba(201,173,123,.2)}
