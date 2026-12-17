@@ -335,9 +335,22 @@ function inferClosestTrimFromTags(){
 }
 function showCarSummary(c){
   const val=(v,unit='')=>v!==undefined&&v!==null&&String(v).trim()!==''?E(v)+unit:'—';
+  const groupIcons={'Siguranță':'🛡️','Asistență la condus':'🚘','Parcare și camere':'📷','Scaune și interior':'💺','Confort și climatizare':'❄️','Multimedia și navigație':'📱','Exterior și iluminare':'💡'};
+  const tagIcon=(t,group)=>{
+    if(/încălzi|climat|aer condi|ventila|parbriz/i.test(t))return '❄️';
+    if(/camer|senzori parcare|parktronic|parcare/i.test(t))return '📷';
+    if(/scaun|piele|alcantara|velur|volan|plafon/i.test(t))return '💺';
+    if(/faruri|led|matrix|iluminare/i.test(t))return '💡';
+    if(/naviga|carplay|audio|head-up|computer/i.test(t))return '📱';
+    if(/cruise|acc|distronic|bandă|coborâre|auto hold|start-stop/i.test(t))return '🚘';
+    if(/abs|esp|frânare|unghi mort|alarmă|presiune|oboseală|indicatoare/i.test(t))return '🛡️';
+    if(/trapă|portbagaj|cârlig|jante|geamuri fumurii/i.test(t))return '🚗';
+    return groupIcons[group]||'✓';
+  };
+  const selectedCount=(c.tags||'').split(',').map(x=>x.trim()).filter(Boolean).length;
   const equipmentGroups=Object.entries(EQUIPMENT_GROUPS).map(([group,items])=>{
-    const selected=items.filter(t=>(c.tags||'').split(', ').some(x=>x.toLowerCase()===t.toLowerCase()));
-    return selected.length?'<section style="margin:12px 0"><b style="color:var(--a)">'+E(group)+'</b><div class="w">'+selected.map(t=>'<span class="badge new">'+E(t)+'</span>').join('')+'</div></section>':'';
+    const selected=items.filter(t=>(c.tags||'').split(',').some(x=>x.trim().toLowerCase()===t.toLowerCase()));
+    return selected.length?'<section class="summary-equipment-group"><div class="summary-equipment-heading"><span class="summary-group-icon">'+(groupIcons[group]||'✦')+'</span><div><b>'+E(group)+'</b><small>'+selected.length+' dotări</small></div></div><div class="summary-equipment-grid">'+selected.map(t=>'<div class="summary-equipment-item"><span class="summary-item-icon">'+tagIcon(t,group)+'</span><span>'+E(t)+'</span></div>').join('')+'</div></section>':'';
   }).join('');
   const tags=(c.tags||'').split(',').map(x=>x.trim()).filter(Boolean);
   const strengths=[];
@@ -361,7 +374,7 @@ function showCarSummary(c){
     '<section style="background:var(--s);border:1px solid var(--l);border-radius:12px;padding:12px;margin:12px 0"><b>Date tehnice</b><div class="g" style="margin-top:8px">'+[['Motor',c.motor],['Putere',c.cp?c.cp+' CP':''],['Cutie',c.cutie],['Combustibil',c.combustibil],['Tracțiune',c.tractiune],['Caroserie',c.caroserie],['An',c.an],['Kilometraj',c.km?Number(c.km).toLocaleString('ro-RO')+' km':''],['Culoare',c.culoare],['VIN',c.vin]].map(([k,v])=>'<div><small style="color:var(--m)">'+E(k)+'</small><div style="font-weight:650">'+val(v)+'</div></div>').join('')+'</div></section>'+
     '<section style="background:var(--s);border:1px solid var(--l);border-radius:12px;padding:12px;margin:12px 0"><b>Consum înregistrat</b><p class="status">Valorile pot fi estimări. Verifică dacă sunt confirmate pentru automobilul concret.</p>'+consumptionRows+'</section>'+
     '<section style="background:var(--s);border:1px solid var(--l);border-radius:12px;padding:12px;margin:12px 0"><b>Puncte forte de prezentat</b>'+(strengths.length?'<ul>'+strengths.map(x=>'<li style="margin:7px 0">'+E(x)+'</li>').join('')+'</ul>':'<p class="status">Completează datele și dotările pentru a evidenția avantajele.</p>')+'</section>'+
-    '<section style="background:var(--s);border:1px solid var(--l);border-radius:12px;padding:12px;margin:12px 0"><b>Dotări confirmate</b>'+(equipmentGroups||'<p class="status">Nu sunt dotări confirmate înregistrate.</p>')+'</section>'+
+    '<section class="summary-equipment-section"><div class="summary-equipment-top"><div><b>Dotări confirmate</b><small>Organizate pe categorii, pentru identificare rapidă</small></div><span class="summary-equipment-total">'+selectedCount+'</span></div>'+(equipmentGroups||'<p class="status">Nu sunt dotări confirmate înregistrate.</p>')+'</section>'+
     (c.dotari?'<section style="background:var(--s);border:1px solid var(--l);border-radius:12px;padding:12px;margin:12px 0"><b>Note despre automobil</b><p>'+E(c.dotari)+'</p></section>':'')+
     (missing.length?'<section style="border:1px solid rgba(230,160,160,.4);border-radius:12px;padding:12px;margin:12px 0"><b style="color:#e6a0a0">De completat / verificat</b><p style="font-size:13px;color:var(--m)">'+E(missing.join(', '))+'</p></section>':'')+
     '<div class="r"><button id="summaryEdit" class="p">Editează fișa</button></div>');
