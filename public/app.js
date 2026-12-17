@@ -755,12 +755,60 @@ function compare(ids){
   $('no').onclick=close_;
 }
 
+function normalizeSearchText(value){
+  return String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+}
+function parseQuickStockSearch(query){
+  const q=normalizeSearchText(query);
+  if(!q || /\b(compara|comparatie|vinde|vand|adauga|modifica|fisa|dotari|consum|recomanda|client|istoric)\b/.test(q))return null;
+  const filters=[];
+  const add=test=>filters.push(test);
+  let recognized=false;
+  const bodyTerms=[['SUV',/\b(suv|crossover)\b/],['Sedan',/\b(sedan|berlina)\b/],['Hatchback',/\b(hatchback|compacta)\b/],['Universal',/\b(universal|break|wagon)\b/],['Coupe',/\bcoupe\b/],['Monovolum',/\b(monovolum|minivan)\b/],['Pickup',/\bpick.?up\b/]];
+  for(const [value,re] of bodyTerms)if(re.test(q)){add(c=>normalizeSearchText(c.caroserie)===normalizeSearchText(value));recognized=true;break;}
+  if(/\b(diesel|motorina)\b/.test(q)){add(c=>normalizeSearchText(c.combustibil).includes('diesel')||/\b(diesel|dci|tdi|hdi|crdi|tdci|blue dci|d-4d)\b/i.test(String(c.motor||'')));recognized=true;}
+  else if(/\b(benzina|petrol)\b/.test(q)){add(c=>normalizeSearchText(c.combustibil).includes('benzina')||/\b(tsi|tce|tfsi|ecoboost|puretech|gdi)\b/i.test(String(c.motor||'')));recognized=true;}
+  if(/\b(automata|automat|automatic)\b/.test(q)){add(c=>normalizeSearchText(c.cutie).includes('automat'));recognized=true;}
+  else if(/\b(manuala|manual)\b/.test(q)){add(c=>normalizeSearchText(c.cutie).includes('manual'));recognized=true;}
+  const priceMatch=q.match(/\b(sub|maxim|max|pana la)\s*(?:de\s*)?(\d[\d\s.,]*)\s*(?:€|euro|eur)?/);
+  if(priceMatch){
+    const amount=Number(priceMatch[2].replace(/[^\d]/g,''));
+    if(amount>0){add(c=>{const p=Number(c.promo||c.pret)||0;return p>0&&p<=amount;});recognized=true;}
+  }
+  const yearMatch=q.match(/\b(20(?:1[0-9]|2[0-9]))\b/);
+  if(yearMatch){const year=Number(yearMatch[1]);add(c=>Number(c.an)>=year);recognized=true;}
+  const brands=Object.keys(AUTO_CATALOG).sort((a,b)=>b.length-a.length);
+  const brand=brands.find(name=>q.includes(normalizeSearchText(name)));
+  if(brand){add(c=>normalizeSearchText(c.marca)===normalizeSearchText(brand));recognized=true;}
+  const models=[...new Set(Object.values(AUTO_CATALOG).flat())].sort((a,b)=>b.length-a.length);
+  const model=models.find(name=>q.includes(normalizeSearchText(name)));
+  if(model){add(c=>normalizeSearchText(c.model).includes(normalizeSearchText(model)));recognized=true;}
+  if(!recognized)return null;
+  const found=act().filter(c=>filters.every(test=>test(c)));
+  return {found,description:found.length?'Am găsit '+found.length+' automobile potrivite în stocul activ.':'Nu am găsit automobile care să corespundă tuturor criteriilor.'};
+}
+function buildAIStock(){
+  const excluded=new Set(['foto','vin','istoric','mod']);
+  return act().map(car=>Object.fromEntries(
+    Object.entries(car).filter(([key,value])=>
+      !excluded.has(key) && !key.startsWith('consum_') &&
+      value!=='' && value!==null && value!==undefined
+    )
+  ));
+}
+
 async function send(){
   const t=$('ci').value.trim();
   if(!t||$('go').disabled)return;
   $('ci').value='';
   log(`<div class="me">${E(t)}</div>`);
   $('go').disabled=true;
+  const quick=parseQuickStockSearch(t);
+  if(quick){
+    results(quick.found.map(c=>[c]),quick.description);
+    $('go').disabled=false;
+    return;
+  }
   const wait=log('<small style="color:var(--m)">Gemini analizează stocul…</small>');
   const vin=(t.match(/\b[A-HJ-NPR-Z0-9]{17}\b/i)||[])[0];
   const controller=new AbortController();
@@ -773,7 +821,7 @@ async function send(){
       signal:controller.signal,
       body:JSON.stringify({
         message:t,
-        stock:act().map(({foto,vin,istoric,mod,...c})=>c),
+        stock:buildAIStock(),
         history:hist.slice(-8)
       })
     });
