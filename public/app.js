@@ -910,13 +910,14 @@ function clientReasons(c){
 function clientMissing(c){
   return [['an',c.an],['rulaj',c.km],['combustibil',c.combustibil],['cutie',c.cutie],['caroserie',c.caroserie],['preț',pr(c)],['dotări confirmate',c.tags||c.dotari]].filter(([,v])=>v===undefined||v===null||String(v).trim()==='').map(([k])=>k);
 }
-function clientFilter(stock,budget,adjustments){
+function clientFilter(stock,budget,adjustments,profile){
   return stock.filter(c=>{
     const p=pr(c);
     if(!p||p>budget)return false;
     if(adjustments.has('Automată')&&normalizeClient(c.cutie)!=='automata')return false;
     if(adjustments.has('Diesel')&&!(normalizeClient(c.combustibil).includes('diesel')||/\b(diesel|tdi|dci|hdi|crdi|tdci)\b/i.test(String(c.motor||''))))return false;
     if(adjustments.has('7 locuri')&&!clientSevenSeats(c))return false;
+    if(profile==='7 locuri'&&!clientSevenSeats(c))return false;
     return true;
   });
 }
@@ -928,18 +929,18 @@ function renderClientCard(c,kind,score){
 function panel(){
   const budget=Number(clientState.custom)||clientState.budget;
   $('chips').innerHTML='<section class="client-budget"><h2>1. Buget</h2><div class="client-budget-options">'+[13000,17500,25000].map(n=>'<button type="button" data-budget="'+n+'" class="'+(clientState.budget===n&&!clientState.custom?'on':'')+'">'+eur(n)+'</button>').join('')+'</div><label>Alt buget (€)<input id="clientCustomBudget" type="number" min="1" step="500" placeholder="Introdu bugetul" value="'+E(clientState.custom)+'"></label></section><section><h2>2. Profilul clientului</h2><div class="client-profiles">'+CLIENT_PROFILES.map(p=>'<button type="button" data-profile="'+E(p)+'" class="'+(clientState.profile===p?'on':'')+'">'+E(p)+'</button>').join('')+'</div></section><section><h2>3. Ajustări · opțional</h2><div class="client-adjustments">'+CLIENT_ADJUSTMENTS.map(a=>'<button type="button" data-adjust="'+E(a)+'" class="'+(clientState.adjustments.has(a)?'on':'')+'">'+E(a)+'</button>').join('')+'</div></section><button type="button" id="clientReset" class="btn-ghost">Resetează selecția</button>';
-  const stock=act(),filtered=clientFilter(stock,budget,clientState.adjustments);
+  const stock=act(),filtered=clientFilter(stock,budget,clientState.adjustments,clientState.profile);
   const ranked=filtered.map(c=>({c,score:clientScore(c,clientState.profile)})).sort((a,b)=>b.score-a.score||pr(a.c)-pr(b.c));
   const cheapest=[...filtered].sort((a,b)=>pr(a)-pr(b))[0],best=ranked[0];
-  const upgrade=budget>0?stock.filter(c=>pr(c)>budget&&pr(c)<=budget*1.1&&!c.vandut).map(c=>({c,score:clientScore(c,clientState.profile)})).filter(x=>best&&x.score>=best.score+2).sort((a,b)=>b.score-a.score||pr(a.c)-pr(b.c))[0]:null;
+  const upgrade=budget>0?clientFilter(stock,budget*1.1,clientState.adjustments,clientState.profile).filter(c=>pr(c)>budget).map(c=>({c,score:clientScore(c,clientState.profile)})).filter(x=>best&&x.score>=best.score+2).sort((a,b)=>b.score-a.score||pr(a.c)-pr(b.c))[0]:null;
   const unique=new Set(),cards=[];
   if(cheapest){cards.push(renderClientCard(cheapest,'Cea mai avantajoasă',clientScore(cheapest,clientState.profile)));unique.add(cheapest.id);}
   if(best&&!unique.has(best.c.id)){cards.push(renderClientCard(best.c,'Cea mai potrivită',best.score));unique.add(best.c.id);}
   if(upgrade&&!unique.has(upgrade.c.id))cards.push(renderClientCard(upgrade.c,'Un pas mai sus',upgrade.score));
   let empty='';
   if(!filtered.length){
-    const relax=CLIENT_ADJUSTMENTS.filter(a=>clientState.adjustments.has(a)).map(a=>{const next=new Set(clientState.adjustments);next.delete(a);return {label:a,count:clientFilter(stock,budget,next).length};}).sort((a,b)=>b.count-a.count);
-    const higher=clientFilter(stock,budget*1.1,clientState.adjustments).length;
+    const relax=CLIENT_ADJUSTMENTS.filter(a=>clientState.adjustments.has(a)).map(a=>{const next=new Set(clientState.adjustments);next.delete(a);return {label:a,count:clientFilter(stock,budget,next,clientState.profile).length};}).sort((a,b)=>b.count-a.count);
+    const higher=clientFilter(stock,budget*1.1,clientState.adjustments,clientState.profile).length;
     empty='<div class="client-empty"><b>Nu am găsit automobile potrivite.</b><p>'+(relax.length?'Poți relaxa un criteriu:':'Verifică bugetul sau completează mai multe fișe.')+'</p>'+relax.map(x=>'<button type="button" data-relax="'+E(x.label)+'">Fără '+E(x.label.toLowerCase())+': '+x.count+' rezultate</button>').join('')+(higher?'<p>Cu un buget cu 10% mai mare: '+higher+' rezultate.</p>':'')+'</div>';
   }
   $('res').innerHTML='<div class="client-results-heading"><h2>4. Recomandări</h2><span>'+filtered.length+' automobile în criterii</span></div>'+(cards.join('')||empty);
