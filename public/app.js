@@ -1,7 +1,7 @@
 
 const $=i=>document.getElementById(i),E=v=>String(v??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 
-let db,cars=[],arh=false,selectedIds=new Set();
+let db,cars=[],arh=false,selectedIds=new Set(),mileageFilter='all';
 
 const say=t=>$('msg').textContent=t;
 async function exportFile(filename,data,mime){
@@ -87,9 +87,19 @@ function stickyBarHtml(titleText,showBack=true){
 
 function draw(){
   const w=$('q').value.toLowerCase().split(/\s+/).filter(Boolean);
-  const l=cars.filter(c=>!!c.vandut===arh&&w.every(x=>F.map(f=>c[f[0]]).join(' ').toLowerCase().includes(x)));
+  const kmOf=c=>{const raw=String(c.km??'').trim();if(!raw)return null;const n=Number(raw.replace(/[^\d]/g,''));return Number.isFinite(n)?n:null};
+  const l=cars.filter(c=>{
+    if(!!c.vandut!==arh||!w.every(x=>F.map(f=>c[f[0]]).join(' ').toLowerCase().includes(x)))return false;
+    if(mileageFilter==='all')return true;
+    const km=kmOf(c);if(km===null)return false;
+    if(mileageFilter==='new')return km===0;
+    if(mileageFilter==='low')return km>0&&km<=50000;
+    if(mileageFilter==='used')return km>50000;
+    return true;
+  });
+  document.querySelectorAll('[data-mileage]').forEach(b=>b.classList.toggle('on',b.dataset.mileage===mileageFilter));
   const header=!arh&&l.length?stickyBarHtml(`${l.length} automobile în stoc`,false):'';
-  $('list').innerHTML=header+(l.length?`<div class="cars-grid">${l.map(c=>cardHtml(c,!arh)).join('')}</div>`:`<p>${cars.length?'Nimic găsit.':'Stocul e gol. Adaugă primul automobil.'}</p>`);
+  $('list').innerHTML=header+(l.length?`<div class="cars-grid">${l.map(c=>cardHtml(c,!arh)).join('')}</div>`:`<p>${cars.length?'Nimic găsit pentru filtrele selectate.':'Stocul e gol. Adaugă primul automobil.'}</p>`);
 }
 
 function shrink(f){return new Promise((ok,no)=>{if(!f)return no(new Error('Nu a fost selectată fotografia.'));const i=new Image,u=URL.createObjectURL(f);i.onload=()=>{try{const k=Math.min(1,1200/Math.max(i.width,i.height)),v=document.createElement('canvas');v.width=Math.round(i.width*k);v.height=Math.round(i.height*k);const ctx=v.getContext('2d');ctx.drawImage(i,0,0,v.width,v.height);let out=v.toDataURL('image/webp',.78);if(!out.startsWith('data:image/webp'))out=v.toDataURL('image/jpeg',.76);if(out.length>510000){for(const q of [.68,.58,.48]){out=v.toDataURL(out.startsWith('data:image/webp')?'image/webp':'image/jpeg',q);if(out.length<=510000)break}}URL.revokeObjectURL(u);if(out.length>510000)return no(new Error('Fotografia este prea mare după comprimare.'));ok(out)}catch(err){URL.revokeObjectURL(u);no(err)}};i.onerror=()=>{URL.revokeObjectURL(u);no(new Error('Imaginea nu poate fi citită.'))};i.src=u})}
@@ -572,6 +582,7 @@ function form(c,o0=c.id?c:{}){
 
 $('add').onclick=()=>form({});
 $('q').oninput=()=>{if(!$('q').hidden&&$('list').hidden)view('s');draw()};
+document.querySelectorAll('[data-mileage]').forEach(b=>b.onclick=()=>{mileageFilter=b.dataset.mileage||'all';draw()});
 for(const[i,v]of[['t1',false],['t2',true]])$(i).onclick=()=>{arh=v;$('t1').className=v?'':'on';$('t2').className=v?'on':'';draw()};
 $('exp').onclick=async()=>{try{const ok=await exportFile('stoc-botanica-'+new Date().toLocaleDateString('sv')+'.json',JSON.stringify({v:1,cars},null,2),'application/json');if(ok)say('Backup pregătit.')}catch{say('Exportul nu s-a finalizat.')}};
 $('imp').onclick=()=>$('file').click();
@@ -679,7 +690,7 @@ const view=v=>{
   for(const i of['chat','cin'])$(i).hidden=!ch;
   $('cl').hidden=!k;
   for(const i of['list','io','add'])$(i).hidden=ch||k;
-  $('q').hidden=k;
+  $('q').hidden=k;\n  $('mileageFilters').hidden=ch||k;
   draw();
   if(k)panel();
 };
