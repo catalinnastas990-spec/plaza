@@ -857,21 +857,115 @@ $('go').onclick=send;$('ci').onkeydown=e=>{if(e.key==='Enter')send()};
 document.querySelectorAll('[data-prompt]').forEach(btn=>btn.addEventListener('click',()=>{const input=$('ci');input.value=btn.dataset.prompt;input.focus();if(window.matchMedia('(max-width: 620px)').matches)window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});}));
 $('b1').onclick=()=>$('ci').focus();$('b2').onclick=()=>view('k');$('b3').onclick=()=>form({});$('b4').onclick=()=>results(act().map(c=>[c]),'Selectează automobilele de comparat');
 $('csv').onclick=async()=>{const q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};const rows=[['ID',...F.map(f=>f[1]),'Stare'],...cars.map(c=>[c.id,...F.map(f=>c[f[0]]),c.vandut?'Vândut':'Activ'])];try{const ok=await exportFile('stoc-botanica.csv','\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv;charset=utf-8');if(ok)say('Fișier Excel pregătit.')}catch{say('Exportul nu s-a finalizat.')}};
-const on=new Set,has=(c,t)=>(c.tags||'').split(', ').includes(t),eq=(v,x)=>v?v===x:null,max=n=>c=>pr(c)?pr(c)<=n:null;
-const N={'Economică':c=>['Hibrid','Plug-in hibrid','Electric'].includes(c.combustibil)||/^1\.[0-3]|^1\.[0-6] (Diesel|dCi)|Hybrid|PHEV/.test(c.motor||''),
-'Confortabilă':c=>has(c,'Confort')||/confort|AGR|memorie|alcantara|piele integral/i.test(c.dotari||''),
-'Fiabilă':c=>has(c,'Fiabilă')||c.marca==='Toyota'||/fiabil/i.test(c.dotari||''),
-'Plug-in':c=>c.combustibil==='Plug-in hibrid'||/PHEV/.test(c.motor||''),
-'SUV':c=>eq(c.caroserie,'SUV'),'Automată':c=>eq(c.cutie,'Automată'),'7 locuri':c=>/7 locuri/i.test(c.dotari||''),
-'Sub 13.000 €':max(13000),'Sub 17.500 €':max(17500),'Sub 25.000 €':max(25000)};
-function panel(){
-  $('chips').innerHTML=[['Buget',['Sub 13.000 €','Sub 17.500 €','Sub 25.000 €']],['Mașina',['SUV','Automată','7 locuri','Plug-in']],['Ce contează pentru client',['Economică','Confortabilă','Fiabilă']],['Dotări',TAGS.slice(0,6)]].map(([t,l])=>`<section><h2>${t}</h2><div>${l.map(k=>`<button data-k="${k}" aria-pressed="${on.has(k)}" class="${on.has(k)?'on':''}">${k}</button>`).join('')}</div></section>`).join('')+(on.size?'<button data-k="" style="margin-bottom:10px">Șterge filtrele</button>':'');
-  if(!on.size){$('res').innerHTML='<p style="color:var(--m)">Apasă ce își dorește clientul pentru a filtra stocul.</p>';return}
-  const l=[];for(const c of act()){const w=[];let ok=true;for(const k of on){const r=N[k]?N[k](c):has(c,k)||null;if(r===false){ok=false;break}if(r===null)w.push(k)}if(ok)l.push([c,w.join(', ')])}
-  l.sort((a,b)=>!!a[1]-!!b[1]||(pr(a[0])||1e9)-(pr(b[0])||1e9));const n=l.filter(x=>!x[1]).length;
-  renderResultsBlock($('res'),l,`${n} potrivite, ${l.length-n} de verificat`,false);
+const on=new Set,has=(c,t)=>String(c.tags||'').split(',').some(x=>x.trim().toLowerCase()===t.toLowerCase()),eq=(v,x)=>v?v===x:null,max=n=>c=>pr(c)?pr(c)<=n:null;
+const clientState={budget:17500,custom:'',profile:'Familie',adjustments:new Set()};
+const CLIENT_PROFILES=['Familie','Oraș, econom','Drumuri lungi','Drumuri rele','Confort','7 locuri'];
+const CLIENT_ADJUSTMENTS=['Automată','Diesel','7 locuri'];
+const normalizeClient=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function clientHas(c,terms){
+  const source=normalizeClient([c.tags,c.dotari,c.pachet,c.motor].filter(Boolean).join(' '));
+  return terms.some(term=>source.includes(normalizeClient(term)));
 }
-$('chips').onclick=e=>{const k=e.target.dataset.k;if(k===undefined)return;k?on.has(k)?on.delete(k):on.add(k):on.clear();panel()};
+function clientSevenSeats(c){
+  return Number(c.locuri)>=7 || /\b7\s*(?:locuri|places|seats)\b/i.test(String(c.dotari||'')) || /\b7\s*(?:locuri|places|seats)\b/i.test(String(c.tags||''));
+}
+function clientScore(c,profile){
+  const score=(condition,points=1)=>condition?points:0;
+  const suv=normalizeClient(c.caroserie)==='suv',van=/monovolum|minivan/.test(normalizeClient(c.caroserie));
+  const auto=normalizeClient(c.cutie).includes('automat');
+  const diesel=normalizeClient(c.combustibil).includes('diesel')||/\b(diesel|tdi|dci|hdi|crdi|tdci)\b/i.test(String(c.motor||''));
+  const year=Number(c.an)||0,km=Number(String(c.km||'').replace(/[^\d]/g,''))||0;
+  const hasCam=clientHas(c,['camera','camera marsarier','camera 360']),hasSensors=clientHas(c,['senzori parcare','senzori']);
+  const cruise=clientHas(c,['cruise control','pilot automat','tempomat']),heated=clientHas(c,['scaune incalzite','incalzire scaune']);
+  const leather=clientHas(c,['piele','tapiterie piele']),climate=clientHas(c,['climatronic','climatizare automata']);
+  const panoramic=clientHas(c,['panoramic','trapa panoramica']);
+  const displacement=String(c.motor||'').match(/(?:^|\D)([0-6])(?:[.,](\d))?/);
+  const smallEngine=displacement?Number(displacement[1]+'.'+(displacement[2]||'0'))<=1.8:false;
+  switch(profile){
+    case 'Familie':return score(suv||van,2)+score(clientSevenSeats(c),3)+score(hasCam)+score(year>=2018,year?Math.min(2,1+(year-2018)/4):0);
+    case 'Oraș, econom':return score(['Hibrid','Plug-in hibrid','Electric'].includes(c.combustibil),3)+score(smallEngine,2)+score(auto)+score(hasSensors);
+    case 'Drumuri lungi':return score(diesel,2)+score(auto)+score(cruise)+score(km>0&&km<=120000,km?2:0);
+    case 'Drumuri rele':return score(/4x4|awd|4wd/i.test(String(c.tractiune||'')),3)+score(suv,2);
+    case 'Confort':return score(heated)+score(leather)+score(climate)+score(panoramic)+score(auto);
+    case '7 locuri':return score(clientSevenSeats(c),5)+score(year>=2018,year?Math.min(2,1+(year-2018)/4):0)+score(km>0&&km<=120000,km?2:0);
+    default:return 0;
+  }
+}
+function clientReasons(c){
+  const reasons=[];
+  if(c.cutie==='Automată')reasons.push('automată');
+  if(c.combustibil==='Diesel')reasons.push('diesel');
+  if(clientSevenSeats(c))reasons.push('7 locuri');
+  if(c.caroserie==='SUV')reasons.push('SUV');
+  if(clientHas(c,['camera marsarier','camera 360','camera']))reasons.push('cameră');
+  if(clientHas(c,['senzori parcare','senzori']))reasons.push('senzori');
+  if(clientHas(c,['cruise control','pilot automat','tempomat']))reasons.push('cruise control');
+  if(clientHas(c,['scaune incalzite','incalzire scaune']))reasons.push('scaune încălzite');
+  if(clientHas(c,['piele','tapiterie piele']))reasons.push('piele');
+  if(clientHas(c,['climatronic','climatizare automata']))reasons.push('climatronic');
+  if(clientHas(c,['panoramic','trapa panoramica']))reasons.push('panoramic');
+  if(c.an)reasons.push(String(c.an));
+  return reasons;
+}
+function clientMissing(c){
+  return [['an',c.an],['rulaj',c.km],['combustibil',c.combustibil],['cutie',c.cutie],['caroserie',c.caroserie],['preț',pr(c)],['dotări confirmate',c.tags||c.dotari]].filter(([,v])=>v===undefined||v===null||String(v).trim()==='').map(([k])=>k);
+}
+function clientFilter(stock,budget,adjustments){
+  return stock.filter(c=>{
+    const p=pr(c);
+    if(!p||p>budget)return false;
+    if(adjustments.has('Automată')&&normalizeClient(c.cutie)!=='automata')return false;
+    if(adjustments.has('Diesel')&&!(normalizeClient(c.combustibil).includes('diesel')||/\b(diesel|tdi|dci|hdi|crdi|tdci)\b/i.test(String(c.motor||''))))return false;
+    if(adjustments.has('7 locuri')&&!clientSevenSeats(c))return false;
+    return true;
+  });
+}
+function renderClientCard(c,kind,score){
+  const reasons=clientReasons(c),missing=clientMissing(c),p=pr(c);
+  const image=c.foto?'<img class="client-result-photo" src="'+E(c.foto)+'" alt="">':'<div class="client-result-photo client-photo-empty">Fără fotografie</div>';
+  return '<article class="client-result-card">'+image+'<div class="client-result-content"><div class="client-result-label">'+E(kind)+(score!==undefined?' · '+score.toFixed(0)+' puncte':'')+'</div><h3>'+E([c.marca,c.model].filter(Boolean).join(' '))+'</h3><div class="client-result-meta">'+E(c.an||'An neverificat')+' · '+(c.km!==''&&c.km!==undefined?Number(c.km).toLocaleString('ro-RO')+' km':'Rulaj neverificat')+'</div><div class="client-result-price">'+E(eur(p))+'</div><p><b>De ce:</b> '+E(reasons.length?reasons.join(', '):'se încadrează în buget și ajustări')+'</p><p class="client-result-missing"><b>De verificat:</b> '+E(missing.length?missing.join(', '):'fișa are câmpurile principale completate')+'</p><div class="client-result-actions"><button type="button" data-client-sheet="'+E(c.id)+'">Fișa</button><button type="button" data-client-share="'+E(c.id)+'">Trimite</button><button type="button" data-client-compare="'+E(c.id)+'">Compară</button></div></div></article>';
+}
+function panel(){
+  const budget=Number(clientState.custom)||clientState.budget;
+  $('chips').innerHTML='<section class="client-budget"><h2>1. Buget</h2><div class="client-budget-options">'+[13000,17500,25000].map(n=>'<button type="button" data-budget="'+n+'" class="'+(clientState.budget===n&&!clientState.custom?'on':'')+'">'+eur(n)+'</button>').join('')+'</div><label>Alt buget (€)<input id="clientCustomBudget" type="number" min="1" step="500" placeholder="Introdu bugetul" value="'+E(clientState.custom)+'"></label></section><section><h2>2. Profilul clientului</h2><div class="client-profiles">'+CLIENT_PROFILES.map(p=>'<button type="button" data-profile="'+E(p)+'" class="'+(clientState.profile===p?'on':'')+'">'+E(p)+'</button>').join('')+'</div></section><section><h2>3. Ajustări · opțional</h2><div class="client-adjustments">'+CLIENT_ADJUSTMENTS.map(a=>'<button type="button" data-adjust="'+E(a)+'" class="'+(clientState.adjustments.has(a)?'on':'')+'">'+E(a)+'</button>').join('')+'</div></section><button type="button" id="clientReset" class="btn-ghost">Resetează selecția</button>';
+  const stock=act(),filtered=clientFilter(stock,budget,clientState.adjustments);
+  const ranked=filtered.map(c=>({c,score:clientScore(c,clientState.profile)})).sort((a,b)=>b.score-a.score||pr(a.c)-pr(b.c));
+  const cheapest=[...filtered].sort((a,b)=>pr(a)-pr(b))[0],best=ranked[0];
+  const upgrade=budget>0?stock.filter(c=>pr(c)>budget&&pr(c)<=budget*1.1&&!c.vandut).map(c=>({c,score:clientScore(c,clientState.profile)})).filter(x=>best&&x.score>=best.score+2).sort((a,b)=>b.score-a.score||pr(a.c)-pr(b.c))[0]:null;
+  const unique=new Set(),cards=[];
+  if(cheapest){cards.push(renderClientCard(cheapest,'Cea mai avantajoasă',clientScore(cheapest,clientState.profile)));unique.add(cheapest.id);}
+  if(best&&!unique.has(best.c.id)){cards.push(renderClientCard(best.c,'Cea mai potrivită',best.score));unique.add(best.c.id);}
+  if(upgrade&&!unique.has(upgrade.c.id))cards.push(renderClientCard(upgrade.c,'Un pas mai sus',upgrade.score));
+  let empty='';
+  if(!filtered.length){
+    const relax=CLIENT_ADJUSTMENTS.filter(a=>clientState.adjustments.has(a)).map(a=>{const next=new Set(clientState.adjustments);next.delete(a);return {label:a,count:clientFilter(stock,budget,next).length};}).sort((a,b)=>b.count-a.count);
+    const higher=clientFilter(stock,budget*1.1,clientState.adjustments).length;
+    empty='<div class="client-empty"><b>Nu am găsit automobile potrivite.</b><p>'+(relax.length?'Poți relaxa un criteriu:':'Verifică bugetul sau completează mai multe fișe.')+'</p>'+relax.map(x=>'<button type="button" data-relax="'+E(x.label)+'">Fără '+E(x.label.toLowerCase())+': '+x.count+' rezultate</button>').join('')+(higher?'<p>Cu un buget cu 10% mai mare: '+higher+' rezultate.</p>':'')+'</div>';
+  }
+  $('res').innerHTML='<div class="client-results-heading"><h2>4. Recomandări</h2><span>'+filtered.length+' automobile în criterii</span></div>'+(cards.join('')||empty);
+}
+$('chips').onclick=e=>{
+  const b=e.target.closest('[data-budget]');if(b){clientState.budget=Number(b.dataset.budget);clientState.custom='';panel();return;}
+  const p=e.target.closest('[data-profile]');if(p){clientState.profile=p.dataset.profile;panel();return;}
+  const a=e.target.closest('[data-adjust]');if(a){const v=a.dataset.adjust;clientState.adjustments.has(v)?clientState.adjustments.delete(v):clientState.adjustments.add(v);panel();return;}
+  const relax=e.target.closest('[data-relax]');if(relax){clientState.adjustments.delete(relax.dataset.relax);panel();return;}
+  if(e.target.closest('#clientReset')){clientState.budget=17500;clientState.custom='';clientState.profile='Familie';clientState.adjustments.clear();panel();}
+};
+$('chips').onchange=e=>{if(e.target.id==='clientCustomBudget'){clientState.custom=e.target.value;panel();}};
+$('res').onclick=async e=>{
+  const sheet=e.target.closest('[data-client-sheet]');if(sheet){const c=cars.find(x=>x.id===sheet.dataset.clientSheet);if(c)showCarSummary(c);return;}
+  const share=e.target.closest('[data-client-share]');if(share){
+    const c=cars.find(x=>x.id===share.dataset.clientShare);if(!c)return;
+    const message=[c.marca,c.model,c.an,eur(pr(c)),c.motor,c.cutie,c.combustibil].filter(Boolean).join(' · ');
+    try{if(navigator.share)await navigator.share({title:'Recomandare Autoplaza',text:message});else if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(message);say('Detaliile au fost copiate.');}else alertBox(message);}catch(err){if(err.name!=='AbortError')alertBox('Nu am putut deschide meniul de partajare.');}
+    return;
+  }
+  const cmp=e.target.closest('[data-client-compare]');if(cmp){
+    const id=cmp.dataset.clientCompare;if(!selectedIds.has(id))selectedIds.add(id);
+    if(selectedIds.size>=2){compare([...selectedIds]);selectedIds.clear();}
+    else say('Automobil selectat. Alege „Compară” la încă un automobil pentru comparație.');
+  }
+};
 $('t3').onclick=()=>view('k');
 
 $('box').onclick=e=>{
