@@ -150,6 +150,150 @@ app.use("/api/", (req, res, next) => {
   next();
 });
 
+
+// Cursuri valutare: preluare server-side pentru ca actualizarea să funcționeze
+// și din browserul iPhone, fără un serviciu local pe calculatorul utilizatorului.
+const RATE_CURRENCIES = ["EUR", "USD", "GBP", "RON"];
+function rateNumber(value) {
+  const n = Number(String(value || "").replace(/\s/g, "").replace(",", "."));
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+function cleanRateText(value) {
+  return String(value || "")
+    .replace(/<script\b[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style\b[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+function parseRateTables(html) {
+  const tables = [...String(html).matchAll(/<table\b[\s\S]*?<\/table>/gi)];
+  const candidates = [];
+  for (const match of tables) {
+    const rates = {};
+    const rows = [...match[0].matchAll(/<tr\b[\s\S]*?<\/tr>/gi)];
+    for (const row of rows) {
+      const cells = [...row[0].matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/gi)]
+        .map(cell => cleanRateText(cell[1]));
+      const codeIndex = cells.findIndex(cell => /\b(EUR|USD|GBP|RON)\b/i.test(cell));
+      if (codeIndex < 0) continue;
+      const code = (cells[codeIndex].match(/\b(EUR|USD|GBP|RON)\b/i) || [])[1]?.toUpperCase();
+      if (!code) continue;
+      const values = cells.slice(codeIndex + 1).map(rateNumber).filter(Boolean);
+      if (values.length >= 2) rates[code] = { buy: values[0], sell: values[1] };
+    }
+    if (rates.EUR && rates.USD) candidates.push({ index: match.index || 0, rates });
+  }
+  return candidates;
+}
+function parseTextRateFallback(html) {
+  const text = cleanRateText(html);
+  const rates = {};
+  for (const code of RATE_CURRENCIES) {
+    const at = text.search(new RegExp("\\\\b" + code + "\\\\b", "i"));
+    if (at < 0) continue;
+    const nums = text.slice(at + code.length, at + code.length + 100).match(/\d+(?:[.,]\d{2,6})/g) || [];
+    const values = nums.map(rateNumber).filter(Boolean);
+    if (values.length >= 2) rates[code] = { buy: values[0], sell: values[1] };
+  }
+  return rates;
+}
+async function fetchRatesPage(url) {
+  const response = await fetch(url, {
+    headers: {
+      "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+      "User-Agent": "Mozilla/5.0 (compatible; AutoplazaRates/1.0)"
+    },
+    cache: "no-store",
+    signal: AbortSignal.timeout(15000)
+  });
+  if (!response.ok) throw new Error("Sursa bancară a răspuns cu HTTP " + response.status + ".");
+  return response.text();
+}
+function pickRateTable(html, candidates, preferredAnchor) {
+  if (!candidates.length) return parseTextRateFallback(html);
+  if (preferredAnchor) {
+    const lower = html.toLowerCase();
+    const anchorAt = lower.indexOf(preferredAnchor.toLowerCase());
+    if (anchorAt >= 0) {
+      const after = candidates.find(item => item.index >= anchorAt);
+      if (after) return after.rates;
+    }
+  }
+  return candidates[0].rates;
+}
+function bankRateDate(html) {
+  const text = cleanRateText(html);
+  const match = text.match(/(?:pentru data|data cursului|actualizat(?:ă)? la|la data)\s*:?\s*(\d{2}[./]\d{2}[./]\d{4})/i);
+  return match ? match[1].replace(/\//g, ".") : new Date().toLocaleDateString("ro-RO", { timeZone: "Europe/Chisinau" });
+}
+async function getCommercialRates(bank, category = "branches") {
+  const sources = {
+    otp: "https://www.otpbank.md/exchange",
+    maib: "https://www.maib.md/ro/curs-valutar",
+    micb: "https://micb.md/curs-valutar/"
+  };
+  const html = await fetchRatesPage(sources[bank]);
+  const tables = parseRateTables(html);
+  const anchor = bank === "otp"
+    ? (category === "cards" ? "carduri" : "în sucursale")
+    : "";
+  const rates = pickRateTable(html, tables, anchor);
+  if (!rates.EUR || !rates.USD) {
+    throw new Error("Pagina oficială " + ({otp:"OTP Bank",maib:"maib",micb:"Moldindconbank"}[bank]) + " nu a returnat un tabel de cursuri recunoscut.");
+  }
+  return {
+    rates,
+    rateDate: bankRateDate(html),
+    fetchedAt: new Date().toISOString(),
+    categoryLabel: bank === "otp" ? (category === "cards" ? "Carduri" : "În sucursale") : "Numerar"
+  };
+}
+async function getBnmRates() {
+  const date = new Date().toLocaleDateString("ro-RO", { timeZone: "Europe/Chisinau" });
+  const url = "https://www.bnm.md/ro/official_exchange_rates?get_xml=1&date=" + encodeURIComponent(date);
+  const xml = await fetchRatesPage(url);
+  const rates = {};
+  for (const item of xml.matchAll(/<Valute\b[^>]*>([\s\S]*?)<\/Valute>/gi)) {
+    const row = item[1];
+    const code = (row.match(/<CharCode>\s*([A-Z]{3})\s*<\/CharCode>/i) || [])[1]?.toUpperCase();
+    if (!RATE_CURRENCIES.includes(code)) continue;
+    const nominal = rateNumber((row.match(/<Nominal>\s*([\d.,]+)\s*<\/Nominal>/i) || [])[1]) || 1;
+    const value = rateNumber((row.match(/<Value>\s*([\d.,]+)\s*<\/Value>/i) || [])[1]);
+    if (value) rates[code] = { buy: value / nominal, sell: value / nominal };
+  }
+  if (!rates.EUR || !rates.USD) throw new Error("BNM nu a returnat cursurile EUR și USD în format XML.");
+  return { rates, rateDate: date, fetchedAt: new Date().toISOString(), categoryLabel: "Curs oficial BNM" };
+}
+app.get("/api/otp-rates", async (req, res) => {
+  const category = req.query.category === "cards" ? "cards" : "branches";
+  try {
+    const data = await getCommercialRates("otp", category);
+    res.set("Cache-Control", "no-store");
+    res.json(data);
+  } catch (err) {
+    console.error("OTP rates error:", err.message);
+    res.status(502).json({ error: err.message || "Nu am putut prelua cursurile OTP." });
+  }
+});
+app.get("/api/bank-rates", async (req, res) => {
+  const bank = String(req.query.bank || "").toLowerCase();
+  if (!["maib", "micb", "bnm"].includes(bank)) return res.status(400).json({ error: "Banca selectată nu este acceptată." });
+  try {
+    const data = bank === "bnm" ? await getBnmRates() : await getCommercialRates(bank);
+    res.set("Cache-Control", "no-store");
+    res.json(data);
+  } catch (err) {
+    console.error(bank + " rates error:", err.message);
+    res.status(502).json({ error: err.message || "Nu am putut prelua cursurile." });
+  }
+});
+
 app.get("/api/health", (_req, res) => {
   res.json({ ok: true, aiConfigured: Boolean(API_KEY), supabaseConfigured, model: MODEL });
 });
