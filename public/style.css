@@ -155,3 +155,14 @@ table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:to
 @supports(padding:max(0px)){
   main{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
 }
+
+
+/* Calculator achitare integrat în zona de lucru */
+.calc-heading{display:flex;align-items:center;gap:14px;margin:0 0 12px;padding:10px 0}
+.calc-heading>div{min-width:0}
+.calc-heading h2{font-size:18px;margin:0;color:var(--t)}
+#calcBack{flex:none;min-height:42px;padding:9px 13px;border:1px solid var(--l);border-radius:11px;background:var(--s);color:var(--t);font-weight:700}
+#calculatorFrame{display:block;width:100%;height:calc(100dvh - 190px);min-height:820px;border:1px solid var(--l);border-radius:17px;background:#f4f5f8}
+body.calculator-active main{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+body.calculator-active{overflow:hidden}
+@media(max-width:520px){.calc-heading{align-items:flex-start;flex-direction:column;gap:8px}#calculatorFrame{height:calc(100dvh - 230px);min-height:760px;border-radius:13px}}
