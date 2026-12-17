@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calculator achitare auto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f5f8;--card:#fff;--ink:#14152b;--mute:#6a6e82;--line:#e4e6ed;--line2:#cfd2dd;--field:#f6f7fa;--accent:#ff1e3c;--accent-ink:#e30f2d;--accent-soft:#fff0f2;--accent-line:rgba(255,30,60,.24);--onacc:#fff;--navy:#171833;--warn:#b45309;--ok:#12805c;--bad:#b3001b;--res-bg:#171833;--res-due:#ff4d63;--res-ok:#3ddc97;--res-warn:#ffbf5e;--shadow:0 1px 2px rgba(20,21,43,.05),0 8px 24px rgba(20,21,43,.04);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0e1f;--card:#171930;--ink:#f1f2f8;--mute:#9b9fb8;--line:#2a2d49;--line2:#3c4066;--field:#10112a;--accent:#ff3350;--accent-ink:#ff5a72;--accent-soft:rgba(255,51,80,.12);--accent-line:rgba(255,51,80,.38);--navy:#2a2d52;--warn:#f0a34a;--ok:#4cc9a0;--bad:#ff8a95;--res-bg:#070814;--shadow:none}}
+:root[data-theme="dark"]{--bg:#0d0e1f;--card:#171930;--ink:#f1f2f8;--mute:#9b9fb8;--line:#2a2d49;--line2:#3c4066;--field:#10112a;--accent:#ff3350;--accent-ink:#ff5a72;--accent-soft:rgba(255,51,80,.12);--accent-line:rgba(255,51,80,.38);--navy:#2a2d52;--warn:#f0a34a;--ok:#4cc9a0;--bad:#ff8a95;--res-bg:#070814;--shadow:none}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Onest",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+main{max-width:520px;margin:0 auto;padding:18px 14px 0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 20px}
+h1{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:0}
+h1::before{content:"";width:36px;height:36px;flex:none;border-radius:11px;background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 17.5 12 6l7.5 11.5'/%3E%3Cpath d='M9 17.5l3-4.6 3 4.6'/%3E%3C/svg%3E") center/22px no-repeat;box-shadow:0 6px 16px rgba(255,30,60,.35)}
+h1 span::after{content:".";color:var(--accent)}
+h2{font-size:16px;margin:0 0 14px;font-weight:700;letter-spacing:-.01em}
+.cols,.col{display:flex;flex-direction:column;gap:16px}
+.col>.card:last-child{flex:0 0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px;margin-bottom:16px;box-shadow:var(--shadow)}
+.seg button{min-height:46px;border:0;border-radius:999px;background:none;color:var(--mute);font:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:background .15s,color .15s}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-selected="true"]{background:var(--accent);color:var(--onacc);box-shadow:0 6px 16px rgba(255,30,60,.3)}
+.btn{min-height:46px;padding:0 18px;border:1px solid var(--line2);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:650;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+.btn:hover{border-color:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.6;cursor:default}
+.btn.small{min-height:38px;padding:0 14px;font-size:14px}
+.btn.arm{border-color:var(--bad);color:var(--bad);background:var(--accent-soft)}
+input,select{width:100%;min-width:0;font:inherit;font-size:17px;font-weight:600;min-height:48px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background-color:var(--field);color:var(--ink);transition:border-color .15s,box-shadow .15s}
+input::placeholder{color:var(--mute);font-weight:400;opacity:.6}
+input:hover,select:hover{border-color:var(--line2)}
+input{text-align:right}
+select{-webkit-appearance:none;appearance:none;padding-right:38px;font-size:16px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236a6e82' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:14px}
+input.bad{border-color:var(--bad);box-shadow:0 0 0 3px rgba(179,0,27,.14)}
+input.need{border-color:var(--warn);box-shadow:0 0 0 3px rgba(180,83,9,.16)}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:12px;align-items:center;margin-bottom:10px}
+.row small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
+.row b{font-weight:700}
+.msg{font-size:12px;color:var(--warn);margin:-4px 0 10px;text-align:right}
+.msg.b{color:var(--bad)}
+.msg:empty{display:none}
+.mdl{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px;padding:10px 14px;border:1px solid var(--accent-line);border-radius:12px;background:var(--accent-soft)}
+.mdl[hidden]{display:none}
+.mdl span{font-size:14px;font-weight:600}
+.mdl small{display:block;font-size:12px;font-weight:400;color:var(--mute)}
+.mdl b{font-size:20px;font-weight:800;letter-spacing:-.02em;color:var(--accent-ink);text-align:right}
+.line{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--mute);margin-top:6px;padding-top:14px;border-top:1px dashed var(--line2)}
+.line b{color:var(--ink);font-size:17px;font-weight:800}
+.hint{font-size:13px;color:var(--mute);margin:10px 0 0;line-height:1.5}
+.acd-notice{margin:12px 0 0;padding:12px 14px;border:1px solid rgba(180,83,9,.35);border-radius:12px;background:rgba(180,83,9,.09);color:var(--warn);font-size:13px;font-weight:650;line-height:1.5}
+.acd-notice[hidden]{display:none!important}
+details.card{padding:0}
+details.card>summary{list-style:none;cursor:pointer;padding:18px;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:56px}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary h2{margin:0;white-space:nowrap}
+details.card>summary .mini{flex:1;font-size:12px;color:var(--mute);text-align:right}
+details.card>summary::after{content:"";flex:none;width:8px;height:8px;margin:-3px 4px 0;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .2s}
+details.card[open]>summary::after{transform:rotate(-135deg);margin-top:3px}
+details .body{padding:0 18px 18px}
+.rt{display:grid;grid-template-columns:58px 1fr 1fr;gap:8px 10px;align-items:center}
+.rt .h{font-size:12px;color:var(--mute);text-align:center;line-height:1.25;font-weight:600}
+.rt .h small{display:block;font-size:11px;font-weight:400}
+.rt .c{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;background:var(--field);border:1px solid var(--line);font-weight:800;font-size:14px}
+.rt input{padding:8px 12px;font-size:16px}
+.sp{margin-top:16px;padding-top:6px;border-top:1px solid var(--line)}
+.sp-row{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:12px;align-items:center;margin-top:10px}
+.sp-row b{font-size:14px;font-weight:700}
+.sp-row small{display:block;color:var(--mute);font-size:12px;line-height:1.3}
+.sp-row input{padding:8px 12px;font-size:16px}
+.rate-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:14px}
+.rate-tools.nocat #bankSel{grid-column:1/-1}
+.rate-tools #otpCategory[hidden]{display:none}
+#refreshOtp{grid-column:1/-1;background:var(--accent);border-color:var(--accent);color:#fff}
+#refreshOtp:hover{background:#e6112f;border-color:#e6112f;color:#fff}
+.age{font-size:12px;color:var(--mute);margin:12px 0 0;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.age.stale{color:var(--warn);font-weight:600}
+.adds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.adds .btn{padding:0 6px}
+.pay{border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px;background:var(--field)}
+.pay input,.pay select{background-color:var(--card)}
+.pay-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 48px;gap:8px}
+.pay-top.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.del{width:48px;min-height:48px;padding:0;font-size:22px;line-height:1;color:var(--bad)}
+.eq{margin-top:8px;font-size:13px;color:var(--mute)}
+.eq:empty{display:none}
+.eq span{display:block}
+.eq .eur{color:var(--ink);font-weight:700;text-align:right;font-size:15px}
+.eq .w{color:var(--warn);font-weight:600}
+.chips{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:stretch}
+.chips .l,.chips .v{padding:11px 0;border-bottom:1px solid var(--line)}
+.chips .l:nth-last-child(-n+2),.chips .v:nth-last-child(-n+2){border-bottom:0}
+.chips .l{color:var(--ink);font-size:14px}
+.chips .l small{display:block;color:var(--mute);font-size:12px}
+.chips .v{display:flex;align-items:center;justify-content:flex-end;font-weight:700;font-size:16px}
+.chips .v.na{color:var(--mute);font-weight:400}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 20px}
+.actions .btn{min-height:50px;padding:0 10px}
+#copy{background:var(--navy);border-color:var(--navy);color:#fff}
+#copy:hover{border-color:var(--accent);color:#fff}
+#exportPdf{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 8px 20px rgba(255,30,60,.32)}
+#exportPdf:hover{background:#e6112f;border-color:#e6112f;color:#fff}
+#printReport{display:none}
+@media print{
+ @page{size:A4;margin:16mm}
+ body{background:#fff!important;color:#111!important;font:12pt/1.45 Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body>*{display:none!important}
+ main{display:block!important;max-width:none!important;margin:0!important;padding:0!important}
+ main>*{display:none!important}
+ #printReport{display:block!important;color:#111!important}
+ #printReport h1{display:block;font-size:22pt;margin:0 0 5mm;padding-bottom:4mm;border-bottom:3px solid #ff1e3c}
+ #printReport h1::before{display:none}
+ #printReport h2{font-size:13pt;margin:6mm 0 2mm}
+ #printReport .pr-meta{color:#555;font-size:10pt;margin-bottom:7mm}
+ #printReport table{width:100%;border-collapse:collapse;margin:3mm 0}
+ #printReport th,#printReport td{border:1px solid #bbb;padding:7px;text-align:left}
+ #printReport th{background:#f3f3f5}
+ #printReport th:last-child,#printReport td:last-child{text-align:right}
+ #printReport .pr-total{margin-top:8mm;padding:5mm;border:2px solid #ff1e3c;color:#d3081f;font-size:17pt;font-weight:bold}
+ #printReport .pr-note{margin-top:10mm;font-size:9pt;color:#555}
+}
+.res{position:sticky;bottom:0;margin:0 -14px;background:var(--res-bg);color:#fff;border-top:3px solid var(--accent);padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px rgba(20,21,43,.18)}
+.res .lab{font-size:14px;color:rgba(255,255,255,.72)}
+.res .big{font-size:36px;font-weight:800;letter-spacing:-.03em;line-height:1.1;color:#fff}
+.res.due .big{color:var(--res-due)}.res.done .big,.res.change .big{color:var(--res-ok)}
+.stats{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.stats span{background:rgba(255,255,255,.09);border-radius:999px;padding:3px 11px;font-size:13px;color:rgba(255,255,255,.7)}
+.stats b{color:#fff;font-weight:700}
+.warnbar{margin-top:8px;font-size:13px;color:var(--res-warn);font-weight:600}
+.warnbar:empty{display:none}
+@media (max-width:859px){.cols{display:block}.col{margin-bottom:16px}}
+@media (max-width:420px){.actions{grid-template-columns:1fr 1fr}.actions #exportPdf{grid-column:1/-1;order:-1}}
+@media (min-width:860px){
+main{max-width:1100px;padding:28px 20px 0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+h1{font-size:30px}
+.res{margin:0 -20px;padding:16px 28px;display:grid;grid-template-columns:1fr 1fr;column-gap:24px;align-items:center;border-radius:22px 22px 0 0}
+.res .lab,.res .big{grid-column:1}
+.res .stats{grid-column:2;grid-row:1/span 2;justify-content:flex-end;margin-top:0}
+.res .warnbar{grid-column:1/-1}
+}
+
+/* ---- modul credit auto ---- */
+.cr [hidden]{display:none!important}
+.cr h2{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.cr-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cr-top span{font-size:14px;color:var(--mute)}
+.cr-top b{font-size:22px;font-weight:800;letter-spacing:-.01em}
+.cr-per{display:flex;justify-content:space-between;align-items:baseline;margin-top:18px}
+.cr-per span{font-size:14px;color:var(--mute)}
+.cr-per .cr-val{font-size:26px;font-weight:800;color:var(--accent-ink);line-height:1.1}
+.cr-sl{position:relative;margin-top:6px}
+input.slider{-webkit-appearance:none;appearance:none;display:block;width:100%;min-height:36px;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;text-align:left;cursor:pointer;touch-action:pan-y}
+input.slider:focus{box-shadow:none}
+input.slider::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(to right,var(--accent) calc(14px + (100% - 28px) * var(--pf,0)),var(--line) calc(14px + (100% - 28px) * var(--pf,0)))}
+input.slider::-webkit-slider-thumb{-webkit-appearance:none;box-sizing:border-box;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:var(--card);border:3px solid var(--accent);box-shadow:0 2px 8px rgba(255,30,60,.4)}
+input.slider::-moz-range-track{height:8px;border-radius:99px;background:var(--line)}
+input.slider::-moz-range-progress{height:8px;border-radius:99px;background:var(--accent)}
+input.slider::-moz-range-thumb{box-sizing:border-box;width:28px;height:28px;border-radius:50%;background:var(--card);border:3px solid var(--accent);box-shadow:0 2px 8px rgba(255,30,60,.4)}
+.cr-ticks{position:relative;height:16px;margin-top:-2px}
+.cr-ticks span{position:absolute;top:0;transform:translateX(-50%);font-size:11px;color:var(--mute)}
+.cr-rate{margin-top:16px;padding:16px 18px;border:1px solid var(--accent-line);border-radius:16px;background:var(--accent-soft)}
+.cr-rate .lab{font-size:14px;color:var(--mute)}
+.cr-rate .big{font-size:32px;font-weight:800;letter-spacing:-.03em;line-height:1.15;color:var(--accent-ink)}
+.cr-rate .sub{font-size:14px;color:var(--mute);margin-top:2px}
+.cr-rate .sub:empty{display:none}
+.cr-warn{color:var(--warn);font-weight:600}
+.cr-warn:empty{display:none}
+.cr-admin{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line2)}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+<h1><span>Calculator achitare auto</span></h1>
+<button type="button" class="btn small" id="theme" aria-label="Schimbă tema">Temă: Auto</button>
+</div>
+
+<div class="seg" role="tablist" aria-label="Mod de lucru">
+<button type="button" role="tab" id="mPay" aria-selected="true">Calcul achitare</button>
+<button type="button" role="tab" id="mNeed" aria-selected="false">Calcul necesar</button>
+</div>
+
+<div class="cols">
+<div class="col">
+
+<section class="card" id="sCar">
+<h2>Mașina</h2>
+<div class="row"><span><b>Preț</b><small>în EUR, ca în parcare</small></span><input id="price" inputmode="decimal" placeholder="0" autocomplete="off"></div>
+<p class="msg" id="m_price"></p>
+<div class="mdl" id="priceMdl" hidden><span>Echivalent în MDL<small id="mdlRate"></small></span><b id="mdlVal">—</b></div>
+<div class="row"><span><b>Trade-in</b><small>valoarea mașinii vechi, în EUR (prima rată)</small></span><input id="trade" inputmode="decimal" placeholder="0" autocomplete="off"></div>
+<p class="msg" id="m_trade"></p>
+<div class="line"><span>De achitat după trade-in</span><b id="after">—</b></div>
+</section>
+
+<details class="card" id="sRates" open>
+<summary><h2>Cursuri valutare</h2><span class="mini" id="miniRates"></span></summary>
+<div class="body">
+<div class="rt" id="rates">
+<span class="h">Valută</span><span class="h">Vânzare<small>banca vinde</small></span><span class="h">Cumpărare<small>banca cumpără</small></span>
+</div>
+<div class="sp" id="special"></div>
+<div class="age" id="age"><span id="ageTxt"></span><button type="button" class="btn small" id="ageOk" hidden>Cursurile sunt valabile azi</button></div>
+<div class="rate-tools" id="rateTools">
+<select id="bankSel" aria-label="Banca pentru actualizarea cursurilor"><option value="otp">OTP Bank</option><option value="maib">maib</option><option value="micb">Moldindconbank</option><option value="bnm">BNM (curs oficial)</option></select>
+<select id="otpCategory" aria-label="Categoria cursurilor OTP"><option value="branches">OTP – În sucursale</option><option value="cards">OTP – Carduri</option></select>
+<button type="button" class="btn" id="refreshOtp">Actualizează cursurile</button>
+</div>
+<p class="hint" id="otpStatus" role="status">Alege banca și apasă „Actualizează cursurile”. Actualizarea live pentru OTP, maib, Moldindconbank și BNM necesită serviciul local pornit (fișierul server.js).</p>
+<p class="hint">Cursurile sunt din punctul de vedere al băncii. <b>Cumpărare</b> = cursul mic, la care banca preia valuta clientului (USD/GBP/RON → MDL). <b>Vânzare</b> = cursul mare, la care clientul cumpără EUR cu MDL. Formula: <b>valută × curs cumpărare ÷ curs EUR vânzare = EUR</b>. La restituire în MDL se folosește EUR – cumpărare.</p>
+</div>
+</details>
+
+
+<section class="card cr" id="sCredit">
+<h2 id="crTitle">Calculator credit auto</h2>
+<p class="hint" id="crMsg" style="margin:0"></p>
+<div id="crBody" hidden>
+<div class="cr-top"><span>Suma creditului</span><b id="crAmt">—</b></div>
+<div class="cr-per"><span>Perioada de creditare</span><span class="cr-val" id="crVal">—</span></div>
+<div class="cr-sl"><input type="range" class="slider" id="crMonths" min="6" max="60" step="6" value="36" aria-label="Perioada creditului, în luni"><div class="cr-ticks" id="crTicks" aria-hidden="true"></div></div>
+<div class="cr-rate" aria-live="polite"><div class="lab">Rata lunară estimativă</div><div class="big" id="crPay">—</div><div class="sub" id="crMdl"></div></div>
+<p class="hint cr-warn" id="crWarn"></p>
+<p class="hint">Rata este estimativă și poate varia în funcție de condițiile companiei de finanțare.</p>
+</div>
+<div class="cr-admin" id="crAdmin" hidden>
+<div class="sp-row" style="margin-top:0"><span><b>Parametru intern de finanțare</b><small>% anual · nu se afișează clientului · gol = nesetat</small></span><input id="crRateIn" inputmode="decimal" placeholder="ex. 15" autocomplete="off" aria-label="Procent anual de finanțare"></div>
+<p class="msg" id="m_crRate"></p>
+<p class="hint" id="crAdminInfo"></p>
+<button type="button" class="btn small" id="crAdminClose" style="margin-top:8px">Ascunde parametrul</button>
+</div>
+</section>
+</div>
+<div class="col">
+
+<section class="card" id="sPay">
+<h2>Ce a achitat clientul</h2>
+<div class="adds" id="adds"></div>
+<div id="pays"></div>
+<p class="hint" id="paysEmpty">Nicio plată adăugată. Apasă un buton de mai sus pentru a adăuga o plată.</p>
+<div class="line"><span>Total achitat</span><b id="paidTot">—</b></div>
+<div class="line"><span>Total achitat în MDL (cu trade-in)</span><b id="paidMdl">—</b></div>
+<div class="line"><span>Suma contractului în MDL</span><b id="contractMdl">—</b></div>
+<button type="button" class="btn small" id="clearPays" style="margin-top:8px">Șterge plățile</button>
+</section>
+
+<section class="card" id="sAvail" hidden>
+<h2>Suma disponibilă a clientului</h2>
+<div class="pay-top two"><select id="availType" aria-label="Valuta sumei disponibile"></select><input id="avail" inputmode="decimal" placeholder="0,00" autocomplete="off" aria-label="Suma disponibilă"></div>
+<p class="msg" id="m_avail" style="margin-top:6px"></p>
+<div class="eq" id="availEq"></div>
+</section>
+
+<section class="card" id="sNeed" hidden>
+<h2 id="needTitle">Restul, în alte valute</h2>
+<div class="chips" id="chips"></div>
+<p class="hint" id="needHint"></p>
+<p class="acd-notice" id="acdNotice" role="alert" aria-live="polite" hidden></p>
+</section>
+
+
+
+
+</div>
+</div>
+
+<div class="actions">
+<button type="button" class="btn" id="copy">Copiază rezumatul</button>
+<button type="button" class="btn" id="exportPdf">Exportă / Printează PDF</button>
+<button type="button" class="btn" id="reset">Resetează</button>
+</div>
+
+<div class="res due" id="res" aria-live="polite">
+<div class="lab" id="lab">Introdu prețul mașinii</div>
+<div class="big" id="big">—</div>
+<div class="stats" id="stats"></div>
+<div class="warnbar" id="warnbar"></div>
+</div>
+<section id="printReport" aria-hidden="true"></section>
+</main>
+
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+var fmt=new Intl.NumberFormat('ro-RO',{minimumFractionDigits:2,maximumFractionDigits:2});
+var fmtR=new Intl.NumberFormat('ro-RO',{minimumFractionDigits:2,maximumFractionDigits:4});
+function r2(x){var s=x<0?-1:1;x=Math.abs(x);return s*Math.round(x*100+1e-7)/100}
+function c2(x){return Math.ceil(x*100-1e-7)/100}
+
+/* ---------- configurare ---------- */
+// [id, nume, vânzare (banca vinde, curs mare), cumpărare (banca cumpără, curs mic)]
+var CUR=[['eur','EUR','20.26','20.08'],['usd','USD','18.74','18.45'],['gbp','GBP','',''],['ron','RON','','']];
+var SPEC=[
+ ['eurb','EUR bancă','Opțional: curs distinct pentru MDL depuși la bancă. Gol = se folosește EUR – vânzare.',''],
+ ['pj','PJ','Transfer în MDL de pe card: MDL ÷ PJ = EUR.','20.27'],
+ ['acd','ACD','Suma necesară pentru cererea de credit: EUR × ACD = MDL.','20.36']];
+var TYPES=[
+ {id:'eur',lab:'EUR numerar',short:'EUR',long:'EUR numerar',cur:'EUR'},
+ {id:'mdlb',lab:'MDL – bancă',short:'MDL bancă',long:'MDL depus la bancă',cur:'MDL'},
+ {id:'mdlp',lab:'MDL – card (PJ)',short:'MDL card',long:'MDL transfer de pe card (PJ)',cur:'MDL'},
+ {id:'usd',lab:'USD',short:'USD',long:'USD',cur:'USD'},
+ {id:'gbp',lab:'GBP',short:'GBP',long:'GBP',cur:'GBP'},
+ {id:'ron',lab:'RON',short:'RON',long:'RON',cur:'RON'}];
+var T={};TYPES.forEach(function(t){T[t.id]=t});
+/* ---- configurare credit auto (ADMIN) ----
+   defaultAnnualPct = procentul anual intern de finanțare, ex. 18 (null = nesetat).
+   Nu se afișează niciodată clientului. Se poate schimba și din panoul ascuns:
+   3 click-uri / atingeri rapide pe titlul „Calculator credit auto”.
+   Valoarea introdusă în panou (salvată în browser) are prioritate față de cea din cod. */
+var CREDIT_CFG={defaultAnnualPct:null,minMonths:6,maxMonths:60,stepMonths:6,defaultMonths:36};
+var KD='calc-achitare-3-data',KR='calc-achitare-3-rates',KT='calc-achitare-3-theme',KC='calc-achitare-3-credit';
+var S={mode:'pay',pays:[],next:1,ts:null,theme:'auto'};
+var RATE_IDS=[];
+
+/* ---------- construire interfață ---------- */
+var rt=$('rates');
+CUR.forEach(function(x){
+ var c=document.createElement('b');c.className='c';c.textContent=x[1];rt.appendChild(c);
+ [['sell',x[2],'vânzare'],['buy',x[3],'cumpărare']].forEach(function(f){
+  var i=document.createElement('input');i.id='r_'+x[0]+'_'+f[0];i.setAttribute('inputmode','decimal');i.placeholder='0,00';i.value=f[1];i.autocomplete='off';
+  i.setAttribute('aria-label',x[1]+' – '+f[2]);rt.appendChild(i);RATE_IDS.push(i.id);
+ });
+});
+SPEC.forEach(function(x){
+ var d=document.createElement('div');d.className='sp-row';
+ d.innerHTML='<span><b>'+x[1]+'</b><small>'+x[2]+'</small></span><input id="r_'+x[0]+'" inputmode="decimal" placeholder="0,00" value="'+x[3]+'" autocomplete="off" aria-label="Curs '+x[1]+'">';
+ $('special').appendChild(d);RATE_IDS.push('r_'+x[0]);
+});
+var adds=$('adds'),sel=$('availType');
+TYPES.forEach(function(t){
+ var b=document.createElement('button');b.type='button';b.className='btn small';b.textContent='+ '+t.short;b.dataset.type=t.id;adds.appendChild(b);
+ var o=document.createElement('option');o.value=t.id;o.textContent=t.lab;sel.appendChild(o);
+});
+
+/* ---------- citire numere ---------- */
+function parse(str){
+ var s=String(str==null?'':str).replace(/[\s\u00a0]/g,'');
+ if(!s)return{v:0,empty:true};
+ if(!/^[\d.,]+$/.test(s)||!/\d/.test(s))return{v:0,bad:true};
+ var c=(s.match(/,/g)||[]).length,d=(s.match(/\./g)||[]).length,ambig=false,t;
+ if(c&&d){
+  var dec=Math.max(s.lastIndexOf(','),s.lastIndexOf('.'));
+  var ip=s.slice(0,dec).replace(/[.,]/g,''),fp=s.slice(dec+1);
+  if(/[.,]/.test(fp))return{v:0,bad:true};
+  t=ip+'.'+fp;
+ }else if(c+d>1){
+  var parts=s.split(c?',':'.');
+  if(!parts.slice(1).every(function(p){return p.length===3}))return{v:0,bad:true};
+  t=parts.join('');
+ }else if(c+d===1){
+  var pp=s.split(c?',':'.');
+  if(pp[1].length===3&&parseInt(pp[0],10)>0)ambig=true;
+  t=pp[0]+'.'+pp[1];
+ }else t=s;
+ var v=parseFloat(t);
+ if(!isFinite(v))return{v:0,bad:true};
+ return{v:v,ambig:ambig};
+}
+function r(k){var p=parse($('r_'+k).value);return p.bad||p.v<=0?0:p.v}
+function rname(id){
+ var m=id.match(/^([a-z]+)_(buy|sell)$/);
+ if(m)return m[1].toUpperCase()+' – '+(m[2]==='buy'?'cumpărare':'vânzare');
+ return {pj:'PJ',eurb:'EUR bancă',acd:'ACD'}[id]||id;
+}
+
+/* ---------- conversii (inima calculatorului) ---------- */
+function miss(o,id){o.ok=false;o.miss.push(id)}
+function conv(type,a){
+ var o={ok:true,miss:[],eur:0};
+ if(type==='eur'){o.eur=r2(a);return o}
+ if(type==='mdlb'){
+  var eb=r('eurb'),es=r('eur_sell'),rate=eb||es;
+  if(!rate){miss(o,'eur_sell');return o}
+  o.mdl=a;o.rate=rate;o.rateName=eb?'EUR bancă':'EUR – vânzare';o.eur=r2(a/rate);return o;
+ }
+ if(type==='mdlp'){
+  var pj=r('pj');
+  if(!pj){miss(o,'pj');return o}
+  o.mdl=a;o.rate=pj;o.rateName='PJ';o.eur=r2(a/pj);return o;
+ }
+ var b=r(type+'_buy'),s=r('eur_sell');
+ if(!b)miss(o,type+'_buy');
+ if(!s)miss(o,'eur_sell');
+ if(!o.ok)return o;
+ o.buy=b;o.sell=s;o.mdl=r2(a*b);o.eur=r2(o.mdl/s);
+ return o;
+}
+// cât trebuie adus (în valuta respectivă) ca să acopere restul R, în EUR
+function needFor(type,R){
+ var c=conv(type,1);
+ if(!c.ok)return{ok:false,miss:c.miss};
+ var g=type==='mdlb'||type==='mdlp'?R*c.rate:R*c.sell/c.buy;
+ var x=c2(g),n=0;
+ while(conv(type,x).eur<R-1e-9&&n++<200)x=r2(x+0.01);
+ return{ok:true,val:x,c:c};
+}
+
+/* ---------- afișare ---------- */
+function eqHTML(type,c,pa){
+ var h='';
+ if(pa&&pa.ambig)h+='<span class="w">Citit ca '+fmt.format(pa.v)+' (virgula/punctul = zecimale; pentru mii folosește spațiu)</span>';
+ if(type==='eur')return h+'<span class="eur">= '+fmt.format(c.eur)+' EUR</span>';
+ if(c.buy)return h+'<span>Curs '+T[type].cur+' – cumpărare: '+fmtR.format(c.buy)+' → '+fmt.format(c.mdl)+' MDL</span><span>Curs EUR – vânzare: '+fmtR.format(c.sell)+'</span><span class="eur">= '+fmt.format(c.eur)+' EUR</span>';
+ return h+'<span>Curs '+c.rateName+': '+fmtR.format(c.rate)+'</span><span class="eur">= '+fmt.format(c.eur)+' EUR</span>';
+}
+function lineText(type,v,c){
+ var t=T[type];
+ if(type==='eur')return t.long+': '+fmt.format(v)+' EUR';
+ if(c.buy)return t.long+': '+fmt.format(v)+' '+t.cur+' × '+fmtR.format(c.buy)+' = '+fmt.format(c.mdl)+' MDL ÷ '+fmtR.format(c.sell)+' = '+fmt.format(c.eur)+' EUR';
+ return t.long+': '+fmt.format(v)+' MDL ÷ '+fmtR.format(c.rate)+' ('+c.rateName+') = '+fmt.format(c.eur)+' EUR';
+}
+function esc(s){return String(s).replace(/[&<>]/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[m]})}
+
+function renderPays(){
+ var box=$('pays');box.innerHTML='';
+ S.pays.forEach(function(p){
+  var d=document.createElement('div');d.className='pay';d.dataset.id=p.id;
+  var opts=TYPES.map(function(t){return '<option value="'+t.id+'"'+(t.id===p.type?' selected':'')+'>'+t.lab+'</option>'}).join('');
+  d.innerHTML='<div class="pay-top"><select aria-label="Valuta sau tipul plății">'+opts+'</select><input class="amt" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Suma plătită"><button type="button" class="btn del" aria-label="Șterge plata">×</button></div><div class="eq"></div>';
+  d.querySelector('.amt').value=p.amt;
+  box.appendChild(d);
+ });
+ $('paysEmpty').hidden=S.pays.length>0;
+}
+function findPay(el){var d=el.closest('.pay');if(!d)return null;var id=+d.dataset.id;for(var i=0;i<S.pays.length;i++)if(S.pays[i].id===id)return S.pays[i];return null}
+
+function ageInfo(){
+ if(!S.ts)return{stale:true,txt:'⚠ Cursuri neactualizate – verifică-le și actualizează-le.'};
+ var d=new Date(S.ts);
+ if(d.toDateString()===new Date().toDateString())return{stale:false,txt:'Cursuri actualizate azi la '+d.toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'})};
+ return{stale:true,txt:'⚠ Cursurile sunt din '+d.toLocaleDateString('ro-RO')+' – actualizează-le.'};
+}
+
+var LAST={};
+function calc(){
+ var bad=false,missing={},incomplete=false,paid=0,paidMdl=0,paidMdlOk=true;
+ RATE_IDS.forEach(function(id){var el=$(id),p=parse(el.value);el.classList.remove('need');el.classList.toggle('bad',!!p.bad);if(p.bad)bad=true});
+ function amt(el,msgId){
+  var p=parse(el.value);el.classList.toggle('bad',!!p.bad);el.setAttribute('aria-invalid',p.bad?'true':'false');
+  if(p.bad)bad=true;
+  var m=$(msgId);
+  if(m){m.className='msg'+(p.bad?' b':'');m.textContent=p.bad?'Valoare invalidă – folosește doar cifre, virgulă sau punct.':(p.ambig?'Citit ca '+fmt.format(p.v)+' (virgula/punctul = zecimale; pentru mii folosește spațiu).':'')}
+  return p;
+ }
+ var pP=amt($('price'),'m_price'),pT=amt($('trade'),'m_trade');
+ var P=pP.v,Tr=pT.v,tradeOver=P>0&&Tr>P;
+ if(tradeOver){var mt=$('m_trade');if(!mt.textContent){mt.className='msg';mt.textContent='Trade-in-ul depășește prețul mașinii.'}}
+ $('after').textContent=P?fmt.format(P-Tr)+' EUR':'—';
+ var mdlR=r('eur_sell');$('priceMdl').hidden=!P;
+ if(P){if(mdlR){$('mdlVal').textContent=fmt.format(r2(P*mdlR))+' MDL';$('mdlRate').textContent='curs EUR vânzare: '+fmtR.format(mdlR)}else{$('mdlVal').textContent='—';$('mdlRate').textContent='introdu cursul EUR – vânzare'}}
+
+ LAST.lines=[];
+ if(S.mode==='pay'){
+  var eurSellForMdl=r('eur_sell');
+  if(Tr){if(eurSellForMdl)paidMdl+=Tr*eurSellForMdl;else paidMdlOk=false;}
+  var rows=$('pays').children;
+  S.pays.forEach(function(p,i){
+   var el=rows[i],inp=el.querySelector('.amt'),eq=el.querySelector('.eq');
+   var pa=amt(inp,'');
+   if(pa.bad){incomplete=true;eq.innerHTML='<span class="w">Valoare invalidă</span>';return}
+   if(!pa.v){eq.innerHTML='';return}
+   var c=conv(p.type,pa.v);
+   if(!c.ok){incomplete=true;c.miss.forEach(function(m){missing[m]=1});eq.innerHTML='<span class="w">⚠ Introdu cursul: '+c.miss.map(rname).join(', ')+'</span>';return}
+   paid+=c.eur;
+   if(p.type==='eur'){if(eurSellForMdl)paidMdl+=pa.v*eurSellForMdl;else paidMdlOk=false;}
+   else if(p.type==='mdlb'||p.type==='mdlp')paidMdl+=pa.v;
+   else if(c.mdl!=null)paidMdl+=c.mdl;else paidMdlOk=false;
+   eq.innerHTML=eqHTML(p.type,c,pa);LAST.lines.push((LAST.lines.length+1)+'. '+lineText(p.type,pa.v,c));
+  });
+  $('paidTot').textContent=S.pays.length?fmt.format(r2(paid))+' EUR':'—';
+ }else{
+  var pa=amt($('avail'),'m_avail'),type=$('availType').value,eq=$('availEq');
+  eq.innerHTML='';
+  if(pa.bad)incomplete=true;
+  else if(pa.v){
+   var c=conv(type,pa.v);
+   if(!c.ok){incomplete=true;c.miss.forEach(function(m){missing[m]=1});eq.innerHTML='<span class="w">⚠ Introdu cursul: '+c.miss.map(rname).join(', ')+'</span>'}
+   else{paid=c.eur;if(type==='eur'){var esAvail=r('eur_sell');if(esAvail)paidMdl=pa.v*esAvail;else paidMdlOk=false;}else if(type==='mdlb'||type==='mdlp')paidMdl=pa.v;else if(c.mdl!=null)paidMdl=c.mdl;else paidMdlOk=false;eq.innerHTML=eqHTML(type,c,null);LAST.lines.push('Disponibil – '+lineText(type,pa.v,c))}
+  }
+ }
+ paid=r2(paid);
+ paidMdl=r2(paidMdl);
+ var contractRate=r('eur_sell');
+ $('paidMdl').textContent=paidMdlOk?(S.mode==='pay'&&(S.pays.length||Tr)?fmt.format(paidMdl)+' MDL':(S.mode==='need'&&paid?fmt.format(paidMdl)+' MDL':'—')):'— (lipsește EUR – vânzare)';
+ $('contractMdl').textContent=contractRate&&P?fmt.format(r2(P*contractRate))+' MDL':'— (introdu cursul EUR – vânzare)';
+ var missIds=Object.keys(missing);
+ missIds.forEach(function(id){var el=$('r_'+id);if(el)el.classList.add('need')});
+
+ var rem=r2(P-Tr-paid);
+ var res=$('res'),lab=$('lab'),big=$('big');
+ var paidLab=S.mode==='pay'?'Achitat':'Disponibil';
+ var st='';
+ function stat(l,v){st+='<span>'+l+' <b>'+fmt.format(v)+' EUR</b></span>'}
+ var warn=[];
+ if(bad)warn.push('⚠ Verifică câmpurile marcate cu roșu.');
+ if(missIds.length)warn.push('⚠ Calcul incomplet – lipsesc cursuri: '+missIds.map(rname).join(', ')+'.');
+ $('warnbar').textContent=warn.join(' ');
+ if(!P){
+  $('paidMdl').textContent='—';$('contractMdl').textContent='—';
+  res.className='res due';lab.textContent='Introdu prețul mașinii';big.textContent='—';$('stats').innerHTML='';
+  LAST.P=0;renderNeed(0,0);refreshRates();save();creditUpdate(0,0,false);return;
+ }
+ stat('Preț',P);stat('Trade-in',Tr);stat(paidLab,paid);
+ if(rem<-0.004)stat('Surplus',-rem);
+ $('stats').innerHTML=st;
+ if(rem>0.004){
+  res.className='res due';
+  lab.textContent=(S.mode==='pay'?(Tr?'Rest de achitat (după trade-in)':'Rest de achitat'):'Mai are nevoie de')+(incomplete?' – incomplet':'');
+  big.textContent=fmt.format(rem)+' EUR';
+ }else if(rem<-0.004){
+  res.className='res change';lab.textContent='Surplus – de returnat clientului';big.textContent=fmt.format(-rem)+' EUR';
+ }else{
+  res.className='res done';lab.textContent='Achitat integral';big.textContent='0,00 EUR';
+ }
+ LAST.P=P;LAST.Tr=Tr;LAST.paid=paid;LAST.paidMdl=paidMdlOk?paidMdl:null;LAST.contractMdl=contractRate&&P?r2(P*contractRate):null;LAST.rem=rem;LAST.paidLab=paidLab;LAST.incomplete=incomplete;
+ var tradeMdl=Tr&&contractRate?r2(Tr*contractRate):(Tr?null:0);
+ var paymentsMdl=paidMdlOk&&tradeMdl!==null?r2(paidMdl-tradeMdl):null;
+ var acdRate=r('acd'),acdMdl=rem>0.004&&acdRate?c2(rem*acdRate):(rem<=0.004?0:null);
+ var contractTotal=(S.mode==='pay'&&!incomplete&&paymentsMdl!==null&&tradeMdl!==null&&acdMdl!==null)?r2(paymentsMdl+tradeMdl+acdMdl):null;
+ LAST.paymentsMdl=paymentsMdl;LAST.tradeMdl=tradeMdl;LAST.acdMdl=acdMdl;LAST.contractTotalMdl=contractTotal;
+ renderNeed(rem,P);refreshRates();save();creditUpdate(P,rem,bad||incomplete);
+}
+
+function renderNeed(rem,P){
+ var box=$('chips'),sec=$('sNeed'),title=$('needTitle'),hint=$('needHint');
+ box.innerHTML='';LAST.need=[];
+ if(!P){sec.hidden=true;$('acdNotice').hidden=true;return}
+ sec.hidden=false;
+ function add(l,small,v,na,txt){
+  var a=document.createElement('span'),b=document.createElement('span');
+  a.className='l';a.innerHTML=esc(l)+(small?'<small>'+esc(small)+'</small>':'');
+  b.className='v'+(na?' na':'');b.textContent=v;box.appendChild(a);box.appendChild(b);
+  if(!na)LAST.need.push(txt||(l+': '+v));
+ }
+ if(rem>0.004){
+  title.textContent=S.mode==='need'?'Necesar pentru achitarea diferenței':'Restul, în alte valute';
+  add('EUR numerar','',fmt.format(rem)+' EUR');
+  ['mdlb','mdlp'].forEach(function(t){
+   var n=needFor(t,rem);
+   if(n.ok)add(T[t].long,'curs '+n.c.rateName+' '+fmtR.format(n.c.rate),fmt.format(n.val)+' MDL');
+   else add(T[t].long,'lipsește: '+n.miss.map(rname).join(', '),'—',true);
+  });
+  var a=r('acd'),acdAmount=a?c2(rem*a):0;
+  if(a)add('MDL pentru cerere de credit (ACD)','curs ACD '+fmtR.format(a),fmt.format(acdAmount)+' MDL');
+  else add('MDL pentru cerere de credit (ACD)','lipsește: ACD','—',true);
+  var selectedBank=$('bankSel').value;
+  var threshold=selectedBank==='otp'?500000:((selectedBank==='maib'||selectedBank==='micb')?200000:0);
+  var bankLabel=selectedBank==='otp'?'OTP Bank':(selectedBank==='maib'?'maib':'Moldindconbank');
+  var notice=$('acdNotice');
+  if(a&&threshold&&acdAmount>threshold){
+   notice.hidden=false;
+   notice.textContent='Atenție: suma ACD estimată este '+fmt.format(acdAmount)+' MDL. Pentru creditare la '+bankLabel+', la sume ce depășesc '+fmt.format(threshold)+' MDL este necesară prezentarea documentelor care confirmă proveniența banilor.';
+  }else{
+   notice.hidden=true;notice.textContent='';
+  }
+  ['usd','gbp','ron'].forEach(function(t){
+   var n=needFor(t,rem);
+   if(n.ok)add(t.toUpperCase(),'curs '+fmtR.format(n.c.buy)+' (cumpărare) → EUR '+fmtR.format(n.c.sell)+' (vânzare)',fmt.format(n.val)+' '+t.toUpperCase());
+   else add(t.toUpperCase(),'lipsește: '+n.miss.map(rname).join(', '),'—',true);
+  });
+  hint.textContent='Sumele sunt rotunjite în sus la 0,01, ca plata să acopere complet restul.';
+ }else if(rem<-0.004){
+  $('acdNotice').hidden=true;
+  var sp=-rem;
+  title.textContent='Surplus de returnat';
+  add('EUR','',fmt.format(sp)+' EUR');
+  var eb=r('eur_buy');
+  if(eb)add('MDL (dacă se returnează în lei)','la EUR – cumpărare '+fmtR.format(eb),fmt.format(r2(sp*eb))+' MDL');
+  else add('MDL (dacă se returnează în lei)','lipsește: EUR – cumpărare','—',true);
+  hint.textContent='';
+ }else{
+  $('acdNotice').hidden=true;
+  title.textContent='Restul, în alte valute';
+  var p=document.createElement('p');p.className='hint';p.textContent='Nimic de achitat.';box.style.display='block';box.appendChild(p);hint.textContent='';
+  return;
+ }
+ box.style.display='';
+}
+
+function refreshRates(){
+ var a=ageInfo();
+ $('ageTxt').textContent=a.txt;$('age').className='age'+(a.stale?' stale':'');$('ageOk').hidden=!a.stale;
+ var parts=CUR.map(function(x){
+  var s=r(x[0]+'_sell'),b=r(x[0]+'_buy');
+  return (s||b)?x[1]+' '+(s?fmtR.format(s):'—')+' / '+(b?fmtR.format(b):'—'):'';
+ }).filter(Boolean);
+ $('miniRates').textContent=(a.stale?'⚠ ':'')+parts.join(' · ');
+}
+
+/* ---------- salvare ---------- */
+function save(){
+ try{
+  localStorage.setItem(KD,JSON.stringify({mode:S.mode,price:$('price').value,trade:$('trade').value,avail:$('avail').value,availType:$('availType').value,pays:S.pays.map(function(p){return{type:p.type,amt:p.amt}}),open:$('sRates').open}));
+  var o={ts:S.ts};RATE_IDS.forEach(function(id){o[id]=$(id).value});
+  localStorage.setItem(KR,JSON.stringify(o));
+ }catch(e){}
+}
+function load(){
+ try{
+  var o=JSON.parse(localStorage.getItem(KR)||'null');
+  if(o){RATE_IDS.forEach(function(id){if(typeof o[id]==='string')$(id).value=o[id]});S.ts=o.ts||null}
+ }catch(e){}
+ try{
+  var d=JSON.parse(localStorage.getItem(KD)||'null');
+  if(d){
+   if(d.mode==='need')S.mode='need';
+   $('price').value=d.price||'';$('trade').value=d.trade||'';$('avail').value=d.avail||'';
+   if(d.availType&&T[d.availType])$('availType').value=d.availType;
+   (d.pays||[]).forEach(function(p){if(T[p.type])S.pays.push({id:S.next++,type:p.type,amt:p.amt||''})});
+   if(d.open===false)$('sRates').open=false;
+  }
+ }catch(e){}
+ try{S.theme=localStorage.getItem(KT)||'auto'}catch(e){}
+}
+
+/* ---------- calculator credit auto ---------- */
+var CR={months:CREDIT_CFG.defaultMonths,rateStr:'',ctx:{P:0,rem:0,blocked:false}};
+(function(){
+ var sl=$('crMonths'),tk=$('crTicks'),n=(CREDIT_CFG.maxMonths-CREDIT_CFG.minMonths)/CREDIT_CFG.stepMonths;
+ sl.min=CREDIT_CFG.minMonths;sl.max=CREDIT_CFG.maxMonths;sl.step=CREDIT_CFG.stepMonths;
+ for(var i=0;i<=n;i++){var s=document.createElement('span');s.textContent=CREDIT_CFG.minMonths+i*CREDIT_CFG.stepMonths;s.style.left='calc(14px + (100% - 28px) * '+(i/n)+')';tk.appendChild(s)}
+})();
+function validMonths(m){return m>=CREDIT_CFG.minMonths&&m<=CREDIT_CFG.maxMonths&&(m-CREDIT_CFG.minMonths)%CREDIT_CFG.stepMonths===0}
+// procent anual valid (0–100) sau null dacă lipsește / e invalid
+function creditPct(){
+ if(CR.rateStr.trim()!==''){var p=parse(CR.rateStr);return(p.bad||p.v<0||p.v>100)?null:p.v}
+ var d=CREDIT_CFG.defaultAnnualPct;
+ return(typeof d==='number'&&isFinite(d)&&d>=0&&d<=100)?d:null;
+}
+// rată lunară egală (anuitate): P·i / (1 − (1+i)^−n), i = procent anual / 12
+function annuity(P,pct,n){var i=pct/1200;return i===0?P/n:P*i/(1-Math.pow(1+i,-n))}
+function creditUpdate(P,rem,blocked){CR.ctx={P:P,rem:rem,blocked:blocked};renderCredit()}
+function renderCredit(){
+ var c=CR.ctx,ok=false,text='';
+ if(!c.P)text='Introdu prețul mașinii – suma creditului se completează automat din restul de achitat.';
+ else if(c.blocked)text='Calcul incomplet – completează cursurile sau corectează câmpurile marcate; suma creditului se va completa automat.';
+ else if(c.rem<=0.004)text='Nu rămâne nimic de achitat – creditul nu este necesar.';
+ else ok=true;
+ $('crMsg').textContent=text;$('crMsg').hidden=ok;$('crBody').hidden=!ok;
+ if(!ok)return;
+ var n=CR.months,amt=c.rem,pct=creditPct(),sl=$('crMonths');
+ sl.value=n;sl.style.setProperty('--pf',(n-CREDIT_CFG.minMonths)/(CREDIT_CFG.maxMonths-CREDIT_CFG.minMonths));sl.setAttribute('aria-valuetext',n+' luni');
+ $('crAmt').textContent=fmt.format(amt)+' EUR';
+ $('crVal').textContent=n+' luni';
+ if(pct===null){
+  $('crPay').textContent='—';$('crMdl').textContent='';
+  $('crWarn').textContent='Rata nu poate fi calculată: parametrul de finanțare nu este setat.';
+ }else{
+  var pay=r2(annuity(amt,pct,n)),es=r('eur_sell');
+  $('crPay').textContent=fmt.format(pay)+' EUR';
+  $('crMdl').textContent=es?'≈ '+fmt.format(r2(pay*es))+' MDL · curs EUR vânzare '+fmtR.format(es):'';
+  $('crWarn').textContent='';
+ }
+}
+function renderCreditAdmin(){
+ var inp=$('crRateIn'),p=parse(inp.value),badv=!!p.bad||(!p.empty&&(p.v<0||p.v>100)),pct=creditPct();
+ inp.classList.toggle('bad',badv);
+ $('m_crRate').className='msg'+(badv?' b':'');
+ $('m_crRate').textContent=badv?'Valoare invalidă – folosește un număr între 0 și 100 (virgulă sau punct pentru zecimale).':'';
+ $('crAdminInfo').textContent=(pct===null?'Parametru nesetat – rata lunară nu se afișează.':'Activ: '+fmtR.format(pct)+' % pe an.')+' Se salvează automat în acest browser. Valoare implicită permanentă: CREDIT_CFG.defaultAnnualPct în cod.';
+}
+function saveCredit(){try{localStorage.setItem(KC,JSON.stringify({months:CR.months,rate:CR.rateStr}))}catch(e){}}
+function loadCredit(){
+ try{
+  var d=JSON.parse(localStorage.getItem(KC)||'null');
+  if(d){
+   if(validMonths(+d.months))CR.months=+d.months;
+   if(typeof d.rate==='string')CR.rateStr=d.rate;
+  }
+ }catch(e){}
+ $('crRateIn').value=CR.rateStr;renderCreditAdmin();
+}
+$('crMonths').addEventListener('input',function(e){
+ e.stopPropagation();var v=+this.value;if(validMonths(v))CR.months=v;saveCredit();renderCredit();
+});
+$('crRateIn').addEventListener('input',function(e){
+ e.stopPropagation();CR.rateStr=this.value;saveCredit();renderCreditAdmin();renderCredit();
+});
+var crTapN=0,crTapT=0;
+$('crTitle').addEventListener('click',function(){
+ var now=Date.now();crTapN=now-crTapT<700?crTapN+1:1;crTapT=now;
+ if(crTapN>=3){crTapN=0;var a=$('crAdmin');a.hidden=!a.hidden;if(!a.hidden)$('crRateIn').focus()}
+});
+$('crAdminClose').onclick=function(){$('crAdmin').hidden=true};
+
+/* ---------- moduri, teme, acțiuni ---------- */
+function setMode(m){
+ S.mode=m;
+ $('mPay').setAttribute('aria-selected',m==='pay');$('mNeed').setAttribute('aria-selected',m==='need');
+ $('sPay').hidden=m!=='pay';$('sAvail').hidden=m!=='need';
+ calc();
+}
+function applyTheme(){
+ var h=document.documentElement;
+ if(S.theme==='auto')h.removeAttribute('data-theme');else h.setAttribute('data-theme',S.theme);
+ $('theme').textContent='Temă: '+{auto:'Auto',light:'Luminoasă',dark:'Întunecată'}[S.theme];
+}
+$('theme').onclick=function(){
+ S.theme={auto:'light',light:'dark',dark:'auto'}[S.theme]||'auto';
+ try{localStorage.setItem(KT,S.theme)}catch(e){}
+ applyTheme();
+};
+$('mPay').onclick=function(){setMode('pay')};
+$('mNeed').onclick=function(){setMode('need')};
+$('sRates').addEventListener('toggle',save);
+$('ageOk').onclick=function(){S.ts=Date.now();calc()};
+
+$('adds').addEventListener('click',function(e){
+ var b=e.target.closest('button');if(!b)return;
+ S.pays.push({id:S.next++,type:b.dataset.type,amt:''});
+ renderPays();calc();
+ var l=$('pays').querySelectorAll('.amt');if(l.length)l[l.length-1].focus();
+});
+$('pays').addEventListener('click',function(e){
+ var b=e.target.closest('.del');if(!b)return;
+ var p=findPay(b);if(!p)return;
+ S.pays=S.pays.filter(function(x){return x!==p});
+ renderPays();calc();
+});
+document.addEventListener('input',function(e){
+ var t=e.target;if(t.tagName!=='INPUT')return;
+ if(t.classList.contains('amt')){var p=findPay(t);if(p)p.amt=t.value}
+ else if(t.id.indexOf('r_')===0)S.ts=Date.now();
+ calc();
+});
+document.addEventListener('change',function(e){
+ var t=e.target;if(t.tagName!=='SELECT')return;
+ if(t.id!=='availType'){var p=findPay(t);if(p)p.type=t.value}
+ calc();
+});
+$('clearPays').onclick=function(){S.pays=[];renderPays();calc()};
+
+var armT=0;
+function disarm(){clearTimeout(armT);armT=0;var b=$('reset');b.textContent='Resetează calculatorul';b.classList.remove('arm')}
+$('reset').onclick=function(){
+ var b=$('reset');
+ if(!armT){b.textContent='Apasă din nou pentru confirmare';b.classList.add('arm');armT=setTimeout(disarm,3000);return}
+ disarm();
+ $('price').value='';$('trade').value='';$('avail').value='';S.pays=[];renderPays();calc();
+};
+
+function copyText(t,btn){
+ var o=btn.textContent;
+ function done(ok){btn.textContent=ok?'Copiat ✓':'Nu s-a putut copia';setTimeout(function(){btn.textContent=o},1600)}
+ function fb(){
+  var ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(ta);ta.select();
+  var ok=false;try{ok=document.execCommand('copy')}catch(e){}
+  document.body.removeChild(ta);done(ok);
+ }
+ if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(function(){done(true)},fb);else fb();
+}
+$('copy').onclick=function(){
+ if(!LAST.P){copyText('Introdu prețul mașinii.',$('copy'));return}
+ var L=['Achitare auto – '+new Date().toLocaleString('ro-RO',{dateStyle:'short',timeStyle:'short'}),
+  'Mod: '+(S.mode==='pay'?'calcul achitare':'calcul necesar'),
+  'Preț automobil: '+fmt.format(LAST.P)+' EUR'];
+ if(LAST.Tr)L.push('Trade-in: '+fmt.format(LAST.Tr)+' EUR');
+ if(LAST.lines.length){L.push(S.mode==='pay'?'Plăți:':'Sumă disponibilă:');LAST.lines.forEach(function(x){L.push(x)})}
+ L.push((S.mode==='pay'?'Total achitat: ':'Total disponibil: ')+fmt.format(LAST.paid)+' EUR');
+ if(LAST.rem>0.004)L.push('Rest de achitat: '+fmt.format(LAST.rem)+' EUR');
+ else if(LAST.rem<-0.004)L.push('Surplus de returnat: '+fmt.format(-LAST.rem)+' EUR');
+ else L.push('Achitat integral.');
+ if(LAST.incomplete)L.push('⚠ Calcul incomplet (lipsesc cursuri sau valori invalide).');
+ if(LAST.need&&LAST.need.length&&Math.abs(LAST.rem)>0.004){L.push(LAST.rem>0?'Echivalent rest:':'Echivalent surplus:');LAST.need.forEach(function(x){L.push('- '+x)})}
+ copyText(L.join('\n'),$('copy'));
+};
+
+// ---------- actualizare cursuri bancare prin serviciu intermediar ----------
+var BANKS={otp:'OTP Bank',maib:'maib',micb:'Moldindconbank',bnm:'BNM (curs oficial)'};
+function bankUi(){var o=$('bankSel').value==='otp';$('otpCategory').hidden=!o;$('rateTools').classList.toggle('nocat',!o)}
+$('bankSel').onchange=bankUi;bankUi();
+$('refreshOtp').onclick=async function(){
+ var btn=$('refreshOtp'),status=$('otpStatus'),bank=$('bankSel').value,category=$('otpCategory').value,name=BANKS[bank]||bank;
+ btn.disabled=true;btn.textContent='Se actualizează…';status.textContent='Se preiau cursurile de la '+name+'…';
+ try{
+  var base='/api/';
+  var url=bank==='otp'?base+'otp-rates?category='+encodeURIComponent(category):base+'bank-rates?bank='+encodeURIComponent(bank);
+  var response=await fetch(url,{cache:'no-store'});
+  if(!response.ok)throw new Error('Serviciul local a răspuns cu eroarea '+response.status+(response.status===404&&bank!=='otp'?' (serviciul nu are încă acest endpoint pentru '+name+')':'')+'.');
+  var data=await response.json();
+  if(!data||!data.rates||!data.rates.EUR||!data.rates.USD)throw new Error('Răspunsul '+name+' nu conține cursurile necesare.');
+  ['EUR','USD','GBP','RON'].forEach(function(code){
+   var x=data.rates[code];if(!x)return;
+   var id=code.toLowerCase();
+   if(Number(x.sell)>0)$('r_'+id+'_sell').value=String(x.sell);
+   if(Number(x.buy)>0)$('r_'+id+'_buy').value=String(x.buy);
+  });
+  S.ts=Date.now();calc();
+  status.textContent='Actualizat din '+name+(bank==='otp'?' – '+(data.categoryLabel||category):'')+'; curs publicat: '+(data.rateDate||'data indisponibilă')+'. Verificat: '+new Date(data.fetchedAt||Date.now()).toLocaleString('ro-RO')+'.';
+ }catch(err){status.textContent='Nu s-au putut actualiza cursurile '+name+': '+err.message+' Cursurile existente au rămas neschimbate. Pornește server.js și încearcă din nou.';}
+ finally{btn.disabled=false;btn.textContent='Actualizează cursurile';}
+};
+
+// ---------- raport A4 pentru imprimare / salvare PDF ----------
+function reportCell(tr,tag,text){var el=document.createElement(tag);el.textContent=text;tr.appendChild(el)}
+$('exportPdf').onclick=function(){
+ if(!LAST.P||LAST.incomplete){$('warnbar').textContent='Completează prețul și toate cursurile necesare înainte de export.';return;}
+ var root=$('printReport');root.innerHTML='';
+ var h=document.createElement('h1');h.textContent='RAPORT DE ACHITARE AUTOMOBIL';root.appendChild(h);
+ var meta=document.createElement('div');meta.className='pr-meta';meta.textContent='AUTOPLAZA · Generat la '+new Date().toLocaleString('ro-RO')+' · Cursuri folosite: valorile afișate în calculator';root.appendChild(meta);
+ function heading(t){var e=document.createElement('h2');e.textContent=t;root.appendChild(e)}
+ function paragraph(t){var e=document.createElement('p');e.textContent=t;root.appendChild(e)}
+ heading('Date automobil');paragraph('Preț automobil: '+fmt.format(LAST.P)+' EUR');if(LAST.Tr)paragraph('Trade-in: '+fmt.format(LAST.Tr)+' EUR');
+ heading('Plăți și conversii');
+ var table=document.createElement('table'),thead=document.createElement('thead'),hr=document.createElement('tr');reportCell(hr,'th','Plată și detaliul conversiei');thead.appendChild(hr);table.appendChild(thead);
+ var tbody=document.createElement('tbody');(LAST.lines||[]).forEach(function(line){var tr=document.createElement('tr');reportCell(tr,'td',line);tbody.appendChild(tr)});table.appendChild(tbody);root.appendChild(table);
+ heading('Rezumat financiar');
+ var summary=document.createElement('table'),body=document.createElement('tbody');
+ [['Preț automobil',fmt.format(LAST.P)+' EUR'],['Trade-in',fmt.format(LAST.Tr||0)+' EUR'],[S.mode==='pay'?'Total achitat':'Total disponibil',fmt.format(LAST.paid)+' EUR'],['Total plăți convertite în MDL',LAST.paymentsMdl!=null?fmt.format(LAST.paymentsMdl)+' MDL':'Calcul incomplet']].forEach(function(row){var tr=document.createElement('tr');reportCell(tr,'td',row[0]);reportCell(tr,'td',row[1]);body.appendChild(tr)});
+ summary.appendChild(body);root.appendChild(summary);
+ if(S.mode==='pay'&&LAST.contractTotalMdl!==null){
+  heading('Calculul sumei contractului în MDL');
+  paragraph('Suma contractului reprezintă totalul banilor achitați de client, valoarea mașinii primite la trade-in și suma de credit necesară (ACD) pentru acoperirea restului.');
+  var contractTable=document.createElement('table'),contractBody=document.createElement('tbody');
+  [['Cash + transferuri convertite în MDL',fmt.format(LAST.paymentsMdl)+' MDL'],['Mașina din trade-in, convertită în MDL',fmt.format(LAST.tradeMdl)+' MDL'],['ACD – suma de credit necesară',fmt.format(LAST.acdMdl)+' MDL'],['SUMA CONTRACTULUI',fmt.format(LAST.contractTotalMdl)+' MDL']].forEach(function(row){var tr=document.createElement('tr');reportCell(tr,'td',row[0]);reportCell(tr,'td',row[1]);contractBody.appendChild(tr)});
+  contractTable.appendChild(contractBody);root.appendChild(contractTable);
+ }
+ var total=document.createElement('div');total.className='pr-total';total.textContent=S.mode==='pay'&&LAST.contractTotalMdl!==null?'SUMA CONTRACTULUI: '+fmt.format(LAST.contractTotalMdl)+' MDL':(S.mode==='pay'?'RAPORT DE ACHITARE':'RAPORT DE DISPONIBIL');root.appendChild(total);
+ var note=document.createElement('p');note.className='pr-note';note.textContent='Raport informativ. Cursurile și sumele finale pot varia în funcție de cursul efectiv aplicat de bancă, categoria operațiunii și eventualele comisioane. Verificați suma finală la OTP Bank înainte de efectuarea schimbului.';root.appendChild(note);
+ window.print();
+};
+
+load();loadCredit();applyTheme();renderPays();setMode(S.mode);
+})();
+</script>
+</body>
+</html>
