@@ -547,3 +547,155 @@ h1{font-size:24px}
  .head-tools{width:100%;justify-content:flex-end;display:flex}
  .theme-toggle{min-height:42px;padding:8px 13px;font-size:12px}
 }
+
+
+/* Finisaj premium pentru tema luminoasă: suprafețe calde, contrast și ierarhie */
+:root[data-theme="light"] body{
+ background:linear-gradient(180deg,#f7f8fa 0%,#eef1f4 100%);
+}
+:root[data-theme="light"] .brand-mark{
+ box-shadow:0 5px 16px rgba(126,101,62,.16);
+}
+:root[data-theme="light"] .eyebrow{color:#8a7048}
+:root[data-theme="light"] .status{color:#687783}
+:root[data-theme="light"] .status.ok{color:#34765c}
+:root[data-theme="light"] .status.bad{color:#a64e45}
+:root[data-theme="light"] .tabs{
+ background:rgba(255,255,255,.96);
+ box-shadow:0 7px 22px rgba(35,48,60,.055);
+}
+:root[data-theme="light"] .tabs button.on{
+ background:linear-gradient(135deg,#eee8dc,#e8e0d1);
+ color:#59472d;
+}
+:root[data-theme="light"] #chat{
+ background:linear-gradient(145deg,#fff 0%,#fafbfc 100%);
+ border-color:#dfe4e8;
+ box-shadow:0 12px 32px rgba(35,48,60,.065);
+}
+:root[data-theme="light"] #chat .quick-actions.w button{
+ background:linear-gradient(135deg,#fff 0%,#f7f8f9 100%);
+ border:1px solid #dce2e7;
+ color:#26323c;
+ box-shadow:0 5px 16px rgba(35,48,60,.055);
+}
+:root[data-theme="light"] #chat .quick-actions.w button:hover{
+ background:linear-gradient(135deg,#fff 0%,#f2eee6 100%);
+ border-color:#c6b28e;
+ box-shadow:0 8px 20px rgba(105,83,49,.09);
+}
+:root[data-theme="light"] #chat .quick-actions.w button .action-icon{
+ background:#f1ece2;color:#876b40;
+}
+:root[data-theme="light"] #chat .quick-actions.w button .action-arrow{color:#94784e}
+:root[data-theme="light"] .quick-actions button strong{color:#26323c}
+:root[data-theme="light"] .car{
+ background:#fff;border-color:#dce2e7;
+ box-shadow:0 5px 16px rgba(35,48,60,.055);
+}
+:root[data-theme="light"] .car.sel{
+ background:#f5f0e7;border-color:#b99d70;
+}
+:root[data-theme="light"] .cars-grid .car{background:#fff}
+:root[data-theme="light"] .ph{background:#edf1f4;border-color:#dce2e7;color:#788692}
+:root[data-theme="light"] .pr,:root[data-theme="light"] .car-price .pr{color:#80643a}
+:root[data-theme="light"] .badge{background:#f1f3f5;color:#586875;border-color:#dfe4e8}
+:root[data-theme="light"] .badge.new{background:#e8f3ed;color:#34765c;border-color:#cce3d6}
+:root[data-theme="light"] .badge.promo{background:#f5eee2;color:#80643a;border-color:#e8d8ba}
+:root[data-theme="light"] .badge.trim{background:#eaf0f4;color:#4d7189;border-color:#d2e0e8}
+:root[data-theme="light"] .client-result-card{
+ background:#fff;border-color:#dce2e7;
+ box-shadow:0 6px 18px rgba(35,48,60,.06);
+}
+:root[data-theme="light"] .client-result-content p{color:#45535e}
+:root[data-theme="light"] .client-result-label{color:#8a7048}
+:root[data-theme="light"] .client-result-price{color:#80643a}
+:root[data-theme="light"] .client-empty{background:#fff;border-color:#dce2e7}
+:root[data-theme="light"] #chips section{
+ background:#fff;border-color:#dce2e7;box-shadow:0 4px 14px rgba(35,48,60,.035);
+}
+:root[data-theme="light"] #chips h2{color:#826842}
+:root[data-theme="light"] #chips section button{
+ background:#f6f7f8;border-color:#dce2e7;color:#34424d;
+}
+:root[data-theme="light"] #chips section button:hover{background:#f0ece4;border-color:#c6b28e}
+:root[data-theme="light"] #chips .on,
+:root[data-theme="light"] .equipment-group .w button.on{
+ background:#e9dfcd!important;border-color:#b99d70!important;color:#59472d!important;
+}
+:root[data-theme="light"] .equipment-group,
+:root[data-theme="light"] .summary-equipment-section{
+ background:#fff;border-color:#dce2e7;
+}
+:root[data-theme="light"] .equipment-heading,
+:root[data-theme="light"] .summary-equipment-top b,
+:root[data-theme="light"] .summary-equipment-heading b{color:#80643a}
+:root[data-theme="light"] .summary-group-icon{background:#f1ece2;color:#80643a}
+:root[data-theme="light"] .summary-equipment-total{background:#f1ece2;border-color:#e4d7c1;color:#80643a}
+:root[data-theme="light"] .summary-equipment-item{
+ background:#f7f8f9;border-color:#e2e6e9;color:#34424d;
+}
+:root[data-theme="light"] .summary-item-icon{background:#f1ece2}
+:root[data-theme="light"] .mileage-filters button{
+ background:#fff;border-color:#dce2e7;color:#586875;
+}
+:root[data-theme="light"] .mileage-filters button.on{
+ background:#eee7da;border-color:#c6b28e;color:#604d30;
+}
+:root[data-theme="light"] .sticky-bar{
+ background:rgba(247,248,250,.96);border-color:#dce2e7;
+ box-shadow:0 5px 14px rgba(35,48,60,.04);
+}
+:root[data-theme="light"] .sticky-bar button{
+ background:#fff;border-color:#dce2e7;color:#34424d;
+}
+:root[data-theme="light"] .sticky-bar button.p{background:linear-gradient(135deg,#d5bf98,#b99d70);border-color:#c9ad7b;color:#17212a}
+:root[data-theme="light"] .btn-ghost:hover{background:#edf0f2}
+:root[data-theme="light"] input,
+:root[data-theme="light"] select,
+:root[data-theme="light"] textarea{
+ background:#fff;border-color:#d8e0e6;color:#26323c;
+}
+:root[data-theme="light"] input::placeholder,
+:root[data-theme="light"] textarea::placeholder{color:#8996a0}
+:root[data-theme="light"] button:not(.p){
+ background-color:#fff;border-color:#d8e0e6;color:#34424d;
+}
+:root[data-theme="light"] button.p,
+:root[data-theme="light"] #bar button.p{
+ background:linear-gradient(135deg,#d5bf98,#b99d70);border-color:#c9ad7b;color:#17212a;
+}
+:root[data-theme="light"] #bar{
+ background:rgba(255,255,255,.97);border-color:#dce2e7;
+ box-shadow:0 10px 30px rgba(35,48,60,.13);
+}
+:root[data-theme="light"] #bar #home{
+ background:#f1ece2;border-color:#d8c9ad;color:#6f5835;
+}
+:root[data-theme="light"] #bar #cin input,
+:root[data-theme="light"] #bar #add{
+ background:#f7f8f9;border-color:#dce2e7;color:#26323c;
+}
+:root[data-theme="light"] #overlayBackBar{
+ background:rgba(247,248,250,.97);border-color:#dce2e7;
+}
+:root[data-theme="light"] #overlayBack{
+ background:linear-gradient(135deg,#d5bf98,#b99d70);color:#17212a;border-color:#c9ad7b;
+}
+:root[data-theme="light"] .me{
+ background:#e9eef2;border-color:#d5dee5;color:#26323c;
+}
+:root[data-theme="light"] #msg{color:#80643a}
+:root[data-theme="light"] .app-version{
+ background:rgba(255,255,255,.92);border-color:#dce2e7;color:#788692;
+}
+:root[data-theme="light"] #sh{background:#f2f4f6}
+:root[data-theme="light"] .assistant-welcome{background:#f6f8f9;border-color:#e1e6e9}
+:root[data-theme="light"] .welcome-icon{background:#f1ece2;color:#80643a}
+:root[data-theme="light"] .search-wrap input{background:#fff;color:#26323c}
+:root[data-theme="light"] .top-pill{background:#fff}
+:root[data-theme="light"] .theme-toggle{
+ background:#f1ece2;border-color:#d8c9ad;color:#6f5835;
+}
+:root[data-theme="light"] .theme-toggle:hover{background:#eae2d4;border-color:#b99d70}
+:root[data-theme="light"] .on{background:#eee7da;color:#604d30;border-color:#c6b28e}
