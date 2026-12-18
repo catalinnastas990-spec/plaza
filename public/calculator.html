@@ -501,8 +501,8 @@ var T={};TYPES.forEach(function(t){T[t.id]=t});
    3 click-uri / atingeri rapide pe titlul „Calculator credit auto”.
    Valoarea introdusă în panou (salvată în browser) are prioritate față de cea din cod. */
 var CREDIT_CFG={defaultAnnualPct:null,minMonths:6,maxMonths:60,stepMonths:6,defaultMonths:36};
-var KD='calc-achitare-3-data',KR='calc-achitare-3-rates',KT='calc-achitare-3-theme',KC='calc-achitare-3-credit';
-var S={mode:'pay',pays:[],next:1,ts:null,theme:'auto'};
+var KD='calc-achitare-3-data',KR='calc-achitare-3-rates',KT='autoplaza-theme',KC='calc-achitare-3-credit';
+var S={mode:'pay',pays:[],next:1,ts:null,theme:'dark'};
 var RATE_IDS=[];
 
 /* ---------- construire interfață ---------- */
@@ -1073,7 +1073,7 @@ load();loadCredit();applyTheme();renderPays();setMode(S.mode);
 }
 </style>
 
-<div class="app-version" title="Versiunea aplicației">v1.0.24</div>
+<div class="app-version" title="Versiunea aplicației">v1.0.25</div>
 <style>.app-version{position:fixed;right:10px;bottom:10px;z-index:9999;padding:4px 7px;border:1px solid rgba(201,173,123,.22);border-radius:7px;background:rgba(16,24,32,.82);color:rgba(225,218,205,.58);font:500 10px/1.2 system-ui,sans-serif;letter-spacing:.04em;pointer-events:none;backdrop-filter:blur(8px)}</style>
 </body>
 </html>
