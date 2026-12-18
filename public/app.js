@@ -695,7 +695,7 @@ const view=v=>{
   draw();
   if(k)panel();
 };
-$('t0').onclick=()=>view('c');$('t1').onclick=()=>view('s');$('t2').onclick=()=>view('a');
+$('t0').onclick=()=>view('c');$('t1').onclick=()=>view('s');$('t2').onclick=()=>view('a');$('home').onclick=()=>view('c');
 $('b5').onclick=()=>{window.location.href='/calculator.html'};
 const log=h=>{const d=document.createElement('div');d.innerHTML=h;$('log').append(d);d.scrollIntoView({block:'nearest'});return d};
 const pr=c=>+(c.promo||c.pret)||0,act=()=>cars.filter(c=>!c.vandut);
