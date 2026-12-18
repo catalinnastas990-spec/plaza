@@ -5,15 +5,15 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Autoplaza">
 <meta name="format-detection" content="telephone=no">
-<meta name="theme-color" content="#111820">
+<meta name="theme-color" content="#111820" id="appThemeColor">
 <link rel="manifest" href="/manifest.webmanifest">
 <title>Autoplaza — Sales Assistant</title>
 <meta name="claude:search" content="Stoc personal de automobile cu fișe, fotografie, preț standard și promo, arhivă de vânzări și backup. Aplicație întunecată, pentru telefon și calculator.">
-<link rel="stylesheet" href="/style.css?v=17"></head><body>
+<link rel="stylesheet" href="/style.css?v=18"></head><body>
 <main>
   <header class="top-head">
     <div class="brand-lockup"><div class="brand-mark">A</div><div><div class="eyebrow">AUTOPLAZA · BOTANICA</div><h1>Sales Assistant</h1><div class="statuses"><div id="aiStatus" class="status" role="status">Verific conexiunea AI…</div><div id="syncStatus" class="status" role="status">Verific stocul comun…</div></div></div></div>
-    <span class="top-pill">PREMIUM WORKSPACE</span>
+    <div class="head-tools"><button type="button" id="appTheme" class="theme-toggle" aria-label="Schimbă tema">☼ Temă deschisă</button><span class="top-pill">PREMIUM WORKSPACE</span></div>
   </header>
   <div class="search-wrap"><span class="search-icon">⌕</span><input id="q" placeholder="Caută după model, motor, preț sau VIN…"></div>
   <div id="mileageFilters" class="mileage-filters" aria-label="Filtru după kilometraj">
@@ -43,6 +43,6 @@
 <div id="sh"><div id="box"></div></div>
 <script src="/data.js?v=2"></script>
 <script src="/sync-core.js?v=2"></script>
-<script src="/app.js?v=17"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}</script>
-<div class="app-version" title="Versiunea aplicației">v1.0.24</div>
+<script src="/app.js?v=18"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}</script>
+<div class="app-version" title="Versiunea aplicației">v1.0.25</div>
 </body></html>
