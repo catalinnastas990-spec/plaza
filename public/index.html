@@ -43,6 +43,27 @@
 <div id="sh"><div id="box"></div></div>
 <script src="/data.js?v=2"></script>
 <script src="/sync-core.js?v=2"></script>
-<script src="/app.js?v=19"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));}</script>
-<div class="app-version" title="Versiunea aplicației">v1.0.27</div>
+<script src="/app.js?v=20"></script>
+<script>
+(function(){
+ var key='autoplaza-theme',root=document.documentElement,btn=document.getElementById('appTheme'),meta=document.getElementById('appThemeColor');
+ if(!btn)return;
+ var theme='dark';
+ try{theme=localStorage.getItem(key)||'dark'}catch(e){}
+ if(theme!=='light'&&theme!=='dark')theme='dark';
+ function apply(){
+  root.setAttribute('data-theme',theme);
+  if(meta)meta.setAttribute('content',theme==='light'?'#f2f4f6':'#111820');
+  btn.textContent=theme==='light'?'☾ Temă întunecată':'☼ Temă deschisă';
+  btn.setAttribute('aria-label',theme==='light'?'Activează tema întunecată':'Activează tema luminoasă');
+ }
+ btn.addEventListener('click',function(){
+  theme=theme==='dark'?'light':'dark';
+  try{localStorage.setItem(key,theme)}catch(e){}
+  apply();
+ });
+ apply();
+})();
+</script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));}</script>
+<div class="app-version" title="Versiunea aplicației">v1.0.28</div>
 </body></html>
