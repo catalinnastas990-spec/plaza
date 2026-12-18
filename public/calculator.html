@@ -857,7 +857,11 @@ $('refreshOtp').onclick=async function(){
   var base='/api/';
   var url=bank==='otp'?base+'otp-rates?category='+encodeURIComponent(category):base+'bank-rates?bank='+encodeURIComponent(bank);
   var response=await fetch(url,{cache:'no-store'});
-  if(!response.ok)throw new Error('Serviciul local a răspuns cu eroarea '+response.status+(response.status===404&&bank!=='otp'?' (serviciul nu are încă acest endpoint pentru '+name+')':'')+'.');
+  if(!response.ok){
+   var failure=await response.json().catch(function(){return {}});
+   var detail=String(failure.error||failure.message||'');
+   throw new Error('Serviciul a răspuns cu HTTP '+response.status+(detail?' — '+detail:'')+(response.status===404&&bank!=='otp'?' (endpoint indisponibil)':''));
+  }
   var data=await response.json();
   if(!data||!data.rates||!data.rates.EUR||!data.rates.USD)throw new Error('Răspunsul '+name+' nu conține cursurile necesare.');
   ['EUR','USD','GBP','RON'].forEach(function(code){
