@@ -884,9 +884,18 @@ $('crRateIn').addEventListener('input',function(e){
  e.stopPropagation();CR.rateStr=this.value;saveCredit();renderCreditAdmin();renderCredit();
 });
 var crTapN=0,crTapT=0;
-$('crTitle').addEventListener('click',function(){
- var now=Date.now();crTapN=now-crTapT<700?crTapN+1:1;crTapT=now;
- if(crTapN>=3){crTapN=0;var a=$('crAdmin');a.hidden=!a.hidden;if(!a.hidden)$('crRateIn').focus()}
+$('crTitle').addEventListener('click',function(e){
+ // Oprește click-ul să ajungă la <summary>; altfel primul tap închide
+ // cardul și utilizatorul nu mai poate face cele 3 atingeri.
+ e.preventDefault();
+ e.stopPropagation();
+ var now=Date.now();crTapN=now-crTapT<900?crTapN+1:1;crTapT=now;
+ if(crTapN>=3){
+  crTapN=0;
+  var a=$('crAdmin');
+  a.hidden=!a.hidden;
+  if(!a.hidden){$('crRateIn').focus();$('crAdmin').scrollIntoView({block:'nearest',behavior:'smooth'})}
+ }
 });
 $('crAdminClose').onclick=function(){$('crAdmin').hidden=true};
 
