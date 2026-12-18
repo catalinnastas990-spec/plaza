@@ -242,15 +242,18 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(20
 <div class="cols">
 <div class="col">
 
-<section class="card" id="sCar">
-<h2>Mașina</h2>
+<details class="card" id="sCar" open>
+<summary><h2>Mașina</h2></summary>
+<div class="body">
 <div class="row"><span><b>Preț</b><small>în EUR, ca în parcare</small></span><input id="price" inputmode="decimal" placeholder="0" autocomplete="off"></div>
 <p class="msg" id="m_price"></p>
 <div class="mdl" id="priceMdl" hidden><span>Echivalent în MDL<small id="mdlRate"></small></span><b id="mdlVal">—</b></div>
 <div class="row"><span><b>Trade-in</b><small>valoarea mașinii vechi, în EUR (prima rată)</small></span><input id="trade" inputmode="decimal" placeholder="0" autocomplete="off"></div>
 <p class="msg" id="m_trade"></p>
 <div class="line"><span>De achitat după trade-in</span><b id="after">—</b></div>
-</section>
+
+</div>
+</details>
 
 <details class="card" id="sRates" open>
 <summary><h2>Cursuri valutare</h2><span class="mini" id="miniRates"></span></summary>
@@ -271,8 +274,9 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(20
 </details>
 
 
-<section class="card cr" id="sCredit">
-<h2 id="crTitle">Calculator credit auto</h2>
+<details class="card cr" id="sCredit" open>
+<summary><h2 id="crTitle">Calculator credit auto</h2></summary>
+<div class="body">
 <p class="hint" id="crMsg" style="margin:0"></p>
 <div id="crBody" hidden>
 <div class="cr-top"><span>Suma creditului</span><b id="crAmt">—</b></div>
@@ -295,12 +299,15 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(20
 <p class="hint" id="crAdminInfo"></p>
 <button type="button" class="btn small" id="crAdminClose" style="margin-top:8px">Ascunde parametrul</button>
 </div>
-</section>
+
+</div>
+</details>
 </div>
 <div class="col">
 
-<section class="card" id="sPay">
-<h2>Ce a achitat clientul</h2>
+<details class="card" id="sPay" open>
+<summary><h2>Ce a achitat clientul</h2></summary>
+<div class="body">
 <div class="adds" id="adds"></div>
 <div id="pays"></div>
 <p class="hint" id="paysEmpty">Nicio plată adăugată. Apasă un buton de mai sus pentru a adăuga o plată.</p>
@@ -308,21 +315,29 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(20
 <div class="line"><span>Total achitat în MDL (cu trade-in)</span><b id="paidMdl">—</b></div>
 <div class="line"><span>Suma contractului în MDL</span><b id="contractMdl">—</b></div>
 <button type="button" class="btn small" id="clearPays" style="margin-top:8px">Șterge plățile</button>
-</section>
 
-<section class="card" id="sAvail" hidden>
-<h2>Suma disponibilă a clientului</h2>
+</div>
+</details>
+
+<details class="card" id="sAvail" open>
+<summary><h2>Suma disponibilă a clientului</h2></summary>
+<div class="body">
 <div class="pay-top two"><select id="availType" aria-label="Valuta sumei disponibile"></select><input id="avail" inputmode="decimal" placeholder="0,00" autocomplete="off" aria-label="Suma disponibilă"></div>
 <p class="msg" id="m_avail" style="margin-top:6px"></p>
 <div class="eq" id="availEq"></div>
-</section>
 
-<section class="card" id="sNeed" hidden>
-<h2 id="needTitle">Restul, în alte valute</h2>
+</div>
+</details>
+
+<details class="card" id="sNeed" open>
+<summary><h2 id="needTitle">Restul, în alte valute</h2></summary>
+<div class="body">
 <div class="chips" id="chips"></div>
 <p class="hint" id="needHint"></p>
 <p class="acd-notice" id="acdNotice" role="alert" aria-live="polite" hidden></p>
-</section>
+
+</div>
+</details>
 
 
 
@@ -944,7 +959,7 @@ load();loadCredit();applyTheme();renderPays();setMode(S.mode);
 }
 </style>
 
-<div class="app-version" title="Versiunea aplicației">v1.0.21</div>
+<div class="app-version" title="Versiunea aplicației">v1.0.22</div>
 <style>.app-version{position:fixed;right:10px;bottom:10px;z-index:9999;padding:4px 7px;border:1px solid rgba(201,173,123,.22);border-radius:7px;background:rgba(16,24,32,.82);color:rgba(225,218,205,.58);font:500 10px/1.2 system-ui,sans-serif;letter-spacing:.04em;pointer-events:none;backdrop-filter:blur(8px)}</style>
 </body>
 </html>
