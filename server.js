@@ -13,6 +13,7 @@ const API_KEY = process.env.GEMINI_API_KEY;
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 const SUPABASE_URL = String(process.env.SUPABASE_URL || "").replace(/\/$/, "");
 const SUPABASE_SECRET_KEY = process.env.SUPABASE_SECRET_KEY || "";
+const ALLRATES_API_KEY = process.env.ALLRATES_API_KEY || "";
 const supabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_SECRET_KEY);
 const PHOTO_BUCKET = "car-photos";
 let photoBucketReady = false;
@@ -290,6 +291,55 @@ async function getCommercialRates(bank, category = "branches") {
     throw error;
   }
 }
+async function getAllRatesBankRates(bank) {
+  if (!ALLRATES_API_KEY) {
+    throw new Error("Lipsește ALLRATES_API_KEY. Adaugă cheia gratuită AllRatesToday în variabilele de mediu Render.");
+  }
+  const apiBank = bank === "otp" ? "otpmd" : "micb";
+  const cacheKey = bank + ":cash";
+  const bankName = bank === "otp" ? "OTP Bank" : "Moldindconbank";
+  try {
+    const response = await fetch("https://allratestoday.com/api/v1/bank-rates/md/" + apiBank, {
+      headers: { Accept: "application/json", Authorization: "Bearer " + ALLRATES_API_KEY },
+      cache: "no-store",
+      signal: AbortSignal.timeout(12000)
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error("AllRatesToday a răspuns cu HTTP " + response.status + (payload.error ? " — " + payload.error : ""));
+    }
+    if (!Array.isArray(payload.rates)) throw new Error("Răspunsul AllRatesToday nu conține lista de cursuri.");
+    const rates = {};
+    for (const row of payload.rates) {
+      const code = String(row.ccy || "").toUpperCase();
+      if (!RATE_CURRENCIES.includes(code)) continue;
+      const buy = rateNumber(row.buy);
+      const sell = rateNumber(row.sell);
+      if (buy && sell) rates[code] = { buy, sell };
+    }
+    if (!rates.EUR || !rates.USD) throw new Error("Sursa nu a returnat cursurile EUR și USD necesare.");
+    const capturedAt = payload.captured_at || new Date().toISOString();
+    const data = {
+      rates,
+      rateDate: payload.bank_updated_at || new Date(capturedAt).toLocaleDateString("ro-RO", { timeZone: "Europe/Chisinau" }),
+      fetchedAt: capturedAt,
+      categoryLabel: payload.basis || "Numerar",
+      sourceLabel: "AllRatesToday · cursuri publicate de " + bankName,
+      attributionUrl: "https://allratestoday.com/bank-exchange-rate-api/md/" + apiBank,
+      isStale: false
+    };
+    commercialRateCache.set(cacheKey, data);
+    return data;
+  } catch (error) {
+    const previous = commercialRateCache.get(cacheKey);
+    if (previous) {
+      return { ...previous, isStale: true, staleReason: error.message,
+        sourceLabel: "Ultimul curs valid preluat pentru " + bankName };
+    }
+    throw error;
+  }
+}
+
 async function getBnmRates() {
   const date = new Date().toLocaleDateString("ro-RO", { timeZone: "Europe/Chisinau" });
   const url = "https://www.bnm.md/ro/official_exchange_rates?get_xml=1&date=" + encodeURIComponent(date);
@@ -309,29 +359,36 @@ async function getBnmRates() {
 app.get("/api/otp-rates", async (req, res) => {
   const category = req.query.category === "cards" ? "cards" : "branches";
   try {
-    const data = await getCommercialRates("otp", category);
+    // AllRatesToday oferă tabla OTP pentru sucursale; cardurile rămân pe sursa directă.
+    const data = category === "branches"
+      ? await getAllRatesBankRates("otp")
+      : await getCommercialRates("otp", "cards");
     res.set("Cache-Control", "no-store");
     res.json(data);
   } catch (err) {
     console.error("OTP rates error:", err.message);
-    res.status(502).json({ error: err.message || "Nu am putut prelua cursurile OTP." });
+    res.status(err.message.includes("Lipsește ALLRATES_API_KEY") ? 503 : 502)
+      .json({ error: err.message || "Nu am putut prelua cursurile OTP." });
   }
 });
 app.get("/api/bank-rates", async (req, res) => {
   const bank = String(req.query.bank || "").toLowerCase();
   if (!["maib", "micb", "bnm"].includes(bank)) return res.status(400).json({ error: "Banca selectată nu este acceptată." });
   try {
-    const data = bank === "bnm" ? await getBnmRates() : await getCommercialRates(bank);
+    const data = bank === "bnm" ? await getBnmRates()
+      : bank === "micb" ? await getAllRatesBankRates("micb")
+      : await getCommercialRates(bank);
     res.set("Cache-Control", "no-store");
     res.json(data);
   } catch (err) {
     console.error(bank + " rates error:", err.message);
-    res.status(502).json({ error: err.message || "Nu am putut prelua cursurile." });
+    res.status(err.message.includes("Lipsește ALLRATES_API_KEY") ? 503 : 502)
+      .json({ error: err.message || "Nu am putut prelua cursurile." });
   }
 });
 
 app.get("/api/health", (_req, res) => {
-  res.json({ ok: true, aiConfigured: Boolean(API_KEY), supabaseConfigured, model: MODEL });
+  res.json({ ok: true, aiConfigured: Boolean(API_KEY), supabaseConfigured, allRatesConfigured: Boolean(ALLRATES_API_KEY), model: MODEL });
 });
 
 // Fotografii: bucket public pentru afișare; cheia secretă rămâne doar pe server.
