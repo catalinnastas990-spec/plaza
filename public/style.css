@@ -537,3 +537,13 @@ h1{font-size:24px}
 @media(max-width:380px){
  .theme-toggle{font-size:10px;padding:5px 6px}
 }
+
+
+/* Tema — buton vizibil și accesibil pe ecrane înguste */
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative;z-index:2}
+@media(max-width:620px){
+ .top-head{align-items:flex-start;flex-wrap:wrap;row-gap:10px}
+ .brand-lockup{flex:1 1 100%;min-width:0}
+ .head-tools{width:100%;justify-content:flex-end;display:flex}
+ .theme-toggle{min-height:42px;padding:8px 13px;font-size:12px}
+}
