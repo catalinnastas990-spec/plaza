@@ -46,6 +46,8 @@ function close_(){$('sh').style.display='none'}
 function ask(text,yes){open_(`<h1>Confirmi?</h1><p>${text}</p><div class="r"><button id="no">Anulează</button><button class="p" id="ok">Confirmă</button></div>`);$('no').onclick=close_;$('ok').onclick=yes}
 function alertBox(t){open_(`<p>${E(t)}</p><button id="no">Închide</button>`);$('no').onclick=close_}
 
+function tagList(value){return (Array.isArray(value)?value:String(value||'').split(',')).map(x=>String(x).trim()).filter(Boolean)}
+
 function cardHtml(c,withCheck=true,warn=''){
   const isSel=selectedIds.has(c.id);
   const badges=[];
@@ -358,12 +360,12 @@ function showCarSummary(c){
     if(/trapă|portbagaj|cârlig|jante|geamuri fumurii/i.test(t))return '🚗';
     return groupIcons[group]||'✓';
   };
-  const selectedCount=(c.tags||'').split(',').map(x=>x.trim()).filter(Boolean).length;
+  const selectedCount=tagList(c.tags).length;
   const equipmentGroups=Object.entries(EQUIPMENT_GROUPS).map(([group,items])=>{
-    const selected=items.filter(t=>(c.tags||'').split(',').some(x=>x.trim().toLowerCase()===t.toLowerCase()));
+    const selected=items.filter(t=>tagList(c.tags).some(x=>x.toLowerCase()===t.toLowerCase()));
     return selected.length?'<section class="summary-equipment-group"><div class="summary-equipment-heading"><span class="summary-group-icon">'+(groupIcons[group]||'✦')+'</span><div><b>'+E(group)+'</b><small>'+selected.length+' dotări</small></div></div><div class="summary-equipment-grid">'+selected.map(t=>'<div class="summary-equipment-item"><span class="summary-item-icon">'+tagIcon(t,group)+'</span><span>'+E(t)+'</span></div>').join('')+'</div></section>':'';
   }).join('');
-  const tags=(c.tags||'').split(',').map(x=>x.trim()).filter(Boolean);
+  const tags=tagList(c.tags);
   const strengths=[];
   if(c.caroserie)strengths.push('Caroserie '+c.caroserie+(c.caroserie.toLowerCase()==='suv'?' — poziție înaltă la volan și format practic.':' — tip de caroserie înregistrat în fișă.'));
   if(c.combustibil==='Plug-in hibrid')strengths.push('Sistem plug-in hybrid: poate rula electric când bateria este încărcată; autonomia electrică nu este introdusă în fișă.');
@@ -414,8 +416,8 @@ function form(c,o0=c.id?c:{}){
       return `<div class="span2"><label>${n}<input id="f_pachet" value="${E(c.pachet)}" placeholder="Selectează mai jos sau scrie echiparea…"></label><div class="w" id="trim_chips">${renderTrimChips(c.marca,c.pachet)}</div><p id="equipmentStatus" class="status" aria-live="polite">Alege pachetul pentru a aplica instant un profil local orientativ. Verifică dotările pe automobil.</p></div>`;
     }
     if(o==='c'){
-      const selectedTags=(c[k]||'').split(', ').filter(Boolean);
-      return `<div class="span2"><label>${n}</label><input type="hidden" id="f_${k}" value="${E(c[k])}"><div class="equipment-groups">${Object.entries(EQUIPMENT_GROUPS).map(([group,items])=>`<section class="equipment-group"><div class="equipment-heading">${E(group)} <span>${items.filter(t=>selectedTags.includes(t)).length}/${items.length}</span></div><div class="w">${items.map(t=>`<button type="button" data-tag="${E(t)}" class="${selectedTags.includes(t)?'on':''}">${E(t)}</button>`).join('')}</div></section>`).join('')}</div></div>`;
+      const selectedTags=tagList(c[k]);
+      return `<div class="span2"><label>${n}</label><input type="hidden" id="f_${k}" value="${E(tagList(c[k]).join(', '))}"><div class="equipment-groups">${Object.entries(EQUIPMENT_GROUPS).map(([group,items])=>`<section class="equipment-group"><div class="equipment-heading">${E(group)} <span>${items.filter(t=>selectedTags.includes(t)).length}/${items.length}</span></div><div class="w">${items.map(t=>`<button type="button" data-tag="${E(t)}" class="${selectedTags.includes(t)?'on':''}">${E(t)}</button>`).join('')}</div></section>`).join('')}</div></div>`;
     }
     if(Array.isArray(o)){
       return `<label>${n}<select id="f_${k}"><option value=""></option>${o.map(v=>`<option ${c[k]===v?'selected':''}>${E(v)}</option>`).join('')}</select></label>`;
