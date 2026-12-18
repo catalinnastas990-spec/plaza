@@ -875,11 +875,6 @@ async function send(){
     }
   }catch(err){
     const message = err.name==='AbortError'
-      ? 'Conexiunea cu serverul AI a expirat. Serverul nu a răspuns în timp util; încearcă din nou.'
-      : (err.message || 'Nu am primit răspuns. Verifică legătura cu serverul.');
-    log(`<p style="color:#e6a0a0">${E(message)}</p>`);
-  }catch(err){
-    const message = err.name==='AbortError'
       ? 'Conexiunea cu serverul AI a expirat. Încearcă din nou.'
       : (err.message || 'Nu am primit răspuns. Verifică legătura cu serverul.');
     log(`<p style="color:#e6a0a0">${E(message)}</p>`);
