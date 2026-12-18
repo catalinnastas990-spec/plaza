@@ -483,6 +483,7 @@ h1{font-size:24px}
 
 
 /* Temă luminoasă pentru întregul asistent */
+.head-tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 :root[data-theme="light"]{
  color-scheme:light;
  --bg:#f2f4f6;--s:#fff;--s2:#edf0f3;--l:#dce2e7;--t:#202a34;--m:#657482;
