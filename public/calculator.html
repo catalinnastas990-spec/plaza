@@ -871,7 +871,7 @@ $('refreshOtp').onclick=async function(){
    if(Number(x.buy)>0)$('r_'+id+'_buy').value=String(x.buy);
   });
   S.ts=Date.now();calc();
-  status.textContent='Actualizat din '+name+(bank==='otp'?' – '+(data.categoryLabel||category):'')+'; curs publicat: '+(data.rateDate||'data indisponibilă')+'. Verificat: '+new Date(data.fetchedAt||Date.now()).toLocaleString('ro-RO')+'.';
+  status.textContent=(data.isStale?'ATENȚIE: banca nu a răspuns. Se folosesc ultimele cursuri valide. ':'Actualizat din '+(data.sourceLabel||name)+'. ')+(bank==='otp'?' – '+(data.categoryLabel||category):'')+' Curs publicat: '+(data.rateDate||'data indisponibilă')+'. Ultima preluare reușită: '+new Date(data.fetchedAt||Date.now()).toLocaleString('ro-RO')+'.'+(data.isStale&&data.staleReason?' Motiv: '+data.staleReason:'');
  }catch(err){status.textContent='Nu s-au putut actualiza cursurile '+name+': '+err.message+' Cursurile existente au rămas neschimbate. Pornește server.js și încearcă din nou.';}
  finally{btn.disabled=false;btn.textContent='Actualizează cursurile';}
 };
