@@ -43,7 +43,8 @@
 <div id="sh"><div id="box"></div></div>
 <script src="/data.js?v=2"></script>
 <script src="/sync-core.js?v=2"></script>
-<script src="/app.js?v=23"></script>
+<script>window.addEventListener("error",function(e){var s=document.getElementById("aiStatus");if(s){s.textContent="Eroare JavaScript: "+String(e.message||e.type||"necunoscuta").slice(0,120);s.className="status bad";}});</script>
+<script src="/app.js?v=24" onerror="var s=document.getElementById('aiStatus');s.textContent='Nu s-a incarcat app.js. Reincarca aplicatia.';s.className='status bad';"></script>
 <script>
 (function(){
  var key='autoplaza-theme',root=document.documentElement,btn=document.getElementById('appTheme'),meta=document.getElementById('appThemeColor');
@@ -74,7 +75,7 @@
   window.location.reload();
  });
  function refreshWorker(){
-  navigator.serviceWorker.register('/sw.js?v=31',{updateViaCache:'none'}).then(function(reg){
+  navigator.serviceWorker.register('/sw.js?v=32',{updateViaCache:'none'}).then(function(reg){
    reg.update().catch(function(){});
    reg.addEventListener('updatefound',function(){
     var worker=reg.installing;
@@ -90,5 +91,5 @@
  document.addEventListener('visibilitychange',function(){if(!document.hidden)refreshWorker();});
 })();
 </script>
-<div class="app-version" title="Versiunea aplicației">v1.0.31</div>
+<div class="app-version" title="Versiunea aplicației">v1.0.32</div>
 </body></html>
