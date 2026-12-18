@@ -280,6 +280,13 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(20
 <div class="cr-sl"><input type="range" class="slider" id="crMonths" min="6" max="60" step="6" value="36" aria-label="Perioada creditului, în luni"><div class="cr-ticks" id="crTicks" aria-hidden="true"></div></div>
 <div class="cr-rate" aria-live="polite"><div class="lab">Rata lunară estimativă</div><div class="big" id="crPay">—</div><div class="sub" id="crMdl"></div></div>
 <p class="hint cr-warn" id="crWarn"></p>
+<div class="cr-extra-wrap" id="crExtraWrap" hidden>
+<button type="button" class="cr-extra-toggle" id="crExtraToggle" aria-expanded="false">Vezi costul total</button>
+<div class="cr-extra-detail" id="crExtraDetail" hidden>
+<div><span>Total achitat la final</span><b id="crTotal">—</b></div>
+<div class="cr-extra-highlight"><span>Achită în plus față de suma creditului</span><b id="crExtra">—</b></div>
+</div>
+</div>
 <p class="hint">Rata este estimativă și poate varia în funcție de condițiile companiei de finanțare.</p>
 </div>
 <div class="cr-admin" id="crAdmin" hidden>
@@ -705,11 +712,19 @@ function renderCredit(){
  if(pct===null){
   $('crPay').textContent='—';$('crMdl').textContent='';
   $('crWarn').textContent='Rata nu poate fi calculată: parametrul de finanțare nu este setat.';
+  $('crExtraWrap').hidden=true;
+  $('crExtraDetail').hidden=true;
+  $('crExtraToggle').setAttribute('aria-expanded','false');
+  $('crExtraToggle').textContent='Vezi costul total';
  }else{
   var pay=r2(annuity(amt,pct,n)),es=r('eur_sell');
+  var total=r2(pay*n),extra=r2(total-amt);
   $('crPay').textContent=fmt.format(pay)+' EUR';
   $('crMdl').textContent=es?'≈ '+fmt.format(r2(pay*es))+' MDL · curs EUR vânzare '+fmtR.format(es):'';
   $('crWarn').textContent='';
+  $('crTotal').textContent=fmt.format(total)+' EUR';
+  $('crExtra').textContent=fmt.format(extra)+' EUR';
+  $('crExtraWrap').hidden=false;
  }
 }
 function renderCreditAdmin(){
@@ -730,6 +745,12 @@ function loadCredit(){
  }catch(e){}
  $('crRateIn').value=CR.rateStr;renderCreditAdmin();
 }
+$('crExtraToggle').addEventListener('click',function(){
+ var detail=$('crExtraDetail'),show=detail.hidden;
+ detail.hidden=!show;
+ this.setAttribute('aria-expanded',String(show));
+ this.textContent=show?'Ascunde costul total':'Vezi costul total';
+});
 $('crMonths').addEventListener('input',function(e){
  e.stopPropagation();var v=+this.value;if(validMonths(v))CR.months=v;saveCredit();renderCredit();
 });
@@ -885,3 +906,14 @@ load();loadCredit();applyTheme();renderPays();setMode(S.mode);
 </script>
 </body>
 </html>
+
+<style>
+.cr-extra-wrap{margin:10px 0 4px;text-align:left}
+.cr-extra-toggle{width:auto;min-height:32px;padding:5px 10px;border:1px solid rgba(201,173,123,.35);border-radius:9px;background:rgba(201,173,123,.07);color:var(--a);font-size:12px;font-weight:650;opacity:.88}
+.cr-extra-toggle:hover{opacity:1;background:rgba(201,173,123,.13)}
+.cr-extra-detail{margin-top:9px;padding:11px 12px;border:1px solid var(--line, var(--l));border-radius:11px;background:rgba(10,16,22,.24)}
+.cr-extra-detail>div{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;color:var(--mute);padding:4px 0}
+.cr-extra-detail b{font-size:14px;color:var(--text,var(--t));white-space:nowrap}
+.cr-extra-detail .cr-extra-highlight{border-top:1px solid var(--line,var(--l));margin-top:5px;padding-top:9px;color:var(--a)}
+.cr-extra-detail .cr-extra-highlight b{color:var(--a);font-size:16px}
+</style>
