@@ -480,3 +480,59 @@ h1{font-size:24px}
   #bar #cin{gap:4px}
   #bar #go{min-width:58px;padding:7px}
 }
+
+
+/* Temă luminoasă pentru întregul asistent */
+:root[data-theme="light"]{
+ color-scheme:light;
+ --bg:#f2f4f6;--s:#fff;--s2:#edf0f3;--l:#dce2e7;--t:#202a34;--m:#657482;
+ --a:#94784e;--a-bg:rgba(168,141,97,.12);--g:#397b61;--g-bg:rgba(57,123,97,.11);
+ --blue:#557b95;--shadow:0 10px 28px rgba(31,45,57,.08)
+}
+:root[data-theme="light"] body{background:radial-gradient(ellipse at 50% -20%,rgba(168,141,97,.10),transparent 42%),var(--bg);color:var(--t)}
+:root[data-theme="light"] .head-tools{display:flex;align-items:center;gap:9px}
+.theme-toggle{width:auto;min-height:38px;padding:7px 11px;border-radius:11px;background:rgba(201,173,123,.12);border:1px solid rgba(201,173,123,.42);color:#e7d5b5;font-size:12px;font-weight:750;white-space:nowrap}
+:root[data-theme="light"] .theme-toggle{background:#fff;border-color:#d8c9ad;color:#765f3e}
+:root[data-theme="light"] .top-pill{border-color:var(--l);color:var(--m)}
+:root[data-theme="light"] .search-wrap input{background:#fff;border-color:var(--l);color:var(--t)}
+:root[data-theme="light"] .search-icon{color:var(--m)}
+:root[data-theme="light"] .tabs{background:rgba(255,255,255,.92);border-color:var(--l)}
+:root[data-theme="light"] .tabs button{color:var(--m)}
+:root[data-theme="light"] .tabs button.on{background:#eee8dc;color:#6f5835;box-shadow:inset 0 0 0 1px rgba(168,141,97,.24)}
+:root[data-theme="light"] .chat-panel{background:linear-gradient(145deg,#fff,#f8f9fa);border-color:var(--l)}
+:root[data-theme="light"] .quick-actions button{background:linear-gradient(145deg,#fff,#f5f7f8);border-color:#dce2e7;color:var(--t);box-shadow:0 5px 14px rgba(31,45,57,.06)}
+:root[data-theme="light"] .quick-actions button:hover{background:#f0ece4;border-color:#bda77f}
+:root[data-theme="light"] .quick-actions button .action-icon{background:rgba(168,141,97,.13);color:#8b7047}
+:root[data-theme="light"] .quick-actions button .action-arrow{color:#94784e}
+:root[data-theme="light"] .assistant-welcome{background:#f5f7f8;border-color:#e0e5e9}
+:root[data-theme="light"] .assistant-welcome p{color:var(--m)}
+:root[data-theme="light"] #bar{background:rgba(255,255,255,.94);border-color:#dce2e7;box-shadow:0 -8px 28px rgba(31,45,57,.10)}
+:root[data-theme="light"] #bar #home{background:#f2ece1;border-color:#d8c5a2;color:#765f3e}
+:root[data-theme="light"] #bar #cin input{background:#f7f8fa;border-color:#dce2e7;color:var(--t)}
+:root[data-theme="light"] #bar #add{background:#f7f8fa;border-color:#dce2e7;color:var(--t)}
+:root[data-theme="light"] #sh{background:var(--bg)}
+:root[data-theme="light"] #overlayBackBar{background:rgba(242,244,246,.96);border-color:var(--l);box-shadow:0 8px 22px rgba(31,45,57,.10)}
+:root[data-theme="light"] .me{background:#e9eef2;border-color:#d5dee5;color:var(--t)}
+:root[data-theme="light"] table td,:root[data-theme="light"] table th{border-color:var(--l)}
+:root[data-theme="light"] #chips section,:root[data-theme="light"] .equipment-group,
+:root[data-theme="light"] .summary-equipment-section,:root[data-theme="light"] .client-empty{background:#fff;border-color:var(--l)}
+:root[data-theme="light"] .car,:root[data-theme="light"] .client-result-card{background:linear-gradient(145deg,#fff,#f7f8fa);border-color:var(--l);box-shadow:0 6px 18px rgba(31,45,57,.06)}
+:root[data-theme="light"] .car-title,:root[data-theme="light"] .client-result-content h3{color:var(--t)}
+:root[data-theme="light"] .badge{background:#f0f2f4;color:#657482;border-color:#dce2e7}
+:root[data-theme="light"] .badge.new{background:#e8f3ed;color:#397b61;border-color:#cce3d6}
+:root[data-theme="light"] .badge.promo{background:#f5eee2;color:#8b7047;border-color:#e8d8ba}
+:root[data-theme="light"] .badge.trim{background:#eaf0f4;color:#557b95;border-color:#d2e0e8}
+:root[data-theme="light"] .sticky-bar{background:rgba(242,244,246,.95);border-color:var(--l)}
+:root[data-theme="light"] .sticky-title{color:var(--t)}
+:root[data-theme="light"] .btn-ghost{color:var(--m)}
+:root[data-theme="light"] input,:root[data-theme="light"] select,:root[data-theme="light"] textarea,
+:root[data-theme="light"] button:not(.p){color:var(--t)}
+:root[data-theme="light"] .p,:root[data-theme="light"] #bar .p{background:linear-gradient(135deg,#d5bf98,#b99d70);border-color:#c9ad7b;color:#17212a}
+:root[data-theme="light"] .app-version{background:rgba(255,255,255,.88);border-color:#e0e4e8;color:#78838d}
+@media(max-width:620px){
+ .head-tools{display:flex;align-items:center}
+ .theme-toggle{min-height:36px;padding:6px 8px;font-size:11px}
+}
+@media(max-width:380px){
+ .theme-toggle{font-size:10px;padding:5px 6px}
+}
