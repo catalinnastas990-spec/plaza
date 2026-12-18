@@ -827,22 +827,24 @@ function buildAIStock(){
 }
 
 async function send(){
-  const t=$('ci').value.trim();
-  if(!t||$('go').disabled)return;
-  $('ci').value='';
+  const input=$('ci'),button=$('go');
+  const t=input.value.trim();
+  if(!t||button.disabled)return;
+  input.value='';
   log(`<div class="me">${E(t)}</div>`);
-  $('go').disabled=true;
-  const quick=parseQuickStockSearch(t);
-  if(quick){
-    results(quick.found.map(c=>[c]),quick.description);
-    $('go').disabled=false;
-    return;
-  }
-  const wait=log('<small style="color:var(--m)">Gemini analizează stocul…</small>');
-  const vin=(t.match(/\b[A-HJ-NPR-Z0-9]{17}\b/i)||[])[0];
-  const controller=new AbortController();
-  const timer=setTimeout(()=>controller.abort(),35000);
+  button.disabled=true;
+  let wait=null,timer=null;
   try{
+    // Căutarea rapidă este protejată de același bloc de erori ca solicitarea AI.
+    const quick=parseQuickStockSearch(t);
+    if(quick){
+      results(quick.found.map(c=>[c]),quick.description);
+      return;
+    }
+    wait=log('<small style="color:var(--m)">Gemini analizează stocul…</small>');
+    const vin=(t.match(/\b[A-HJ-NPR-Z0-9]{17}\b/i)||[])[0];
+    const controller=new AbortController();
+    timer=setTimeout(()=>controller.abort(),35000);
     if(location.protocol==='file:')throw new Error('Gemini nu poate funcționa din fișierul HTML local. Deschide aplicația prin linkul HTTPS al serverului.');
     const response=await fetch('/api/chat',{
       method:'POST',
@@ -876,13 +878,19 @@ async function send(){
       ? 'Conexiunea cu serverul AI a expirat. Serverul nu a răspuns în timp util; încearcă din nou.'
       : (err.message || 'Nu am primit răspuns. Verifică legătura cu serverul.');
     log(`<p style="color:#e6a0a0">${E(message)}</p>`);
+  }catch(err){
+    const message = err.name==='AbortError'
+      ? 'Conexiunea cu serverul AI a expirat. Încearcă din nou.'
+      : (err.message || 'Nu am primit răspuns. Verifică legătura cu serverul.');
+    log(`<p style="color:#e6a0a0">${E(message)}</p>`);
   }finally{
-    clearTimeout(timer);
-    wait.remove();
-    $('go').disabled=false;
+    if(timer)clearTimeout(timer);
+    if(wait)wait.remove();
+    button.disabled=false;
   }
 }
-$('go').onclick=send;$('ci').onkeydown=e=>{if(e.key==='Enter')send()};
+$('go').addEventListener('click',send);
+$('ci').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();send()}});
 document.querySelectorAll('[data-prompt]').forEach(btn=>btn.addEventListener('click',()=>{const input=$('ci');input.value=btn.dataset.prompt;input.focus();if(window.matchMedia('(max-width: 620px)').matches)window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});}));
 $('b1').onclick=()=>$('ci').focus();$('b2').onclick=()=>view('k');$('b3').onclick=()=>form({});$('b4').onclick=()=>results(act().map(c=>[c]),'Selectează automobilele de comparat');
 $('csv').onclick=async()=>{const q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};const rows=[['ID',...F.map(f=>f[1]),'Stare'],...cars.map(c=>[c.id,...F.map(f=>c[f[0]]),c.vandut?'Vândut':'Activ'])];try{const ok=await exportFile('stoc-botanica.csv','\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv;charset=utf-8');if(ok)say('Fișier Excel pregătit.')}catch{say('Exportul nu s-a finalizat.')}};
