@@ -9,7 +9,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <title>Autoplaza — Sales Assistant</title>
 <meta name="claude:search" content="Stoc personal de automobile cu fișe, fotografie, preț standard și promo, arhivă de vânzări și backup. Aplicație întunecată, pentru telefon și calculator.">
-<link rel="stylesheet" href="/style.css?v=20"></head><body>
+<link rel="stylesheet" href="/style.css?v=21"></head><body>
 <main>
   <header class="top-head">
     <div class="brand-lockup"><div class="brand-mark">A</div><div><div class="eyebrow">AUTOPLAZA · BOTANICA</div><h1>Sales Assistant</h1><div class="statuses"><div id="aiStatus" class="status" role="status">Verific conexiunea AI…</div><div id="syncStatus" class="status" role="status">Verific stocul comun…</div></div></div></div>
@@ -44,7 +44,7 @@
 <script src="/data.js?v=2"></script>
 <script src="/sync-core.js?v=2"></script>
 <script>window.addEventListener("error",function(e){var s=document.getElementById("aiStatus");if(s){s.textContent="Eroare JavaScript: "+String(e.message||e.type||"necunoscuta").slice(0,120);s.className="status bad";}});</script>
-<script src="/app.js?v=24" onerror="var s=document.getElementById('aiStatus');s.textContent='Nu s-a incarcat app.js. Reincarca aplicatia.';s.className='status bad';"></script>
+<script src="/app.js?v=25" onerror="var s=document.getElementById('aiStatus');s.textContent='Nu s-a incarcat app.js. Reincarca aplicatia.';s.className='status bad';"></script>
 <script>
 (function(){
  var key='autoplaza-theme',root=document.documentElement,btn=document.getElementById('appTheme'),meta=document.getElementById('appThemeColor');
@@ -75,7 +75,7 @@
   window.location.reload();
  });
  function refreshWorker(){
-  navigator.serviceWorker.register('/sw.js?v=32',{updateViaCache:'none'}).then(function(reg){
+  navigator.serviceWorker.register('/sw.js?v=33',{updateViaCache:'none'}).then(function(reg){
    reg.update().catch(function(){});
    reg.addEventListener('updatefound',function(){
     var worker=reg.installing;
@@ -91,5 +91,5 @@
  document.addEventListener('visibilitychange',function(){if(!document.hidden)refreshWorker();});
 })();
 </script>
-<div class="app-version" title="Versiunea aplicației">v1.0.32</div>
+<div class="app-version" title="Versiunea aplicației">v1.0.33</div>
 </body></html>
