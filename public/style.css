@@ -307,3 +307,7 @@ h1{font-size:24px}
   #chat .quick-actions.w button strong{font-size:15px}
   #chat .quick-actions.w button .action-icon{width:40px;height:40px}
 }
+
+
+/* Indicator discret al versiunii aplicației */
+.app-version{position:fixed;right:10px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:9999;padding:4px 7px;border:1px solid rgba(201,173,123,.22);border-radius:7px;background:rgba(16,24,32,.82);color:rgba(225,218,205,.58);font:500 10px/1.2 system-ui,sans-serif;letter-spacing:.04em;pointer-events:none;backdrop-filter:blur(8px)}
