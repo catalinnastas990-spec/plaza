@@ -225,6 +225,44 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(20
 .res.due .big{color:#e3b36e}
 .res.done .big,.res.change .big{color:#8fc5ad}
 @media(max-width:620px){main{padding:12px 12px 0}.top{padding:12px;border-radius:15px}h1{font-size:19px}}
+
+/* Tema deschis – paletă caldă, contrast clar */
+:root[data-theme="light"]{
+ color-scheme:light;
+ --bg:#f2f3f5;--card:#ffffff;--ink:#202832;--mute:#687583;
+ --line:#e0e4e8;--line2:#c8d0d8;--field:#f7f8fa;
+ --accent:#a88d61;--accent-ink:#8b7047;--accent-soft:rgba(168,141,97,.11);
+ --accent-line:rgba(168,141,97,.30);--onacc:#fff;--navy:#344454;
+ --warn:#9a651f;--ok:#397a61;--bad:#b45e58;
+ --res-bg:#263440;--res-due:#e7bd79;--res-ok:#8fc5ad;--res-warn:#e7bd79;
+ --shadow:0 10px 28px rgba(30,42,54,.08)
+}
+:root[data-theme="light"] body{background:radial-gradient(ellipse at 50% -20%,rgba(168,141,97,.10),transparent 42%),var(--bg);color:var(--ink)}
+:root[data-theme="light"] .top{background:linear-gradient(145deg,#fff,#f7f8fa);border-color:#e0e4e8}
+:root[data-theme="light"] .card{background:#fff;border-color:#e0e4e8}
+:root[data-theme="light"] .back-assistant{background:rgba(168,141,97,.09);color:#765f3e;border-color:rgba(168,141,97,.4)}
+:root[data-theme="light"] .btn{background:#f7f8fa;border-color:#d7dde3;color:#344454}
+:root[data-theme="light"] .btn:hover{background:#f0ece4;color:#765f3e}
+:root[data-theme="light"] .seg button[aria-selected="true"],
+:root[data-theme="light"] .rate-tools #refreshOtp,
+:root[data-theme="light"] #exportPdf{background:linear-gradient(135deg,#bda77f,#a88d61);border-color:#a88d61;color:#fff}
+:root[data-theme="light"] #copy{background:#344454;border-color:#344454;color:#fff}
+:root[data-theme="light"] .pay{background:#f7f8fa;border-color:#e0e4e8}
+:root[data-theme="light"] .pay input,:root[data-theme="light"] .pay select{background:#fff}
+:root[data-theme="light"] .rt .c{background:#f1f3f5;border-color:#e0e4e8}
+:root[data-theme="light"] .rt input{background:#fff}
+:root[data-theme="light"] .res{background:#263440;color:#fff}
+:root[data-theme="light"] .res .lab{color:rgba(255,255,255,.78)}
+:root[data-theme="light"] .res .big{color:#fff}
+:root[data-theme="light"] .res.due .big{color:#e7bd79}
+:root[data-theme="light"] .res.done .big,:root[data-theme="light"] .res.change .big{color:#8fc5ad}
+:root[data-theme="light"] .stats span{background:rgba(255,255,255,.12);color:rgba(255,255,255,.78)}
+:root[data-theme="light"] .stats b{color:#fff}
+:root[data-theme="light"] .cr-extra-detail{background:#f7f8fa}
+:root[data-theme="light"] .cr-extra-detail b{color:#263440}
+.top>.btn{display:inline-flex}
+@media(max-width:620px){.top>.btn{flex:none;padding:0 10px;font-size:12px}}
+
 </style>
 </head>
 <body>
@@ -959,7 +997,7 @@ load();loadCredit();applyTheme();renderPays();setMode(S.mode);
 }
 </style>
 
-<div class="app-version" title="Versiunea aplicației">v1.0.22</div>
+<div class="app-version" title="Versiunea aplicației">v1.0.23</div>
 <style>.app-version{position:fixed;right:10px;bottom:10px;z-index:9999;padding:4px 7px;border:1px solid rgba(201,173,123,.22);border-radius:7px;background:rgba(16,24,32,.82);color:rgba(225,218,205,.58);font:500 10px/1.2 system-ui,sans-serif;letter-spacing:.04em;pointer-events:none;backdrop-filter:blur(8px)}</style>
 </body>
 </html>
