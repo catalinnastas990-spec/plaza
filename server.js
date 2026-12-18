@@ -204,16 +204,30 @@ function parseTextRateFallback(html) {
   return rates;
 }
 async function fetchRatesPage(url) {
-  const response = await fetch(url, {
-    headers: {
-      "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-      "User-Agent": "Mozilla/5.0 (compatible; AutoplazaRates/1.0)"
-    },
-    cache: "no-store",
-    signal: AbortSignal.timeout(15000)
-  });
-  if (!response.ok) throw new Error("Sursa bancară a răspuns cu HTTP " + response.status + ".");
-  return response.text();
+  const attempts = 3;
+  let lastError;
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    try {
+      const response = await fetch(url, {
+        headers: {
+          "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+          "Accept-Language": "ro-RO,ro;q=0.9,en-US;q=0.8,en;q=0.7",
+          "Cache-Control": "no-cache",
+          "Pragma": "no-cache",
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+          "Referer": new URL(url).origin + "/"
+        },
+        cache: "no-store",
+        signal: AbortSignal.timeout(12000)
+      });
+      if (!response.ok) throw new Error("Sursa bancară a răspuns cu HTTP " + response.status + ".");
+      return await response.text();
+    } catch (error) {
+      lastError = error;
+      if (attempt < attempts) await new Promise(resolve => setTimeout(resolve, 500 * attempt));
+    }
+  }
+  throw lastError || new Error("Nu am putut accesa sursa bancară.");
 }
 function pickRateTable(html, candidates, preferredAnchor) {
   if (!candidates.length) return parseTextRateFallback(html);
@@ -232,27 +246,49 @@ function bankRateDate(html) {
   const match = text.match(/(?:pentru data|data cursului|actualizat(?:ă)? la|la data)\s*:?\s*(\d{2}[./]\d{2}[./]\d{4})/i);
   return match ? match[1].replace(/\//g, ".") : new Date().toLocaleDateString("ro-RO", { timeZone: "Europe/Chisinau" });
 }
+// Ultimele cursuri comerciale valide rămân disponibile în memoria serverului
+// dacă banca are temporar probleme. Nu sunt prezentate ca valori proaspete.
+const commercialRateCache = new Map();
 async function getCommercialRates(bank, category = "branches") {
   const sources = {
     otp: "https://www.otpbank.md/exchange",
     maib: "https://www.maib.md/ro/curs-valutar",
     micb: "https://micb.md/curs-valutar/"
   };
-  const html = await fetchRatesPage(sources[bank]);
-  const tables = parseRateTables(html);
-  const anchor = bank === "otp"
-    ? (category === "cards" ? "carduri" : "în sucursale")
-    : "";
-  const rates = pickRateTable(html, tables, anchor);
-  if (!rates.EUR || !rates.USD) {
-    throw new Error("Pagina oficială " + ({otp:"OTP Bank",maib:"maib",micb:"Moldindconbank"}[bank]) + " nu a returnat un tabel de cursuri recunoscut.");
+  const cacheKey = bank + ":" + (bank === "otp" ? category : "cash");
+  const bankNames = { otp: "OTP Bank", maib: "maib", micb: "Moldindconbank" };
+  try {
+    const html = await fetchRatesPage(sources[bank]);
+    const tables = parseRateTables(html);
+    const anchor = bank === "otp"
+      ? (category === "cards" ? "carduri" : "în sucursale")
+      : "";
+    const rates = pickRateTable(html, tables, anchor);
+    if (!rates.EUR || !rates.USD) {
+      throw new Error("Pagina oficială " + bankNames[bank] + " nu a returnat un tabel de cursuri recunoscut.");
+    }
+    const data = {
+      rates,
+      rateDate: bankRateDate(html),
+      fetchedAt: new Date().toISOString(),
+      categoryLabel: bank === "otp" ? (category === "cards" ? "Carduri" : "În sucursale") : "Numerar",
+      sourceLabel: "Pagina oficială " + bankNames[bank],
+      isStale: false
+    };
+    commercialRateCache.set(cacheKey, data);
+    return data;
+  } catch (error) {
+    const previous = commercialRateCache.get(cacheKey);
+    if (previous) {
+      return {
+        ...previous,
+        isStale: true,
+        staleReason: error.message,
+        sourceLabel: "Ultimul curs valid preluat de la " + bankNames[bank]
+      };
+    }
+    throw error;
   }
-  return {
-    rates,
-    rateDate: bankRateDate(html),
-    fetchedAt: new Date().toISOString(),
-    categoryLabel: bank === "otp" ? (category === "cards" ? "Carduri" : "În sucursale") : "Numerar"
-  };
 }
 async function getBnmRates() {
   const date = new Date().toLocaleDateString("ro-RO", { timeZone: "Europe/Chisinau" });
