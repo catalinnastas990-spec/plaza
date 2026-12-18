@@ -1,23 +1,5 @@
 
-/* Tema globală Autoplaza — sincronizată și cu calculatorul */
-(()=>{
- const key='autoplaza-theme',root=document.documentElement,btn=document.getElementById('appTheme'),meta=document.getElementById('appThemeColor');
- let theme='dark';
- try{theme=localStorage.getItem(key)||'dark'}catch(e){}
- if(theme!=='light'&&theme!=='dark')theme='dark';
- function apply(){
-  root.setAttribute('data-theme',theme);
-  if(meta)meta.setAttribute('content',theme==='light'?'#f2f4f6':'#111820');
-  if(btn){btn.textContent=theme==='light'?'☾ Temă întunecată':'☼ Temă deschisă';btn.setAttribute('aria-label',theme==='light'?'Activează tema întunecată':'Activează tema luminoasă');}
- }
- if(btn)btn.addEventListener('click',()=>{
-  theme=theme==='dark'?'light':'dark';
-  try{localStorage.setItem(key,theme)}catch(e){}
-  apply();
- });
- apply();
-})();
-
+/* Tema este gestionată separat în index.html pentru a nu depinde de inițializarea aplicației. */
 const $=i=>document.getElementById(i),E=v=>String(v??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 
 let db,cars=[],arh=false,selectedIds=new Set(),mileageFilter='all';
