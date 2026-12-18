@@ -263,6 +263,78 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(20
 .top>.btn{display:inline-flex}
 @media(max-width:620px){.top>.btn{flex:none;padding:0 10px;font-size:12px}}
 
+
+/* Optimizare iPhone și ecrane înguste */
+.rates-attribution{display:inline-flex;margin:3px 0 0;color:var(--accent-ink);font-size:12px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.rates-attribution[hidden]{display:none}
+@media(max-width:620px){
+  html,body{width:100%;max-width:100%;overflow-x:hidden}
+  main{width:100%;max-width:none;padding:10px 10px calc(24px + env(safe-area-inset-bottom,0px))}
+  .top{gap:8px;align-items:center;margin-bottom:14px;padding:11px;border-radius:14px}
+  .calc-brand{flex:1;min-width:0}
+  h1{font-size:clamp(17px,4.8vw,20px);line-height:1.18;gap:8px}
+  h1::before{width:31px;height:31px;border-radius:9px;background-size:19px}
+  .calc-eyebrow{font-size:9px}
+  .top>.btn{min-height:40px;padding:0 9px;font-size:11px;white-space:nowrap}
+  .seg{position:relative;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px;margin-bottom:12px;padding:4px}
+  .seg button{min-height:46px;padding:5px 6px;font-size:13px;line-height:1.2}
+  .cols{display:block;width:100%;min-width:0}
+  .col{width:100%;min-width:0;margin-bottom:12px;gap:12px}
+  .card{width:100%;min-width:0;border-radius:15px}
+  details.card>summary{min-height:54px;padding:15px 14px;gap:7px}
+  details.card>summary h2{font-size:14px;white-space:normal}
+  details.card>summary .mini{font-size:11px}
+  details .body{padding:0 13px 14px}
+  .row{grid-template-columns:minmax(0,1fr) minmax(108px,40%);gap:8px;margin-bottom:9px}
+  .row small{font-size:11px}
+  .row b{font-size:13px}
+  input,select{min-height:46px;font-size:16px}
+  input{padding:8px 10px}
+  select{font-size:14px;padding-left:9px;padding-right:28px;background-position:right 9px center}
+  .rt{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr);gap:7px}
+  .rt .h{font-size:11px}
+  .rt .h small{font-size:10px}
+  .rt .c{min-height:44px;font-size:13px}
+  .rt input{min-height:45px;padding:7px 5px;font-size:16px}
+  .rate-tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px}
+  .rate-tools select{min-width:0;font-size:12px;padding-left:8px;padding-right:23px}
+  #refreshOtp{grid-column:1/-1;min-height:48px}
+  .hint{font-size:12px;line-height:1.45}
+  .sp-row{grid-template-columns:minmax(0,1fr) minmax(104px,40%);gap:8px}
+  .sp-row b{font-size:12px}
+  .sp-row small{font-size:11px}
+  .pay{padding:8px}
+  .pay-top{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 42px;gap:6px}
+  .pay-top.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .del{width:42px;min-height:46px}
+  .adds{gap:6px}
+  .adds .btn{min-height:44px;font-size:12px}
+  .chips{gap:0 8px}
+  .chips .l{font-size:12px}
+  .chips .v{font-size:14px}
+  .actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px;margin:12px 0 14px}
+  .actions .btn{min-height:48px;padding:6px 7px;font-size:12px;line-height:1.2;white-space:normal}
+  .actions #exportPdf{grid-column:1/-1;order:-1}
+  .res{position:sticky;bottom:0;z-index:20;width:auto;margin:0 -10px;padding:13px 12px calc(13px + env(safe-area-inset-bottom,0px));border-radius:0}
+  .res .lab{font-size:12px}
+  .res .big{font-size:clamp(28px,8.5vw,35px);overflow-wrap:anywhere}
+  .stats{gap:5px}
+  .stats span{font-size:11px;padding:4px 8px}
+  .warnbar{font-size:11px}
+  .cr-top b{font-size:19px}
+  .cr-per .cr-val{font-size:23px}
+  .cr-rate{padding:13px 14px}
+  .cr-rate .big{font-size:28px}
+}
+@media(max-width:360px){
+  .rate-tools{grid-template-columns:1fr}
+  .rate-tools #otpCategory[hidden]{display:none}
+  .row{grid-template-columns:minmax(0,1fr) 112px}
+  .rt{grid-template-columns:40px minmax(0,1fr) minmax(0,1fr);gap:5px}
+  .rt input{padding-left:3px;padding-right:3px;font-size:15px}
+  .pay-top{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 38px}
+  .del{width:38px}
+}
 </style>
 </head>
 <body>
@@ -307,6 +379,7 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(20
 <button type="button" class="btn" id="refreshOtp">Actualizează cursurile</button>
 </div>
 <p class="hint" id="otpStatus" role="status">Alege banca și apasă „Actualizează cursurile”. Actualizarea live pentru OTP, maib, Moldindconbank și BNM se face prin serverul Autoplaza.</p>
+<a id="ratesAttribution" class="rates-attribution" href="https://allratestoday.com/" target="_blank" rel="noopener noreferrer" hidden>Date preluate prin AllRatesToday</a>
 <p class="hint">Cursurile sunt din punctul de vedere al băncii. <b>Cumpărare</b> = cursul mic, la care banca preia valuta clientului (USD/GBP/RON → MDL). <b>Vânzare</b> = cursul mare, la care clientul cumpără EUR cu MDL. Formula: <b>valută × curs cumpărare ÷ curs EUR vânzare = EUR</b>. La restituire în MDL se folosește EUR – cumpărare.</p>
 </div>
 </details>
@@ -924,7 +997,10 @@ $('refreshOtp').onclick=async function(){
    if(Number(x.buy)>0)$('r_'+id+'_buy').value=String(x.buy);
   });
   S.ts=Date.now();calc();
-  status.textContent=(data.isStale?'ATENȚIE: banca nu a răspuns. Se folosesc ultimele cursuri valide. ':'Actualizat din '+(data.sourceLabel||name)+'. ')+(bank==='otp'?' – '+(data.categoryLabel||category):'')+' Curs publicat: '+(data.rateDate||'data indisponibilă')+'. Ultima preluare reușită: '+new Date(data.fetchedAt||Date.now()).toLocaleString('ro-RO')+'.'+(data.isStale&&data.staleReason?' Motiv: '+data.staleReason:'');
+  status.textContent=(data.isStale?'ATENȚIE: banca/sursa nu a răspuns. Se folosesc ultimele cursuri valide. ':'Actualizat din '+(data.sourceLabel||name)+'. ')+(bank==='otp'?' – '+(data.categoryLabel||category):'')+' Curs publicat/capturat: '+(data.rateDate||'data indisponibilă')+'. Ultima preluare: '+new Date(data.fetchedAt||Date.now()).toLocaleString('ro-RO')+'.'+(data.isStale&&data.staleReason?' Motiv: '+data.staleReason:'');
+  var attribution=$('ratesAttribution');
+  attribution.hidden=!data.attributionUrl;
+  if(data.attributionUrl)attribution.href=data.attributionUrl;
  }catch(err){status.textContent='Nu s-au putut actualiza cursurile '+name+': '+err.message+' Cursurile existente au rămas neschimbate. Pornește server.js și încearcă din nou.';}
  finally{btn.disabled=false;btn.textContent='Actualizează cursurile';}
 };
@@ -997,7 +1073,7 @@ load();loadCredit();applyTheme();renderPays();setMode(S.mode);
 }
 </style>
 
-<div class="app-version" title="Versiunea aplicației">v1.0.23</div>
+<div class="app-version" title="Versiunea aplicației">v1.0.24</div>
 <style>.app-version{position:fixed;right:10px;bottom:10px;z-index:9999;padding:4px 7px;border:1px solid rgba(201,173,123,.22);border-radius:7px;background:rgba(16,24,32,.82);color:rgba(225,218,205,.58);font:500 10px/1.2 system-ui,sans-serif;letter-spacing:.04em;pointer-events:none;backdrop-filter:blur(8px)}</style>
 </body>
 </html>
