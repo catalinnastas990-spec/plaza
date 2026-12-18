@@ -733,7 +733,14 @@ app.post("/api/chat", async (req, res) => {
 
 app.use(express.static(path.join(__dirname, "public"), {
   extensions: ["html"],
-  maxAge: process.env.NODE_ENV === "production" ? "1h" : 0
+  maxAge: 0,
+  setHeaders(res, filePath) {
+    if (/\\.(html|js|css|webmanifest)$/i.test(filePath)) {
+      res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+      res.setHeader("Pragma", "no-cache");
+      res.setHeader("Expires", "0");
+    }
+  }
 }));
 
 app.listen(PORT, "0.0.0.0", () => {
