@@ -64,6 +64,31 @@
  });
  apply();
 })();
-</script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js?v=30',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));}</script>
-<div class="app-version" title="Versiunea aplicației">v1.0.29</div>
+</script><script>
+(function(){
+ if(!('serviceWorker' in navigator))return;
+ var reloading=false;
+ navigator.serviceWorker.addEventListener('controllerchange',function(){
+  if(reloading)return;
+  reloading=true;
+  window.location.reload();
+ });
+ function refreshWorker(){
+  navigator.serviceWorker.register('/sw.js?v=31',{updateViaCache:'none'}).then(function(reg){
+   reg.update().catch(function(){});
+   reg.addEventListener('updatefound',function(){
+    var worker=reg.installing;
+    if(!worker)return;
+    worker.addEventListener('statechange',function(){
+     if(worker.state==='installed'&&navigator.serviceWorker.controller)worker.postMessage({type:'SKIP_WAITING'});
+    });
+   });
+  }).catch(function(){});
+ }
+ if(document.readyState==='complete')refreshWorker();
+ else window.addEventListener('load',refreshWorker,{once:true});
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)refreshWorker();});
+})();
+</script>
+<div class="app-version" title="Versiunea aplicației">v1.0.30</div>
 </body></html>
