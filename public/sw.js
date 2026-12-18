@@ -1,4 +1,4 @@
-const CACHE='autoplaza-shell-v21';
+const CACHE='autoplaza-shell-v22';
 const SHELL=['/','/manifest.webmanifest'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).catch(()=>{}));
